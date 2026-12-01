@@ -288,7 +288,7 @@
             
             // รีเซ็ตค่าหากกดลองใหม่ (Retry)
             document.getElementById("screen-result").classList.add("hidden");
-            document.getElementById("screen-battle").style.display = ""; // รีเซ็ต style ที่อาจโดนซ่อน
+            document.getElementById("screen-battle").style.display = ""; 
             document.getElementById("screen-battle").classList.remove("hidden");
             
             playerHp = playerMaxHp;
@@ -577,7 +577,7 @@
                     statusEl.className = "text-[10px] text-rose-400 mb-6 h-4 font-scifi";
                     
                     const sidNum = parseInt(currentSid) || 0;
-                    const cipher = (sidNum * 29 + 1111).toString(16).toUpperCase();
+                    const cipher = (sidNum * 71 + 6060).toString(16).toUpperCase();
                     document.getElementById("passcode-box").classList.remove("hidden");
                     document.getElementById("passcode-display").textContent = `V05-${cipher}`;
                 }
