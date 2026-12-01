@@ -287,15 +287,14 @@
             currentSid = sidInput;
             document.getElementById("screen-lobby").classList.add("hidden");
             
-            const screenBattle = document.getElementById("screen-battle");
-            screenBattle.style.display = ""; 
-            screenBattle.classList.remove("hidden");
-            screenBattle.classList.add("flex");
-            
             document.getElementById("screen-result").classList.add("hidden");
+            document.getElementById("screen-battle").style.display = ""; 
+            document.getElementById("screen-battle").classList.remove("hidden");
+            document.getElementById("screen-battle").classList.add("flex");
             
             playerHp = playerMaxHp;
             bossHp = bossMaxHp;
+            currentIndex = 0;
             updateHpBars();
             
             setTimeout(nextTurn, 1000);
@@ -562,7 +561,7 @@
                         statusEl.className = "text-[10px] text-emerald-400 mb-6 h-4 font-scifi";
                         
                         const sidNum = parseInt(currentSid) || 0;
-                        const cipher = (sidNum * 29 + 1111).toString(16).toUpperCase();
+                        const cipher = (sidNum * 47 + 1010).toString(16).toUpperCase();
                         
                         document.getElementById("passcode-box").classList.remove("hidden");
                         document.getElementById("passcode-display").textContent = `V04-${cipher}`;
