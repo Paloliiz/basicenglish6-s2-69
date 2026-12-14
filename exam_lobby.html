@@ -73,7 +73,7 @@
 </head>
 <body class="p-4 sm:p-6 lg:p-10 flex flex-col items-center justify-center">
 
-    <div class="glass-panel rounded-3xl max-w-4xl w-full p-6 sm:p-10 relative overflow-hidden">
+    <div class="glass-panel rounded-3xl max-w-5xl w-full p-6 sm:p-10 relative overflow-hidden">
         
         <div class="text-center mb-8">
             <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-rose-950/80 border border-rose-500/50 shadow-[0_0_20px_rgba(244,63,94,0.4)] mb-4">
@@ -88,7 +88,7 @@
         <div id="loading-msg" class="text-center text-rose-300 mb-6 font-scifi animate-pulse">กำลังตรวจสอบสิทธิ์การเข้าสอบ...</div>
 
         <!-- EXAM ROOMS -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto" id="rooms-container" style="display: none;">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto" id="rooms-container" style="display: none;">
             
             <!-- EXAM U3 -->
             <div id="card-u3" class="exam-card locked rounded-2xl p-6 flex flex-col justify-between">
@@ -126,6 +126,24 @@
                 </button>
             </div>
 
+            <!-- EXAM U5 -->
+            <div id="card-u5" class="exam-card locked rounded-2xl p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-xs font-bold px-3 py-1 rounded bg-rose-950 text-rose-400 border border-rose-500/30 font-scifi">UNIT 5</span>
+                        <span id="lock-icon-u5" class="text-lg">🔒</span>
+                    </div>
+                    <h3 class="font-scifi text-xl font-bold text-white mb-2">Cultures Around the World</h3>
+                    <p class="text-sm text-slate-300 mb-4">ข้อสอบประจำบทที่ 5 (10 คะแนน)</p>
+                    <div id="req-u5" class="text-xs text-rose-400 bg-rose-950/50 p-2 rounded-lg border border-rose-900 mb-6">
+                        <b>เงื่อนไขปลดล็อก:</b> ต้องผ่าน M09, M10, M11, M12 และ V_U5
+                    </div>
+                </div>
+                <button id="btn-u5" disabled onclick="enterExam('unit5_exam.html')" class="btn-enter w-full py-3 rounded-xl font-bold text-white font-scifi tracking-wider">
+                    ENTER EXAM
+                </button>
+            </div>
+
         </div>
         
         <div class="text-center mt-10 border-t border-rose-500/20 pt-6">
@@ -137,101 +155,98 @@
 
     <script>
         let currentSid = "GUEST";
+        let currentPin = "";
         let completedMissions = [];
         
         const API_URL = "https://script.google.com/macros/s/AKfycbyCUcYJFaTdqjR17Mopw4tcqKJdR99eGVvqIsP4eIOcQeKItN6uqriJo_Un8YbAmUnn/exec";
 
         document.addEventListener("DOMContentLoaded", () => {
             const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.has('sid')) {
+            const savedSession = localStorage.getItem("pd_portal_session");
+            let parsedSession = null;
+
+            if (savedSession) {
+                try { parsedSession = JSON.parse(savedSession); } catch(e) {}
+            }
+
+            if (urlParams.has('sid') && urlParams.get('sid') !== "GUEST") {
                 currentSid = urlParams.get('sid');
-                checkExamEligibility();
+            } else if (parsedSession && parsedSession.user && parsedSession.user.studentId) {
+                currentSid = parsedSession.user.studentId;
+            }
+
+            if (parsedSession && parsedSession.studentPin) {
+                currentPin = parsedSession.studentPin;
+            }
+
+            if (currentSid !== "GUEST") {
+                checkExamEligibility(parsedSession);
             } else {
                 document.getElementById('loading-msg').textContent = "⚠️ ไม่พบข้อมูลนักเรียน กรุณาล็อกอินใหม่ในหน้าหลัก";
             }
         });
 
-        async function checkExamEligibility() {
-            if (currentSid === "GUEST") return;
-            
+        async function checkExamEligibility(parsedSession) {
             try {
-                // ยิง API ไปขอดึงข้อมูล Missions ล่าสุดของเด็กคนนี้ เพื่อความชัวร์ 100% ว่าไม่อิงแคช
-                const res = await fetch(API_URL, { 
-                    method: "POST", 
-                    body: JSON.stringify({ action: "login", studentId: currentSid, pin: "" }) // ใช้ pin ว่างๆ เพื่อบายพาสเช็คแค่ดึง log
-                });
-                const data = await responseFix(res);
-                
-                if (data && data.missions) {
-                    completedMissions = data.missions.filter(m => m.state === "COMPLETED").map(m => m.missionId);
-                } else {
-                    // ถ้าดึง API ไม่สำเร็จ ให้พยายามดึงจาก LocalStorage แทน
-                    const savedSession = localStorage.getItem("pd_portal_session");
-                    if (savedSession) {
-                        const appState = JSON.parse(savedSession);
-                        completedMissions = appState.missions.filter(m => m.state === "COMPLETED").map(m => m.missionId);
+                if (currentPin) {
+                    const res = await fetch(API_URL, { 
+                        method: "POST", 
+                        body: JSON.stringify({ action: "login", studentId: currentSid, pin: currentPin })
+                    });
+                    const data = await responseFix(res);
+                    
+                    if (data && data.status === "success" && data.missions) {
+                        completedMissions = data.missions.filter(m => m.state === "COMPLETED").map(m => m.missionId);
+                        evaluateLocks();
+                        return;
                     }
                 }
-            } catch(e) {
-                // Fallback to local storage
-                const savedSession = localStorage.getItem("pd_portal_session");
-                if (savedSession) {
-                    const appState = JSON.parse(savedSession);
-                    completedMissions = appState.missions.filter(m => m.state === "COMPLETED").map(m => m.missionId);
-                }
+            } catch(e) {}
+
+            // Fallback ดึงจาก LocalStorage หากซิงค์ API ไม่ได้
+            if (parsedSession && parsedSession.missions) {
+                completedMissions = parsedSession.missions.filter(m => m.state === "COMPLETED").map(m => m.missionId);
             }
 
             evaluateLocks();
         }
 
-        // ตัวช่วยสำหรับดึง JSON เผื่อติดปัญหา
         async function responseFix(res) {
             try { return await res.json(); } catch(e) { return null; }
+        }
+
+        function updateExamCard(unitKey, reqList, examMissionId) {
+            const isReady = reqList.every(m => completedMissions.includes(m));
+            const isCompleted = completedMissions.includes(examMissionId);
+
+            const cardEl = document.getElementById(`card-${unitKey}`);
+            const btnEl = document.getElementById(`btn-${unitKey}`);
+            const lockEl = document.getElementById(`lock-icon-${unitKey}`);
+            const reqEl = document.getElementById(`req-${unitKey}`);
+
+            if (isCompleted) {
+                cardEl.classList.add("locked");
+                btnEl.disabled = true;
+                btnEl.innerText = "สอบผ่านแล้ว ✓";
+                lockEl.textContent = "🏆";
+                reqEl.className = "text-xs text-emerald-400 bg-emerald-950/50 p-2 rounded-lg border border-emerald-900 mb-6";
+                reqEl.innerHTML = "<b>สถานะ:</b> สอบผ่านเรียบร้อยแล้ว";
+            } else if (isReady) {
+                cardEl.classList.remove("locked");
+                btnEl.disabled = false;
+                lockEl.textContent = "🔓";
+                reqEl.className = "text-xs text-emerald-400 bg-emerald-950/50 p-2 rounded-lg border border-emerald-900 mb-6";
+                reqEl.innerHTML = "<b>สถานะ:</b> มีสิทธิ์เข้าสอบ";
+            }
         }
 
         function evaluateLocks() {
             document.getElementById('loading-msg').style.display = "none";
             document.getElementById('rooms-container').style.display = "grid";
 
-            // เงื่อนไข Unit 3
-            const reqU3 = ["M01", "M02", "M03", "M04", "V_U3"];
-            const isU3Ready = reqU3.every(m => completedMissions.includes(m));
-            const isU3Completed = completedMissions.includes("EXAM_U3");
-            
-            if (isU3Completed) {
-                document.getElementById("card-u3").classList.add("locked");
-                document.getElementById("btn-u3").disabled = true;
-                document.getElementById("btn-u3").innerText = "สอบผ่านแล้ว ✓";
-                document.getElementById("lock-icon-u3").textContent = "🏆";
-                document.getElementById("req-u3").className = "text-xs text-emerald-400 bg-emerald-950/50 p-2 rounded-lg border border-emerald-900 mb-6";
-                document.getElementById("req-u3").innerHTML = "<b>สถานะ:</b> สอบผ่านเรียบร้อยแล้ว";
-            } else if (isU3Ready) {
-                document.getElementById("card-u3").classList.remove("locked");
-                document.getElementById("btn-u3").disabled = false;
-                document.getElementById("lock-icon-u3").textContent = "🔓";
-                document.getElementById("req-u3").className = "text-xs text-emerald-400 bg-emerald-950/50 p-2 rounded-lg border border-emerald-900 mb-6";
-                document.getElementById("req-u3").innerHTML = "<b>สถานะ:</b> มีสิทธิ์เข้าสอบ";
-            }
-
-            // เงื่อนไข Unit 4
-            const reqU4 = ["M05", "M06", "M07", "M08", "V_U4"];
-            const isU4Ready = reqU4.every(m => completedMissions.includes(m));
-            const isU4Completed = completedMissions.includes("EXAM_U4");
-            
-            if (isU4Completed) {
-                document.getElementById("card-u4").classList.add("locked");
-                document.getElementById("btn-u4").disabled = true;
-                document.getElementById("btn-u4").innerText = "สอบผ่านแล้ว ✓";
-                document.getElementById("lock-icon-u4").textContent = "🏆";
-                document.getElementById("req-u4").className = "text-xs text-emerald-400 bg-emerald-950/50 p-2 rounded-lg border border-emerald-900 mb-6";
-                document.getElementById("req-u4").innerHTML = "<b>สถานะ:</b> สอบผ่านเรียบร้อยแล้ว";
-            } else if (isU4Ready) {
-                document.getElementById("card-u4").classList.remove("locked");
-                document.getElementById("btn-u4").disabled = false;
-                document.getElementById("lock-icon-u4").textContent = "🔓";
-                document.getElementById("req-u4").className = "text-xs text-emerald-400 bg-emerald-950/50 p-2 rounded-lg border border-emerald-900 mb-6";
-                document.getElementById("req-u4").innerHTML = "<b>สถานะ:</b> มีสิทธิ์เข้าสอบ";
-            }
+            updateExamCard("u3", ["M01", "M02", "M03", "M04", "V_U3"], "EXAM_U3");
+            updateExamCard("u4", ["M05", "M06", "M07", "M08", "V_U4"], "EXAM_U4");
+            updateExamCard("u5", ["M09", "M10", "M11", "M12", "V_U5"], "EXAM_U5");
         }
 
         function enterExam(targetPage) {
