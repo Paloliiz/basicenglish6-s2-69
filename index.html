@@ -497,20 +497,20 @@
     </div>
 
     <!-- ================= MOBILE BOTTOM NAV ================= -->
-    <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 cosmic-card border-t border-purple-500/40 px-2 py-1.5 flex items-center justify-around">
-        <button onclick="switchModule('missions')" id="nav-missions-mobile" class="module-nav-btn flex flex-col items-center gap-0.5 py-1 px-2 text-[10px] text-purple-200">
+    <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 cosmic-card border-t border-purple-500/40 px-1.5 py-1.5 flex items-center justify-around">
+        <button onclick="switchModule('missions')" id="nav-missions-mobile" class="module-nav-btn flex flex-col items-center gap-0.5 py-1 px-1.5 text-[10px] text-purple-200 whitespace-nowrap">
             <span class="text-base">🏠</span><span>ภารกิจ</span>
         </button>
-        <button onclick="switchModule('grammar')" id="nav-grammar-mobile" class="module-nav-btn flex flex-col items-center gap-0.5 py-1 px-2 text-[10px] text-slate-500 hover:text-purple-200 transition">
+        <button onclick="switchModule('grammar')" id="nav-grammar-mobile" class="module-nav-btn flex flex-col items-center gap-0.5 py-1 px-1.5 text-[10px] text-slate-500 hover:text-purple-200 transition whitespace-nowrap">
             <span class="text-base">📘</span><span>แกรมม่า</span>
         </button>
-        <button onclick="checkSoloWorksheetAndOpen()" class="flex flex-col items-center gap-0.5 py-1 px-2 text-[10px] text-amber-300 hover:text-amber-200 transition">
-            <span class="text-base">🚀</span><span>Raid</span>
+        <button onclick="openMidtermReview()" class="flex flex-col items-center gap-0.5 py-1 px-1.5 text-[10px] text-orange-300 hover:text-orange-200 font-medium transition whitespace-nowrap">
+            <span class="text-base">🔥</span><span>ติวสอบกลางภาค</span>
         </button>
-        <button onclick="openALevelArena()" class="flex flex-col items-center gap-0.5 py-1 px-2 text-[10px] text-slate-300 hover:text-cyan-300 transition">
+        <button onclick="openALevelArena()" class="flex flex-col items-center gap-0.5 py-1 px-1.5 text-[10px] text-slate-300 hover:text-cyan-300 transition whitespace-nowrap">
             <span class="text-base">🎯</span><span>A-Level</span>
         </button>
-        <button id="nav-exam-lobby-mobile" onclick="openExamLobby()" class="flex flex-col items-center gap-0.5 py-1 px-2 text-[10px] text-slate-500 transition cursor-not-allowed grayscale">
+        <button id="nav-exam-lobby-mobile" onclick="openExamLobby()" class="flex flex-col items-center gap-0.5 py-1 px-1.5 text-[10px] text-slate-500 transition cursor-not-allowed grayscale whitespace-nowrap">
             <span class="text-base">⚠️</span><span id="exam-btn-text-mobile">ห้องสอบ</span>
         </button>
     </div>
