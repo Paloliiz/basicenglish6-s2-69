@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Midterm Review Arena (Unit 3-5) | PARALLEL DIMENSION</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                        scifi: ['Orbitron', 'sans-serif'],
+                    },
+                    colors: {
+                        cosmic: { 950: '#070510', 900: '#0d091d', 800: '#150f2e', 700: '#211844' },
+                        neon: { purple: '#a855f7', pink: '#ec4899', cyan: '#38bdf8', green: '#34d399', gold: '#facc15', rose: '#f43f5e' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070510;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(168, 85, 247, 0.16) 0%, transparent 45%),
+                radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 50% 85%, rgba(236, 72, 153, 0.1) 0%, transparent 50%);
+            background-attachment: fixed;
+            color: #f1f5f9;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .cosmic-card {
+            background: linear-gradient(145deg, rgba(21, 15, 46, 0.9), rgba(13, 9, 29, 0.95));
+            border: 1px solid rgba(168, 85, 247, 0.35);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 0 18px rgba(168, 85, 247, 0.08);
+            backdrop-filter: blur(12px);
+        }
+        .btn-portal {
+            background: linear-gradient(90deg, #9333ea 0%, #c026d3 50%, #0284c7 100%);
+            background-size: 200% auto;
+            color: #ffffff;
+            box-shadow: 0 0 18px rgba(168, 85, 247, 0.45);
+            transition: all 0.25s ease;
+        }
+        .btn-portal:hover:not(:disabled) {
+            background-position: right center;
+            transform: translateY(-2px);
+            box-shadow: 0 0 24px rgba(56, 189, 248, 0.65);
+        }
+        .btn-portal:disabled {
+            background: #1e293b;
+            color: #64748b;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+        .choice-btn {
+            background: rgba(15, 23, 42, 0.75);
+            border: 1.5px solid rgba(148, 163, 184, 0.28);
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+        .choice-btn:hover:not(:disabled) {
+            border-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.12);
+            transform: translateX(4px);
+        }
+        .choice-btn.correct {
+            background: rgba(16, 185, 129, 0.22) !important;
+            border-color: #34d399 !important;
+            color: #ecfdf5 !important;
+            box-shadow: 0 0 16px rgba(52, 211, 153, 0.35);
+        }
+        .choice-btn.wrong {
+            background: rgba(244, 63, 94, 0.22) !important;
+            border-color: #f43f5e !important;
+            color: #fff1f2 !important;
+            box-shadow: 0 0 16px rgba(244, 63, 94, 0.35);
+        }
+        .tab-active {
+            background: linear-gradient(90deg, rgba(147, 51, 234, 0.85), rgba(2, 132, 199, 0.8));
+            color: #ffffff !important;
+            border-color: rgba(216, 180, 254, 0.7) !important;
+            box-shadow: 0 0 16px rgba(168, 85, 247, 0.35);
+        }
+        .unit-tab-active {
+            background: rgba(56, 189, 248, 0.2);
+            color: #7dd3fc !important;
+            border-color: #38bdf8 !important;
+        }
+        .fade-in { animation: fadeIn 0.35s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="p-4 sm:p-6 lg:p-8">
+
+    <div class="max-w-4xl mx-auto space-y-6">
+
+        <!-- TOP HEADER -->
+        <header class="cosmic-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-700/70 to-cyan-600/50 border border-cyan-300/50 flex items-center justify-center text-2xl shadow-[0_0_20px_rgba(56,189,248,0.35)] flex-shrink-0">
+                    ⚡
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="px-2.5 py-0.5 rounded-full bg-cyan-950 border border-cyan-400/40 text-[10px] font-scifi text-cyan-300 tracking-wider">TERM 2 / 2569</span>
+                        <span id="student-badge" class="px-2.5 py-0.5 rounded-full bg-purple-950 border border-purple-400/40 text-[10px] font-scifi text-purple-200">ID: GUEST</span>
+                    </div>
+                    <h1 class="font-scifi text-xl sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-200 via-cyan-200 to-amber-200 mt-1">
+                        MIDTERM REVIEW ARENA
+                    </h1>
+                    <p class="text-xs text-slate-300">ติวเข้มก่อนสอบกลางภาค (Unit 3 – Unit 5) • แนวข้อสอบคู่ขนาน TGAT / A-Level</p>
+                </div>
+            </div>
+            <button onclick="window.location.href='index.html'" class="px-4 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 transition whitespace-nowrap">
+                ⬅️ กลับหน้า Dashboard
+            </button>
+        </header>
+
+        <!-- MODE SWITCHER -->
+        <div class="grid grid-cols-2 gap-3">
+            <button id="mode-btn-cheatsheet" onclick="switchMainTab('cheatsheet')" class="tab-active py-3.5 px-4 rounded-2xl border border-purple-500/30 text-sm font-bold transition flex items-center justify-center gap-2">
+                <span>📖</span><span>สรุปสูตรเร่งรัด (Cheat Sheet)</span>
+            </button>
+            <button id="mode-btn-arena" onclick="switchMainTab('arena')" class="py-3.5 px-4 rounded-2xl bg-cosmic-900/80 border border-purple-500/30 text-slate-300 hover:text-white text-sm font-bold transition flex items-center justify-center gap-2">
+                <span>⚔️</span><span>ตะลุยโจทย์คู่ขนาน (20 ข้อ)</span>
+            </button>
+        </div>
+
+        <!-- ========================================================== -->
+        <!-- SECTION 1: CHEAT SHEET (สรุปเนื้อหาเร่งรัด Unit 3-5)        -->
+        <!-- ========================================================== -->
+        <section id="section-cheatsheet" class="space-y-5 fade-in">
+            <!-- Unit Selector -->
+            <div class="flex gap-2 overflow-x-auto pb-1">
+                <button id="utab-u3" onclick="showUnitCheat('u3')" class="unit-tab-active px-4 py-2 rounded-xl border border-slate-700 text-xs sm:text-sm font-bold whitespace-nowrap transition">
+                    🩺 Unit 3: Health & Future Forms
+                </button>
+                <button id="utab-u4" onclick="showUnitCheat('u4')" class="px-4 py-2 rounded-xl bg-cosmic-900 border border-slate-700 text-slate-300 hover:text-white text-xs sm:text-sm font-bold whitespace-nowrap transition">
+                    💰 Unit 4: Finance & Conditionals
+                </button>
+                <button id="utab-u5" onclick="showUnitCheat('u5')" class="px-4 py-2 rounded-xl bg-cosmic-900 border border-slate-700 text-slate-300 hover:text-white text-xs sm:text-sm font-bold whitespace-nowrap transition">
+                    🌐 Unit 5: Culture & Grammar
+                </button>
+            </div>
+
+            <!-- UNIT 3 CHEAT SHEET -->
+            <div id="cheat-u3" class="cosmic-card rounded-3xl p-5 sm:p-7 space-y-5">
+                <div class="border-b border-purple-500/25 pb-3">
+                    <h2 class="font-scifi text-lg sm:text-xl font-bold text-emerald-300">UNIT 3: HEALTH & MEDICAL</h2>
+                    <p class="text-xs text-slate-400">หัวใจสำคัญ: แยกแยะ Future Forms ให้ถูกตามคีย์เวิร์ดและบริบท</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                    <div class="bg-cosmic-950/80 border border-emerald-500/30 rounded-2xl p-4 space-y-2">
+                        <h3 class="font-bold text-amber-300">1. will + V.inf (Future Simple)</h3>
+                        <p class="text-slate-300">ใช้กับ <b>คำสัญญา (promise)</b>, ตัดสินใจเดี๋ยวนั้น, หรือคาดเดาแบบไม่มีหลักฐาน</p>
+                        <p class="text-[11px] text-cyan-300 bg-cyan-950/40 p-2 rounded-lg">🔑 คีย์เวิร์ด: promise, think, hope, probably</p>
+                    </div>
+                    <div class="bg-cosmic-950/80 border border-emerald-500/30 rounded-2xl p-4 space-y-2">
+                        <h3 class="font-bold text-emerald-300">2. be going to + V.inf</h3>
+                        <p class="text-slate-300">ใช้กับ <b>แผนที่วางไว้แล้ว</b> หรือ <b>เดาแบบมีหลักฐานชัดเจน</b> ตรงหน้า</p>
+                        <p class="text-[11px] text-cyan-300 bg-cyan-950/40 p-2 rounded-lg">🔑 ตัวอย่าง: Look at those dark clouds! It <b>is going to</b> rain.</p>
+                    </div>
+                    <div class="bg-cosmic-950/80 border border-emerald-500/30 rounded-2xl p-4 space-y-2">
+                        <h3 class="font-bold text-sky-300">3. will be + V.ing (Future Cont.)</h3>
+                        <p class="text-slate-300">ใช้บอกเหตุการณ์ที่ <b>"จะกำลังทำอยู่พอดี"</b> ณ จุดเวลาที่เจาะจงในอนาคต</p>
+                        <p class="text-[11px] text-cyan-300 bg-cyan-950/40 p-2 rounded-lg">🔑 คีย์เวิร์ด: at 8 PM tomorrow, this time next week</p>
+                    </div>
+                    <div class="bg-cosmic-950/80 border border-emerald-500/30 rounded-2xl p-4 space-y-2">
+                        <h3 class="font-bold text-pink-300">4. will have + V.3 / been + V.ing</h3>
+                        <p class="text-slate-300"><b>Simple (V.3):</b> ทำเสร็จแล้วก่อนเวลาหนึ่งในอนาคต<br><b>Cont. (been + V.ing):</b> ทำต่อเนื่องมาครบระยะเวลาหนึ่ง (มี <i>for...</i>)</p>
+                        <p class="text-[11px] text-amber-300 bg-amber-950/40 p-2 rounded-lg">🔑 คีย์เวิร์ดออกบ่อยมาก: <b>By the time + V.1</b>, <b>By tomorrow</b></p>
+                    </div>
+                </div>
+
+                <div class="bg-cosmic-950/70 border border-purple-500/25 rounded-2xl p-4">
+                    <h3 class="font-bold text-purple-200 text-sm mb-2.5">📌 คำศัพท์ออกสอบบ่อย (Unit 3)</h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-emerald-300">crucial</b> = สำคัญมาก</div>
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-emerald-300">infection</b> = การติดเชื้อ</div>
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-emerald-300">monitor</b> = เฝ้าดู/ติดตาม</div>
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-emerald-300">adjust / alter</b> = ปรับเปลี่ยน</div>
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-emerald-300">poisonous</b> = เป็นพิษ</div>
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-emerald-300">artificial</b> = เทียม/สังเคราะห์</div>
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-emerald-300">treatment</b> = การรักษา</div>
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-emerald-300">potential</b> = ศักยภาพ/เป็นไปได้</div>
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-emerald-300">anxiety</b> = ความวิตกกังวล</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- UNIT 4 CHEAT SHEET -->
+            <div id="cheat-u4" class="cosmic-card rounded-3xl p-5 sm:p-7 space-y-5 hidden">
+                <div class="border-b border-purple-500/25 pb-3">
+                    <h2 class="font-scifi text-lg sm:text-xl font-bold text-amber-300">UNIT 4: FINANCE & CONDITIONALS</h2>
+                    <p class="text-xs text-slate-400">หัวใจสำคัญ: จับคู่กริยาใน If-Clause ทั้ง 3 แบบให้เป๊ะ ห้ามสลับ Tense!</p>
+                </div>
+
+                <div class="space-y-3 text-xs sm:text-sm">
+                    <div class="bg-cosmic-950/80 border-l-4 border-sky-400 rounded-xl p-4">
+                        <h3 class="font-bold text-sky-300">Zero Conditional (ความจริงทางวิทยาศาสตร์ / เกิดขึ้นเสมอ)</h3>
+                        <p class="font-scifi text-amber-300 text-xs sm:text-sm my-1">If + V.1 (Present Simple),  V.1 (Present Simple)</p>
+                        <p class="text-slate-300">ตัวอย่าง: If you heat ice, it <b>melts</b>.</p>
+                    </div>
+                    <div class="bg-cosmic-950/80 border-l-4 border-emerald-400 rounded-xl p-4">
+                        <h3 class="font-bold text-emerald-300">Type 1 Conditional (เป็นไปได้ในอนาคต)</h3>
+                        <p class="font-scifi text-amber-300 text-xs sm:text-sm my-1">If / Unless + V.1 (Present Simple),  will / won't + V.inf</p>
+                        <p class="text-slate-300">⚠️ กับดักข้อสอบ: <b>หลัง If / Unless ห้ามใช้ will เด็ดขาด!</b> เช่น If it <b>rains</b>, we will stay home.</p>
+                    </div>
+                    <div class="bg-cosmic-950/80 border-l-4 border-fuchsia-400 rounded-xl p-4">
+                        <h3 class="font-bold text-fuchsia-300">Type 2 Conditional (เรื่องสมมติที่ไม่เป็นจริงในปัจจุบัน / ให้คำแนะนำ)</h3>
+                        <p class="font-scifi text-amber-300 text-xs sm:text-sm my-1">If + V.2 (Past Simple / were),  would / could + V.inf</p>
+                        <p class="text-slate-300">💡 ใช้ให้คำแนะนำ: <b>If I were you, I would...</b> (ถ้าฉันเป็นเธอ ฉันจะ...)</p>
+                    </div>
+                </div>
+
+                <div class="bg-cosmic-950/70 border border-purple-500/25 rounded-2xl p-4">
+                    <h3 class="font-bold text-purple-200 text-sm mb-2.5">📌 คำศัพท์ออกสอบบ่อย (Unit 4)</h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-amber-300">allowance</b> = เงินค่าขนม</div>
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-amber-300">recession</b> = เศรษฐกิจถดถอย</div>
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-amber-300">substantial</b> = มากมาย/มหาศาล</div>
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-amber-300">evaluate</b> = ประเมินค่า</div>
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-amber-300">withdraw</b> = ถอนเงิน</div>
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-amber-300">transfer</b> = โอนเงิน</div>
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-amber-300">addiction</b> = การเสพติด</div>
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-amber-300">consumer</b> = ผู้บริโภค</div>
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-amber-300">moderate</b> = ปานกลาง/พอเหมาะ</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- UNIT 5 CHEAT SHEET -->
+            <div id="cheat-u5" class="cosmic-card rounded-3xl p-5 sm:p-7 space-y-5 hidden">
+                <div class="border-b border-purple-500/25 pb-3">
+                    <h2 class="font-scifi text-lg sm:text-xl font-bold text-cyan-300">UNIT 5: CULTURES & GRAMMAR</h2>
+                    <p class="text-xs text-slate-400">หัวใจสำคัญ: Double Comparatives ("ยิ่ง... ก็ยิ่ง...") และ Bare Infinitives (กริยาไร้ to)</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                    <div class="bg-cosmic-950/80 border border-cyan-500/30 rounded-2xl p-4 space-y-2">
+                        <h3 class="font-bold text-cyan-300">1. Double Comparatives (ยิ่ง... ก็ยิ่ง...)</h3>
+                        <p class="font-scifi text-amber-300 text-xs">The + ขั้นกว่า (-er / more) ..., the + ขั้นกว่า ...</p>
+                        <p class="text-slate-300">• The <b>harder</b> you study, the <b>better</b> your grades get.<br>• ห้ามใช้ขั้นสุด (-est / most) ในโครงสร้างนี้!<br>• คำขยายขั้นสุด: <b>by far</b> the best</p>
+                    </div>
+                    <div class="bg-cosmic-950/80 border border-cyan-500/30 rounded-2xl p-4 space-y-2">
+                        <h3 class="font-bold text-pink-300">2. Bare Infinitives (กริยา V.1 เพียวๆ ไม่มี to)</h3>
+                        <p class="text-slate-300">ต้องตามด้วย <b>V.1 ไม่เติม s/ed/ing และไม่มี to</b> เมื่อเจอคำเหล่านี้:</p>
+                        <p class="text-[11px] text-amber-300 bg-amber-950/40 p-2 rounded-lg">
+                            🔑 <b>make / let</b> + คน + V.inf<br>
+                            🔑 <b>had better</b> / <b>would rather</b> + V.inf<br>
+                            🔑 <b>should / must / don't / why not</b> + V.inf
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bg-cosmic-950/70 border border-purple-500/25 rounded-2xl p-4">
+                    <h3 class="font-bold text-purple-200 text-sm mb-2.5">📌 คำศัพท์ออกสอบบ่อย (Unit 5)</h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-cyan-300">diverse</b> = หลากหลาย</div>
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-cyan-300">reserved</b> = เก็บตัว/สงวนท่าที</div>
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-cyan-300">outgoing</b> = เข้าสังคมเก่ง</div>
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-cyan-300">manners</b> = มารยาท</div>
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-cyan-300">gesture</b> = ท่าทาง/อากัปกิริยา</div>
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-cyan-300">honor</b> = ให้เกียรติ/เคารพ</div>
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-cyan-300">straightforward</b> = ตรงไปตรงมา</div>
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-cyan-300">overwhelmed</b> = รู้สึกท่วมท้น</div>
+                        <div class="bg-cosmic-900 p-2 rounded-lg"><b class="text-cyan-300">vary</b> = แตกต่างกันไป</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center pt-2">
+                <button onclick="switchMainTab('arena')" class="btn-portal px-8 py-3.5 rounded-2xl font-bold text-sm">
+                    พร้อมแล้ว! ไปตะลุยโจทย์คู่ขนาน 20 ข้อ ⚔️
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- SECTION 2: PRACTICE ARENA (ตะลุยโจทย์คู่ขนาน 20 ข้อ)        -->
+        <!-- ========================================================== -->
+        <section id="section-arena" class="hidden space-y-5 fade-in">
+
+            <!-- ARENA LOBBY -->
+            <div id="arena-lobby" class="cosmic-card rounded-3xl p-6 sm:p-8 space-y-6">
+                <div class="text-center space-y-2">
+                    <div class="text-4xl">🎯</div>
+                    <h2 class="font-scifi text-2xl font-bold text-white">SELECT TRAINING MODE</h2>
+                    <p class="text-xs sm:text-sm text-slate-300">เลือกฝึกทำแบบเต็มชุด 20 ข้อ หรือเลือกเจาะฝึกทีละพาร์ท (มีเฉลยอธิบายละเอียดทุกข้อ!)</p>
+                </div>
+
+                <!-- Student ID input for logging -->
+                <div class="max-w-sm mx-auto">
+                    <label class="block text-xs text-purple-200 mb-1.5 text-center">รหัสนักเรียน (เพื่อบันทึกประวัติการเข้าติวให้ครู)</label>
+                    <input type="text" id="sid-input" placeholder="กรอกรหัสนักเรียน 5 หลัก" class="w-full px-4 py-2.5 rounded-xl bg-cosmic-950 border border-purple-500/40 text-center font-scifi text-sm text-amber-300 focus:outline-none focus:border-cyan-400">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <button onclick="startQuiz('ALL')" class="sm:col-span-2 btn-portal p-5 rounded-2xl text-left flex items-center justify-between gap-4">
+                        <div>
+                            <div class="text-xs font-scifi text-amber-200">RECOMMENDED • FULL MOCK TEST</div>
+                            <div class="text-lg font-bold">⚔️ ตะลุยครบทุกพาร์ท (20 ข้อ)</div>
+                            <div class="text-xs text-purple-100/90 mt-0.5">จำลองสัดส่วนข้อสอบจริงครบ 4 พาร์ท + วิเคราะห์จุดอ่อนรายบท (Unit 3–5)</div>
+                        </div>
+                        <span class="text-2xl">🚀</span>
+                    </button>
+
+                    <button onclick="startQuiz('P1')" class="bg-cosmic-950/80 hover:bg-purple-950/60 border border-purple-500/35 hover:border-cyan-400 p-4 rounded-2xl text-left transition">
+                        <div class="text-[11px] font-scifi text-cyan-300">PART 1 • 5 ITEMS</div>
+                        <div class="font-bold text-white mt-0.5">💬 Conversation</div>
+                        <div class="text-xs text-slate-400 mt-1">บทสนทนาสถานการณ์สุขภาพ การเงิน และวัฒนธรรม</div>
+                    </button>
+
+                    <button onclick="startQuiz('P2')" class="bg-cosmic-950/80 hover:bg-purple-950/60 border border-purple-500/35 hover:border-cyan-400 p-4 rounded-2xl text-left transition">
+                        <div class="text-[11px] font-scifi text-emerald-300">PART 2 • 5 ITEMS</div>
+                        <div class="font-bold text-white mt-0.5">📚 Vocabulary</div>
+                        <div class="text-xs text-slate-400 mt-1">เติมคำในบริบทและหาคำพ้องความหมาย (Synonym)</div>
+                    </button>
+
+                    <button onclick="startQuiz('P3')" class="bg-cosmic-950/80 hover:bg-purple-950/60 border border-purple-500/35 hover:border-cyan-400 p-4 rounded-2xl text-left transition">
+                        <div class="text-[11px] font-scifi text-amber-300">PART 3 • 5 ITEMS</div>
+                        <div class="font-bold text-white mt-0.5">⚙️ Structure & Grammar</div>
+                        <div class="text-xs text-slate-400 mt-1">Future Forms, If-Clauses, Double Comp. & Bare Inf.</div>
+                    </button>
+
+                    <button onclick="startQuiz('P4')" class="bg-cosmic-950/80 hover:bg-purple-950/60 border border-purple-500/35 hover:border-cyan-400 p-4 rounded-2xl text-left transition">
+                        <div class="text-[11px] font-scifi text-pink-300">PART 4 • 5 ITEMS</div>
+                        <div class="font-bold text-white mt-0.5">📰 Reading Comprehension</div>
+                        <div class="text-xs text-slate-400 mt-1">บทความแนว A-Level (Main Idea, Detail, Reference, Vocab)</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- QUIZ RUNNER -->
+            <div id="arena-quiz" class="cosmic-card rounded-3xl p-5 sm:p-7 space-y-5 hidden">
+                <!-- Progress Header -->
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-500/25 pb-4">
+                    <div class="flex items-center gap-2">
+                        <span id="q-part-badge" class="px-2.5 py-1 rounded-lg bg-purple-900/80 border border-purple-400/50 text-[11px] font-scifi text-purple-100">PART 1</span>
+                        <span id="q-unit-badge" class="px-2.5 py-1 rounded-lg bg-cyan-950 border border-cyan-400/40 text-[11px] font-scifi text-cyan-300">UNIT 3</span>
+                        <span id="q-diff-badge" class="px-2.5 py-1 rounded-lg bg-emerald-950 border border-emerald-400/40 text-[11px] font-bold text-emerald-300">ง่าย</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs font-scifi">
+                        <span class="text-slate-300">ข้อ <b id="q-num" class="text-white">1</b> / <span id="q-total">20</span></span>
+                        <span class="text-amber-300">คะแนน: <b id="q-score">0</b></span>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full h-2 bg-cosmic-950 rounded-full overflow-hidden border border-purple-500/30">
+                    <div id="q-progress-fill" class="h-full bg-gradient-to-r from-purple-500 via-cyan-400 to-emerald-400 transition-all duration-300" style="width: 5%"></div>
+                </div>
+
+                <!-- Passage / Context Box (Hidden if not needed) -->
+                <div id="q-context-box" class="hidden bg-cosmic-950/90 border border-cyan-500/30 rounded-2xl p-4 sm:p-5 text-xs sm:text-sm text-slate-200 leading-relaxed space-y-2.5 max-h-64 overflow-y-auto"></div>
+
+                <!-- Question Stem -->
+                <div class="bg-black/40 border border-slate-700/60 rounded-2xl p-5">
+                    <p id="q-stem" class="text-base sm:text-lg font-medium text-white leading-relaxed"></p>
+                </div>
+
+                <!-- Choices -->
+                <div id="q-choices" class="space-y-2.5"></div>
+
+                <!-- Instant Explanation Box -->
+                <div id="q-explanation-box" class="hidden rounded-2xl p-4 sm:p-5 border text-xs sm:text-sm leading-relaxed space-y-1.5 fade-in">
+                    <div id="q-exp-title" class="font-bold text-base"></div>
+                    <p id="q-exp-text" class="text-slate-200"></p>
+                </div>
+
+                <!-- Bottom Controls -->
+                <div class="flex items-center justify-between pt-2">
+                    <button onclick="returnToArenaLobby()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-300 transition">
+                        ✕ ออกไปเลือกโหมดใหม่
+                    </button>
+                    <button id="q-next-btn" onclick="nextQuestion()" class="hidden btn-portal px-7 py-3 rounded-xl font-bold text-sm">
+                        ข้อถัดไป ➡️
+                    </button>
+                </div>
+            </div>
+
+            <!-- RESULT & WEAKNESS RADAR -->
+            <div id="arena-result" class="cosmic-card rounded-3xl p-6 sm:p-8 space-y-6 hidden text-center fade-in">
+                <div id="res-emoji" class="text-6xl">🏆</div>
+                <div>
+                    <h2 id="res-title" class="font-scifi text-2xl sm:text-3xl font-black text-amber-300">TRAINING COMPLETE!</h2>
+                    <p id="res-subtitle" class="text-sm text-slate-300 mt-1">สรุปผลการติวและวิเคราะห์จุดที่ควรทบทวนก่อนสอบจริง</p>
+                </div>
+
+                <!-- Score Summary -->
+                <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
+                    <div class="bg-cosmic-950/80 border border-purple-500/35 rounded-2xl p-4">
+                        <div class="text-[11px] font-scifi text-slate-400">SCORE</div>
+                        <div id="res-score" class="font-scifi text-3xl font-black text-cyan-300 mt-1">0 / 20</div>
+                    </div>
+                    <div class="bg-cosmic-950/80 border border-purple-500/35 rounded-2xl p-4">
+                        <div class="text-[11px] font-scifi text-slate-400">ACCURACY</div>
+                        <div id="res-pct" class="font-scifi text-3xl font-black text-emerald-400 mt-1">0%</div>
+                    </div>
+                </div>
+
+                <!-- Unit Breakdown -->
+                <div class="bg-cosmic-950/80 border border-purple-500/30 rounded-2xl p-5 text-left max-w-xl mx-auto space-y-3">
+                    <h3 class="font-bold text-sm text-purple-200 flex items-center gap-2">
+                        <span>📊</span> วิเคราะห์ความแม่นยำรายบทเรียน (Weakness Radar)
+                    </h3>
+                    <div id="res-breakdown" class="space-y-3"></div>
+                </div>
+
+                <div id="res-log-status" class="text-xs font-scifi text-slate-400"></div>
+
+                <div class="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+                    <button onclick="switchMainTab('cheatsheet')" class="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-bold text-white transition">
+                        📖 กลับไปอ่านสรุปสูตร
+                    </button>
+                    <button onclick="returnToArenaLobby()" class="btn-portal px-8 py-3 rounded-xl text-sm font-bold">
+                        🔄 ฝึกทำใหม่อีกครั้ง
+                    </button>
+                </div>
+            </div>
+
+        </section>
+    </div>
+
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbyCUcYJFaTdqjR17Mopw4tcqKJdR99eGVvqIsP4eIOcQeKItN6uqriJo_Un8YbAmUnn/exec";
+        let currentSid = "GUEST";
+
+        // ================= READING PASSAGE (คู่ขนานแนว TGAT / A-Level) =================
+        const PASSAGE_HTML = `
+            <div class="font-bold text-cyan-300 text-sm mb-1">📰 Passage: Cashless Culture & Travel Manners</div>
+            <p class="indent-6">Traveling abroad today is easier than ever, yet experiencing culture shock remains common. In countries like Sweden and South Korea, cashless payments have become the standard. Tourists who only carry physical cash may feel frustrated when local cafes or shops refuse to accept paper bills.</p>
+            <p class="indent-6">Beyond money, social manners vary significantly across regions. In Japan, leaving a tip at a restaurant is not expected and can even cause confusion, whereas in the United States, tipping 15 to 20 percent is considered <b class="underline text-amber-300">crucial</b> for showing appreciation to servers. Similarly, while direct eye contact indicates honesty in many Western cultures, avoiding prolonged eye contact can be a sign of respect in several Asian societies.</p>
+            <p class="indent-6">Financial and cultural experts advise travelers to do simple research before boarding a plane. Checking local payment methods and basic dos and don'ts helps visitors maintain their budget and honor local traditions. After all, the more prepared travelers are, the smoother <b class="underline text-amber-300">their</b> journey will be.</p>
+        `;
+
+        // ================= 20 PARALLEL REVIEW QUESTIONS (ไม่ซ้ำข้อสอบจริง) =================
+        const QUESTION_BANK = [
+            // --- PART 1: CONVERSATION (5 ITEMS) ---
+            {
+                part: "P1", partLabel: "Part 1: Conversation", unit: "Unit 3", diff: "ง่าย",
+                context: `<div class="font-bold text-emerald-300 mb-1">💬 Situation: Talking after a workout</div>
+                          <p><b>Mark:</b> You look exhausted today, Ben. Did you sleep well?</p>
+                          <p><b>Ben:</b> Not really. I stayed up late gaming. I need a few days to <b class="text-amber-300">(1)________</b> my energy.</p>`,
+                stem: "เลือกคำศัพท์ที่เหมาะสมที่สุดเติมลงในช่องว่าง (1)",
+                choices: ["restore", "insult", "withdraw", "criticize"],
+                answer: "restore",
+                exp: "ตอบ <b>restore</b> (ฟื้นฟู) เพราะบริบทบอกว่านอนดึกและเหนื่อยล้า จึงต้องการเวลาเพื่อ 'ฟื้นฟูพลังงาน (restore my energy)' ซึ่งเป็นคำศัพท์หลักใน Unit 3 ครับ"
+            },
+            {
+                part: "P1", partLabel: "Part 1: Conversation", unit: "Unit 3", diff: "ปานกลาง",
+                context: `<div class="font-bold text-emerald-300 mb-1">💬 Situation: At the school gym</div>
+                          <p><b>Lina:</b> Oh no! I forgot to bring my water bottle to PE class.</p>
+                          <p><b>Pim:</b> Don't worry! <b class="text-amber-300">(2)________</b></p>`,
+                stem: "ประโยคใดเหมาะสมที่สุดสำหรับสถานการณ์ตัดสินใจช่วยเหลือทันที (Quick decision)",
+                choices: [
+                    "I'll share my extra bottle with you.",
+                    "I will have shared my bottle tomorrow.",
+                    "I'm going to forget my bottle too.",
+                    "I was sharing my bottle yesterday."
+                ],
+                answer: "I'll share my extra bottle with you.",
+                exp: "ตอบ <b>I'll share my extra bottle with you.</b> เพราะเป็นการ <b>เสนอตัวช่วยเหลือ/ตัดสินใจเดี๋ยวนั้น (Quick decision / Offer)</b> จึงต้องใช้ <b>will + V.inf</b> ครับ"
+            },
+            {
+                part: "P1", partLabel: "Part 1: Conversation", unit: "Unit 4", diff: "ง่าย",
+                context: `<div class="font-bold text-amber-300 mb-1">💬 Situation: At the bank</div>
+                          <p><b>Customer:</b> Excuse me. I'd like to move 3,000 baht from my savings account to my debit account.</p>
+                          <p><b>Staff:</b> Sure! You can easily <b class="text-amber-300">(3)________</b> the money using our mobile app.</p>`,
+                stem: "เลือกคำกริยาทางการเงินที่ตรงกับบริบทมากที่สุด",
+                choices: ["transfer", "overwhelm", "obey", "pause"],
+                answer: "transfer",
+                exp: "ตอบ <b>transfer</b> (โอนเงิน) เพราะโจทย์ใบ้ว่า <i>move money from savings account to debit account</i> (ย้ายเงินข้ามบัญชี) ซึ่งก็คือการโอนเงินครับ"
+            },
+            {
+                part: "P1", partLabel: "Part 1: Conversation", unit: "Unit 4", diff: "ปานกลาง",
+                context: `<div class="font-bold text-amber-300 mb-1">💬 Situation: Financial advice</div>
+                          <p><b>Beam:</b> I spent my entire monthly allowance in just one week on online games!</p>
+                          <p><b>Ploy:</b> That's tough. <b class="text-amber-300">(4)________</b></p>`,
+                stem: "ข้อใดเป็นการให้คำแนะนำที่เหมาะสมและถูกหลักไวยากรณ์ที่สุด",
+                choices: [
+                    "You'd better set aside some savings next month.",
+                    "You had better to spend even more money.",
+                    "If I am you, I would buy more games.",
+                    "Why don't you losing your debit card?"
+                ],
+                answer: "You'd better set aside some savings next month.",
+                exp: "ตอบ <b>You'd better set aside some savings next month.</b> โครงสร้าง <b>had better + V.inf (ไม่มี to)</b> ใช้ให้คำแนะนำ ส่วนข้ออื่นผิดทั้งความหมายและไวยากรณ์ (ข้อ B ใส่ to เกิน, ข้อ C ใช้ am แทน were)"
+            },
+            {
+                part: "P1", partLabel: "Part 1: Conversation", unit: "Unit 5", diff: "ปานกลาง",
+                context: `<div class="font-bold text-cyan-300 mb-1">💬 Situation: Visiting a German friend's home</div>
+                          <p><b>Ken:</b> Is there any special rule I should know before visiting your parents?</p>
+                          <p><b>Lukas:</b> Yes. Always <b class="text-amber-300">(5)________</b> on a closed door before entering, and try to arrive right on time.</p>`,
+                stem: "เลือกคำศัพท์ที่ตรงกับมารยาททางวัฒนธรรมในบทที่ 5",
+                choices: ["knock", "adjust", "charge", "panic"],
+                answer: "knock",
+                exp: "ตอบ <b>knock</b> (เคาะประตู) สังเกตคำว่า <i>on a closed door before entering</i> ซึ่งเป็นข้อควรทำ (Dos) จากบทที่ 5.4 ครับ"
+            },
+
+            // --- PART 2: VOCABULARY (5 ITEMS) ---
+            {
+                part: "P2", partLabel: "Part 2: Vocabulary", unit: "Unit 3", diff: "ปานกลาง",
+                context: "",
+                stem: "This new cancer medicine has the __________ to save thousands of lives in the next decade.",
+                choices: ["potential", "recession", "allowance", "accent"],
+                answer: "potential",
+                exp: "ตอบ <b>potential</b> (ศักยภาพ / ความเป็นไปได้) โครงสร้าง <i>have the potential to + V.inf</i> แปลว่า มีศักยภาพที่จะ... (จาก Unit 3.3)"
+            },
+            {
+                part: "P2", partLabel: "Part 2: Vocabulary", unit: "Unit 3", diff: "ยาก",
+                context: "",
+                stem: "Scientists had to <b class='underline text-amber-300'>alter</b> the ingredients to make the snack healthier for children. (Choose the closest synonym)",
+                choices: ["change", "ignore", "obey", "borrow"],
+                answer: "change",
+                exp: "ตอบ <b>change</b> เพราะคำว่า <b>alter</b> แปลว่า ปรับเปลี่ยน/แก้ไข ซึ่งมีความหมายใกล้เคียงกับ <b>change</b> มากที่สุดครับ"
+            },
+            {
+                part: "P2", partLabel: "Part 2: Vocabulary", unit: "Unit 4", diff: "ง่าย",
+                context: "",
+                stem: "During tough economic times, the average __________ prefers restaurants with moderate prices.",
+                choices: ["consumer", "infection", "gesture", "campus"],
+                answer: "consumer",
+                exp: "ตอบ <b>consumer</b> (ผู้บริโภค) เพราะบริบทพูดถึงคนที่เลือกร้านอาหารราคาย่อมเยา (moderate prices) ในช่วงเศรษฐกิจไม่ดีครับ"
+            },
+            {
+                part: "P2", partLabel: "Part 2: Vocabulary", unit: "Unit 4", diff: "ปานกลาง",
+                context: "",
+                stem: "It was <b class='underline text-amber-300'>foolish</b> to spend all his university savings on a single pair of luxury sneakers. (Choose the closest synonym)",
+                choices: ["unwise", "mature", "substantial", "practical"],
+                answer: "unwise",
+                exp: "ตอบ <b>unwise</b> (ไม่ฉลาด / ขาดวิจารณญาณ) ซึ่งเป็นคำพ้องความหมายกับ <b>foolish</b> (โง่เขลา/ไม่ฉลาด) ตรงข้ามกับคำว่า wise ครับ"
+            },
+            {
+                part: "P2", partLabel: "Part 2: Vocabulary", unit: "Unit 5", diff: "ง่าย",
+                context: "",
+                stem: "Table manners __________ greatly from country to country; what is polite here might seem rude elsewhere.",
+                choices: ["vary", "withdraw", "maintain", "monitor"],
+                answer: "vary",
+                exp: "ตอบ <b>vary</b> (แตกต่างกันไป / ผันแปร) สังเกตคำว่า <i>from country to country</i> มักใช้คู่กับกริยา vary ครับ"
+            },
+
+            // --- PART 3: STRUCTURE & GRAMMAR (5 ITEMS) ---
+            {
+                part: "P3", partLabel: "Part 3: Structure & Grammar", unit: "Unit 3", diff: "ปานกลาง",
+                context: "",
+                stem: "Don't call me at 8 PM tomorrow. I __________ for my English midterm exam at that time.",
+                choices: ["will be studying", "study", "studied", "will have been studied"],
+                answer: "will be studying",
+                exp: "ตอบ <b>will be studying</b> (Future Continuous) เพราะมีจุดเวลาเจาะจงในอนาคตคือ <b>at 8 PM tomorrow</b> และ <b>at that time</b> แปลว่า ณ เวลานั้นจะกำลังอ่านหนังสืออยู่พอดีครับ"
+            },
+            {
+                part: "P3", partLabel: "Part 3: Structure & Grammar", unit: "Unit 3", diff: "ยาก",
+                context: "",
+                stem: "By the time the train finally arrives, we __________ at the station for over an hour.",
+                choices: ["will have been waiting", "are waiting", "wait", "waited"],
+                answer: "will have been waiting",
+                exp: "ตอบ <b>will have been waiting</b> (Future Perfect Continuous) สังเกตคีย์เวิร์ด 2 ตัวคู่กันคือ <b>By the time + V.1</b> + ระยะเวลาต่อเนื่อง <b>for over an hour</b> ครับ"
+            },
+            {
+                part: "P3", partLabel: "Part 3: Structure & Grammar", unit: "Unit 4", diff: "ปานกลาง",
+                context: "",
+                stem: "If Tom __________ more careful with his credit card, he wouldn't have so much debt right now.",
+                choices: ["were", "is", "will be", "has been"],
+                answer: "were",
+                exp: "ตอบ <b>were</b> เพราะประโยคหลังใช้ <b>wouldn't have</b> ซึ่งเป็นโครงสร้าง <b>Type 2 Conditional</b> (เรื่องสมมติตรงข้ามความจริง) ด้านหน้าหลัง If ต้องใช้ V.2 (และใน Type 2 ใช้ were ได้กับทุกประธานครับ)"
+            },
+            {
+                part: "P3", partLabel: "Part 3: Structure & Grammar", unit: "Unit 5", diff: "ง่าย",
+                context: "",
+                stem: "The __________ you practice speaking English, the more confident you will become.",
+                choices: ["more", "most", "much", "many"],
+                answer: "more",
+                exp: "ตอบ <b>more</b> ตามสูตร <b>Double Comparatives (The + ขั้นกว่า ..., the + ขั้นกว่า ...)</b> แปลว่า ยิ่งฝึกมาก ก็ยิ่งมั่นใจมากขึ้น ห้ามใช้ most (ขั้นสุด) นะครับ"
+            },
+            {
+                part: "P3", partLabel: "Part 3: Structure & Grammar", unit: "Unit 5", diff: "ง่าย",
+                context: "",
+                stem: "The strict coach made all the players __________ five laps around the field.",
+                choices: ["run", "to run", "running", "ran"],
+                answer: "run",
+                exp: "ตอบ <b>run</b> เพราะโครงสร้าง <b>make + คน + V.inf (Bare Infinitive)</b> ต้องใช้กริยาช่อง 1 เพียวๆ ห้ามมี to นำหน้าครับ"
+            },
+
+            // --- PART 4: READING COMPREHENSION (5 ITEMS) ---
+            {
+                part: "P4", partLabel: "Part 4: Reading", unit: "Unit 5", diff: "ง่าย",
+                context: PASSAGE_HTML,
+                stem: "What is the main purpose of this passage?",
+                choices: [
+                    "To explain why travelers should learn about local payment habits and customs before traveling",
+                    "To advertise a new credit card for international students",
+                    "To argue that paper money should be banned worldwide",
+                    "To compare restaurant prices in Japan and Sweden"
+                ],
+                answer: "To explain why travelers should learn about local payment habits and customs before traveling",
+                exp: "ตอบ <b>To explain why travelers should learn about local payment habits and customs before traveling</b> เพราะทั้ง 3 ย่อหน้าพูดถึงเรื่องการจ่ายเงินไร้เงินสด มารยาท/การให้ทิป และสรุปย่อหน้าสุดท้ายว่าควรหาข้อมูลก่อนเดินทางครับ"
+            },
+            {
+                part: "P4", partLabel: "Part 4: Reading", unit: "Unit 4", diff: "ง่าย",
+                context: PASSAGE_HTML,
+                stem: "According to the passage, what might happen if a tourist only carries cash in Sweden or South Korea?",
+                choices: [
+                    "Some local cafes or shops might refuse to accept paper bills.",
+                    "They will receive a 15 to 20 percent discount.",
+                    "They will be forced to leave a large tip.",
+                    "They can easily pay at every single cafe without trouble."
+                ],
+                answer: "Some local cafes or shops might refuse to accept paper bills.",
+                exp: "ตอบ <b>Some local cafes or shops might refuse to accept paper bills.</b> ข้อมูลอยู่ในประโยคสุดท้ายของย่อหน้าที่ 1 ตรงๆ เลยครับ (Detail Question)"
+            },
+            {
+                part: "P4", partLabel: "Part 4: Reading", unit: "Unit 5", diff: "ปานกลาง",
+                context: PASSAGE_HTML,
+                stem: "How does tipping in Japan differ from tipping in the United States?",
+                choices: [
+                    "Tipping is not expected in Japan, whereas it is important for showing appreciation in the US.",
+                    "Tipping is mandatory in Japan, while it causes confusion in the US.",
+                    "Both countries require tourists to tip at least 20 percent.",
+                    "Neither country allows customers to tip restaurant servers."
+                ],
+                answer: "Tipping is not expected in Japan, whereas it is important for showing appreciation in the US.",
+                exp: "ตอบ <b>Tipping is not expected in Japan, whereas it is important for showing appreciation in the US.</b> สังเกตคำเชื่อมความขัดแย้ง <i>whereas</i> (ในขณะที่) ในย่อหน้าที่ 2 ครับ"
+            },
+            {
+                part: "P4", partLabel: "Part 4: Reading", unit: "Unit 5", diff: "ปานกลาง",
+                context: PASSAGE_HTML,
+                stem: "What does the underlined word \"their\" in the last sentence refer to?",
+                choices: ["travelers'", "experts'", "traditions'", "payment methods'"],
+                answer: "travelers'",
+                exp: "ตอบ <b>travelers'</b> อ่านประโยคเต็ม: <i>the more prepared <b>travelers</b> are, the smoother <b>their</b> journey will be</i> คำว่า their จึงอ้างอิงถึงประธาน travelers (นักเดินทาง) ที่อยู่ด้านหน้าครับ"
+            },
+            {
+                part: "P4", partLabel: "Part 4: Reading", unit: "Unit 3", diff: "ยาก",
+                context: PASSAGE_HTML,
+                stem: "Which word is closest in meaning to the underlined word \"crucial\" in paragraph 2?",
+                choices: ["essential", "foolish", "artificial", "peculiar"],
+                answer: "essential",
+                exp: "ตอบ <b>essential</b> (จำเป็นอย่างยิ่ง / สำคัญมาก) ซึ่งมีความหมายเหมือนกับคำว่า <b>crucial</b> ครับ ส่วน foolish=โง่, artificial=เทียม, peculiar=แปลกประหลาด"
+            }
+        ];
+
+        // ================= STATE =================
+        let activeQuestions = [];
+        let activeMode = "ALL";
+        let qIndex = 0;
+        let score = 0;
+        let answered = false;
+        let unitStats = {
+            "Unit 3": { correct: 0, total: 0 },
+            "Unit 4": { correct: 0, total: 0 },
+            "Unit 5": { correct: 0, total: 0 }
+        };
+
+        // ================= INIT =================
+        document.addEventListener("DOMContentLoaded", () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            let sid = urlParams.get("sid");
+            let studentName = "";
+
+            const savedSession = localStorage.getItem("pd_portal_session");
+            if (savedSession) {
+                try {
+                    const parsed = JSON.parse(savedSession);
+                    if (parsed.user && parsed.user.studentId) {
+                        if (!sid || sid === "GUEST") sid = parsed.user.studentId;
+                        if (parsed.user.studentId === sid) studentName = parsed.user.name || "";
+                    }
+                } catch (e) {}
+            }
+
+            if (sid && sid !== "GUEST") {
+                currentSid = sid;
+                document.getElementById("sid-input").value = sid;
+                document.getElementById("student-badge").textContent = studentName ? `ID: ${sid} (${studentName})` : `ID: ${sid}`;
+            }
+        });
+
+        // ================= TABS =================
+        function switchMainTab(tab) {
+            const btnCheat = document.getElementById("mode-btn-cheatsheet");
+            const btnArena = document.getElementById("mode-btn-arena");
+            const secCheat = document.getElementById("section-cheatsheet");
+            const secArena = document.getElementById("section-arena");
+
+            if (tab === "cheatsheet") {
+                secCheat.classList.remove("hidden");
+                secArena.classList.add("hidden");
+                btnCheat.classList.add("tab-active");
+                btnCheat.classList.remove("bg-cosmic-900/80", "text-slate-300");
+                btnArena.classList.remove("tab-active");
+                btnArena.classList.add("bg-cosmic-900/80", "text-slate-300");
+            } else {
+                secCheat.classList.add("hidden");
+                secArena.classList.remove("hidden");
+                btnArena.classList.add("tab-active");
+                btnArena.classList.remove("bg-cosmic-900/80", "text-slate-300");
+                btnCheat.classList.remove("tab-active");
+                btnCheat.classList.add("bg-cosmic-900/80", "text-slate-300");
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function showUnitCheat(unitKey) {
+            ["u3", "u4", "u5"].forEach(k => {
+                document.getElementById(`cheat-${k}`).classList.add("hidden");
+                const tabBtn = document.getElementById(`utab-${k}`);
+                tabBtn.classList.remove("unit-tab-active");
+                tabBtn.classList.add("bg-cosmic-900", "text-slate-300");
+            });
+            document.getElementById(`cheat-${unitKey}`).classList.remove("hidden");
+            const activeTab = document.getElementById(`utab-${unitKey}`);
+            activeTab.classList.add("unit-tab-active");
+            activeTab.classList.remove("bg-cosmic-900", "text-slate-300");
+        }
+
+        // ================= QUIZ ENGINE =================
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function startQuiz(mode) {
+            const sidVal = document.getElementById("sid-input").value.trim();
+            if (sidVal) {
+                currentSid = sidVal;
+                document.getElementById("student-badge").textContent = `ID: ${currentSid}`;
+            }
+
+            activeMode = mode;
+            const filtered = mode === "ALL" ? QUESTION_BANK : QUESTION_BANK.filter(q => q.part === mode);
+            activeQuestions = filtered.map(q => ({ ...q, shuffledChoices: shuffle(q.choices) }));
+            qIndex = 0;
+            score = 0;
+            unitStats = {
+                "Unit 3": { correct: 0, total: 0 },
+                "Unit 4": { correct: 0, total: 0 },
+                "Unit 5": { correct: 0, total: 0 }
+            };
+
+            document.getElementById("arena-lobby").classList.add("hidden");
+            document.getElementById("arena-result").classList.add("hidden");
+            document.getElementById("arena-quiz").classList.remove("hidden");
+            renderQuestion();
+        }
+
+        function returnToArenaLobby() {
+            document.getElementById("arena-quiz").classList.add("hidden");
+            document.getElementById("arena-result").classList.add("hidden");
+            document.getElementById("arena-lobby").classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function renderQuestion() {
+            answered = false;
+            const q = activeQuestions[qIndex];
+
+            document.getElementById("q-part-badge").textContent = q.partLabel;
+            document.getElementById("q-unit-badge").textContent = q.unit;
+
+            const diffEl = document.getElementById("q-diff-badge");
+            diffEl.textContent = `ระดับ: ${q.diff}`;
+            if (q.diff === "ง่าย") diffEl.className = "px-2.5 py-1 rounded-lg bg-emerald-950 border border-emerald-400/40 text-[11px] font-bold text-emerald-300";
+            else if (q.diff === "ปานกลาง") diffEl.className = "px-2.5 py-1 rounded-lg bg-amber-950 border border-amber-400/40 text-[11px] font-bold text-amber-300";
+            else diffEl.className = "px-2.5 py-1 rounded-lg bg-rose-950 border border-rose-400/40 text-[11px] font-bold text-rose-300";
+
+            document.getElementById("q-num").textContent = qIndex + 1;
+            document.getElementById("q-total").textContent = activeQuestions.length;
+            document.getElementById("q-score").textContent = score;
+
+            const pct = Math.round(((qIndex + 1) / activeQuestions.length) * 100);
+            document.getElementById("q-progress-fill").style.width = `${pct}%`;
+
+            const ctxBox = document.getElementById("q-context-box");
+            if (q.context) {
+                ctxBox.innerHTML = q.context;
+                ctxBox.classList.remove("hidden");
+            } else {
+                ctxBox.classList.add("hidden");
+            }
+
+            document.getElementById("q-stem").innerHTML = `${qIndex + 1}. ${q.stem}`;
+
+            const choicesEl = document.getElementById("q-choices");
+            choicesEl.innerHTML = "";
+            const letters = ["A", "B", "C", "D"];
+
+            q.shuffledChoices.forEach((choiceText, idx) => {
+                const btn = document.createElement("button");
+                btn.className = "choice-btn w-full p-4 rounded-xl text-sm sm:text-base text-slate-100 flex items-start gap-3";
+                btn.innerHTML = `<span class="font-scifi font-bold text-cyan-300 flex-shrink-0">${letters[idx]}.</span><span>${choiceText}</span>`;
+                btn.onclick = () => selectAnswer(choiceText, btn);
+                choicesEl.appendChild(btn);
+            });
+
+            document.getElementById("q-explanation-box").classList.add("hidden");
+            const nextBtn = document.getElementById("q-next-btn");
+            nextBtn.classList.add("hidden");
+            nextBtn.textContent = (qIndex === activeQuestions.length - 1) ? "ดูผลวิเคราะห์คะแนน 🏁" : "ข้อถัดไป ➡️";
+        }
+
+        function selectAnswer(chosenText, clickedBtn) {
+            if (answered) return;
+            answered = true;
+
+            const q = activeQuestions[qIndex];
+            const isCorrect = chosenText === q.answer;
+            unitStats[q.unit].total += 1;
+
+            const allBtns = document.querySelectorAll("#q-choices button");
+            allBtns.forEach((btn, idx) => {
+                btn.disabled = true;
+                const text = q.shuffledChoices[idx];
+                if (text === q.answer) {
+                    btn.classList.add("correct");
+                }
+            });
+
+            const expBox = document.getElementById("q-explanation-box");
+            const expTitle = document.getElementById("q-exp-title");
+            const expText = document.getElementById("q-exp-text");
+
+            if (isCorrect) {
+                score += 1;
+                unitStats[q.unit].correct += 1;
+                document.getElementById("q-score").textContent = score;
+                expBox.className = "rounded-2xl p-4 sm:p-5 border border-emerald-500/50 bg-emerald-950/40 text-xs sm:text-sm leading-relaxed space-y-1.5 fade-in";
+                expTitle.className = "font-bold text-base text-emerald-300";
+                expTitle.textContent = "✨ ยอดเยี่ยม! ตอบถูกต้อง";
+            } else {
+                clickedBtn.classList.add("wrong");
+                expBox.className = "rounded-2xl p-4 sm:p-5 border border-rose-500/50 bg-rose-950/40 text-xs sm:text-sm leading-relaxed space-y-1.5 fade-in";
+                expTitle.className = "font-bold text-base text-rose-300";
+                expTitle.textContent = "❌ ยังไม่ถูกนะ มาดูเฉลยกัน!";
+            }
+
+            expText.innerHTML = q.exp;
+            expBox.classList.remove("hidden");
+            document.getElementById("q-next-btn").classList.remove("hidden");
+        }
+
+        function nextQuestion() {
+            qIndex += 1;
+            if (qIndex < activeQuestions.length) {
+                renderQuestion();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            } else {
+                showResults();
+            }
+        }
+
+        async function showResults() {
+            document.getElementById("arena-quiz").classList.add("hidden");
+            document.getElementById("arena-result").classList.remove("hidden");
+
+            const total = activeQuestions.length;
+            const pct = Math.round((score / total) * 100);
+
+            document.getElementById("res-score").textContent = `${score} / ${total}`;
+            document.getElementById("res-pct").textContent = `${pct}%`;
+
+            const emojiEl = document.getElementById("res-emoji");
+            const titleEl = document.getElementById("res-title");
+            if (pct >= 80) {
+                emojiEl.textContent = "🏆";
+                titleEl.textContent = "MIDTERM READY!";
+                titleEl.className = "font-scifi text-2xl sm:text-3xl font-black text-emerald-400";
+            } else if (pct >= 60) {
+                emojiEl.textContent = "⚡";
+                titleEl.textContent = "GOOD PROGRESS!";
+                titleEl.className = "font-scifi text-2xl sm:text-3xl font-black text-amber-300";
+            } else {
+                emojiEl.textContent = "📖";
+                titleEl.textContent = "KEEP TRAINING!";
+                titleEl.className = "font-scifi text-2xl sm:text-3xl font-black text-rose-400";
+            }
+
+            // Build Weakness Radar
+            const breakdownEl = document.getElementById("res-breakdown");
+            const unitTitles = {
+                "Unit 3": "Unit 3: Health & Future Forms",
+                "Unit 4": "Unit 4: Finance & Conditionals",
+                "Unit 5": "Unit 5: Cultures, Double Comp. & Bare Inf."
+            };
+
+            let html = "";
+            ["Unit 3", "Unit 4", "Unit 5"].forEach(u => {
+                const st = unitStats[u];
+                if (st.total === 0) return;
+                const uPct = Math.round((st.correct / st.total) * 100);
+                const barColor = uPct >= 80 ? "bg-emerald-400" : uPct >= 50 ? "bg-amber-400" : "bg-rose-500";
+                const advice = uPct >= 80 ? "แม่นมาก!" : uPct >= 50 ? "พอใช้ ทวนเพิ่มอีกนิด" : "ควรกลับไปอ่านสรุปบทนี้ด่วน!";
+                html += `
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <span class="font-medium text-white">${unitTitles[u]}</span>
+                            <span class="font-scifi text-slate-300">${st.correct}/${st.total} (${uPct}%) • <span class="${uPct < 50 ? 'text-rose-400 font-bold' : 'text-cyan-300'}">${advice}</span></span>
+                        </div>
+                        <div class="w-full h-2.5 bg-cosmic-900 rounded-full overflow-hidden border border-slate-700">
+                            <div class="h-full ${barColor} transition-all duration-500" style="width: ${uPct}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+            breakdownEl.innerHTML = html;
+
+            // Log practice activity to Google Sheets (non-blocking)
+            const logEl = document.getElementById("res-log-status");
+            if (currentSid && currentSid !== "GUEST") {
+                logEl.textContent = "⏳ กำลังบันทึกประวัติการติวลงระบบ...";
+                try {
+                    const res = await fetch(API_URL, {
+                        method: "POST",
+                        body: JSON.stringify({
+                            action: "recordActivity",
+                            studentId: currentSid,
+                            activityType: "MIDTERM_REVIEW",
+                            itemId: "MIDTERM_REVIEW",
+                            xp: 0,
+                            details: `ติวสอบกลางภาค (${activeMode}) | ได้ ${score}/${total} (${pct}%)`
+                        })
+                    });
+                    const data = await res.json();
+                    if (data.status === "success") {
+                        logEl.textContent = "✔️ บันทึกประวัติการเข้าติวให้ครูเรียบร้อยแล้ว!";
+                        logEl.className = "text-xs font-scifi text-emerald-400";
+                    } else {
+                        logEl.textContent = "";
+                    }
+                } catch (e) {
+                    logEl.textContent = "";
+                }
+            } else {
+                logEl.textContent = "💡 ล็อกอินผ่านหน้า Dashboard หรือกรอกรหัสนักเรียนเพื่อบันทึกประวัติการติว";
+            }
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+    </script>
+</body>
+</html>
