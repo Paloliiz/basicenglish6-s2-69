@@ -426,9 +426,9 @@
                         </div>
                         <p class="text-xs sm:text-sm text-purple-200/75 mt-1">สมุดพกภารกิจ: ตรวจสอบสถานะการส่งงานของคุณ</p>
                     </div>
-                    <!-- Countdown Timer -->
+                    <!-- Countdown Timer (อัปเดตเป็น 31 ธันวาคม 2569) -->
                     <div class="bg-rose-950/80 border border-rose-500/50 px-4 py-2 rounded-xl text-center shadow-[0_0_15px_rgba(244,63,94,0.2)]">
-                        <p class="text-[10px] text-rose-300 font-scifi mb-1">UNIT 3 DEADLINE</p>
+                        <p class="text-[10px] text-rose-300 font-scifi mb-1">SUBMISSION DEADLINE (31 ธ.ค. 69)</p>
                         <p class="text-lg font-bold text-rose-400 font-scifi" id="quest-countdown">-- : -- : --</p>
                     </div>
                 </div>
@@ -459,13 +459,15 @@
 
         <!-- 3. RIGHT SIDEBAR -->
         <aside class="w-full lg:w-80 xl:w-84 p-4 sm:p-6 lg:py-7 lg:pr-7 lg:pl-0 space-y-6 flex-shrink-0">
+            <!-- กล่องประกาศอัปเดตล่าสุด -->
             <div class="cosmic-card rounded-3xl p-5 space-y-3">
                 <h4 class="font-scifi font-bold text-sm tracking-wider text-white flex items-center gap-2"><span>📢</span> SYSTEM ANNOUNCEMENT</h4>
                 <div class="p-3.5 rounded-2xl bg-gradient-to-r from-purple-950/90 to-indigo-950/80 border border-purple-400/30 flex items-start gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-purple-500/20 border border-purple-400/40 flex items-center justify-center text-lg flex-shrink-0">🚧</div>
-                    <div class="text-xs space-y-1">
-                        <p class="font-semibold text-purple-100">ประกาศต้อนรับเทอม 2</p>
-                        <p class="text-slate-300 leading-relaxed">ขณะนี้เปิดให้ผจญภัยเริ่มจาก <b>Unit 3 (M01)</b> เป็นต้นไป หมวดอื่นๆ จะทยอยปลดล็อกเมื่อเนื้อหาพร้อมครับ!</p>
+                    <div class="w-9 h-9 rounded-xl bg-purple-500/20 border border-purple-400/40 flex items-center justify-center text-lg flex-shrink-0">⚡</div>
+                    <div class="text-xs space-y-1.5">
+                        <p class="font-semibold text-purple-100">อัปเดตภารกิจ Unit 3–5 & กำหนดส่งงาน</p>
+                        <p class="text-slate-300 leading-relaxed">เปิดครบทุกภารกิจ <b>Unit 3–5</b> (M01–M12, มินิเกมบอส และห้องสอบประจำบท) แล้ว กรุณาเคลียร์งานให้ครบภายใน <b>31 ธ.ค. 2569</b> เพื่อเตรียมพร้อมสอบกลางภาค</p>
+                        <p class="text-cyan-300/90 leading-relaxed text-[11px] pt-1 border-t border-purple-500/20">💡 <b>ทริค:</b> กดรีเฟรชหน้าเว็บก่อนเข้าทำภารกิจทุกครั้ง เพื่อให้ระบบดึงโค้ดเวอร์ชันล่าสุดครับ</p>
                     </div>
                 </div>
             </div>
@@ -586,6 +588,8 @@
     <!-- ================= JAVASCRIPT ================= -->
     <script>
         const API_URL = "https://script.google.com/macros/s/AKfycbyCUcYJFaTdqjR17Mopw4tcqKJdR99eGVvqIsP4eIOcQeKItN6uqriJo_Un8YbAmUnn/exec";
+        // 🔄 Cache-Busting Version: หากมีการแก้ไขไฟล์ด่านย่อยในอนาคต เปลี่ยนเลขเวอร์ชันตรงนี้เพื่อบังคับเบราว์เซอร์เด็กโหลดไฟล์ใหม่
+        const APP_VERSION = "20261216";
 
         const SKIN_CATALOG = {
             "Skin01": { id: "Skin01", name: "Skin 01: Rookie", subtitle: "ชุดนักเรียนเขาฉกรรจ์วิทยาคม", unlockHint: "ปลดล็อกตั้งแต่เริ่มต้น", svg: `<img src="skin01.png" alt="Rookie" class="w-full h-full object-cover">` },
@@ -622,16 +626,17 @@
             "FrameLv10": { id: "FrameLv10", name: "Diamond Master", subtitle: "กรอบสำหรับเลเวล 10 ขึ้นไป", cssClass: "frame-level10", reqLevel: 10 }
         };
 
+        // 🔒 ปิดบังรูปแบบรหัสผ่าน (demoPasscode) ทุกด่านเป็น "***-*****" เพื่อป้องกันการแกะโค้ดฝั่งหน้าเว็บ
         const MISSION_META_PRESETS = {
             "M01": { unit: "Unit 3", subtitle: "ฟังเสียงและทำแบบฝึกหัด Fitness Plan (หน้า 34-35)", category: "Listening & Vocab", difficulty: "Medium", xp: 100, demoPasscode: "***-*****", artType: "corridor", isWebLink: true, linkUrl: "https://paloliiz.github.io/basicenglish6-s2-69/mission_3_1.html" },
             "M02": { unit: "Unit 3", subtitle: "เรียนรู้คำศัพท์และฝึกฟังบทสนทนาเรื่อง Medical Advice (หน้า 36-37)", category: "Vocab & Listening", difficulty: "Medium", xp: 100, demoPasscode: "***-*****", artType: "book", isWebLink: true, linkUrl: "https://paloliiz.github.io/basicenglish6-s2-69/mission_3_2.html" },
             "M03": { unit: "Unit 3", subtitle: "เรียนรู้คำศัพท์และการอ่านจับใจความเรื่อง Medical Breakthroughs (หน้า 38-39)", category: "Vocab & Reading", difficulty: "Hard", xp: 150, demoPasscode: "***-*****", artType: "mirror", isWebLink: true, linkUrl: "https://paloliiz.github.io/basicenglish6-s2-69/mission_3_3.html" },
             "M04": { unit: "Unit 3", subtitle: "เรียนรู้คำศัพท์ และแกรมม่าเรื่อง Health & Writing (หน้า 40-41)", category: "Writing & Grammar", difficulty: "Hard", xp: 100, demoPasscode: "***-*****", artType: "castle", isWebLink: true, linkUrl: "https://paloliiz.github.io/basicenglish6-s2-69/mission_3_4.html" },
-            "V_U3": { unit: "Unit 3", subtitle: "ภารกิจมินิเกมคำศัพท์: ปราบ The Bio-Phantom", category: "Vocab", difficulty: "Boss", xp: 200, demoPasscode: "V03-{CIPHER}", artType: "corridor", isWebLink: true, linkUrl: "https://paloliiz.github.io/basicenglish6-s2-69/voice_lab.html" },
-            "M05": { unit: "Unit 4", subtitle: "เรียนรู้คำศัพท์และแกรมม่าเรื่อง Money Talks (หน้า 46-47)", category: "Vocab & Grammar", difficulty: "Medium", xp: 100, demoPasscode: "U41-{CIPHER}", artType: "corridor", isWebLink: true, linkUrl: "https://paloliiz.github.io/basicenglish6-s2-69/mission_4_1.html" },
-            "M06": { unit: "Unit 4", subtitle: "เรียนรู้คำศัพท์และแต่งประโยคเรื่อง Spending Habits (หน้า 48-49)", category: "Vocab & Grammar", difficulty: "Medium", xp: 100, demoPasscode: "U42-{CIPHER}", artType: "book", isWebLink: true, linkUrl: "https://paloliiz.github.io/basicenglish6-s2-69/mission_4_2.html" },
-            "M07": { unit: "Unit 4", subtitle: "เรียนรู้คำศัพท์และอ่านบทความเรื่อง Market Trends (หน้า 50-51)", category: "Vocab & Reading", difficulty: "Hard", xp: 150, demoPasscode: "U43-{CIPHER}", artType: "mirror", isWebLink: true, linkUrl: "https://paloliiz.github.io/basicenglish6-s2-69/mission_4_3.html" },
-            "M08": { unit: "Unit 4", subtitle: "เรียนรู้คำศัพท์และการเขียนเรื่อง Financial Problem (หน้า 52-53)", category: "Vocab & Writing", difficulty: "Hard", xp: 150, demoPasscode: "U44-{CIPHER}", artType: "castle", isWebLink: true, linkUrl: "https://paloliiz.github.io/basicenglish6-s2-69/mission_4_4.html" },
+            "V_U3": { unit: "Unit 3", subtitle: "ภารกิจมินิเกมคำศัพท์: ปราบ The Bio-Phantom", category: "Vocab", difficulty: "Boss", xp: 200, demoPasscode: "***-*****", artType: "corridor", isWebLink: true, linkUrl: "https://paloliiz.github.io/basicenglish6-s2-69/voice_lab.html" },
+            "M05": { unit: "Unit 4", subtitle: "เรียนรู้คำศัพท์และแกรมม่าเรื่อง Money Talks (หน้า 46-47)", category: "Vocab & Grammar", difficulty: "Medium", xp: 100, demoPasscode: "***-*****", artType: "corridor", isWebLink: true, linkUrl: "https://paloliiz.github.io/basicenglish6-s2-69/mission_4_1.html" },
+            "M06": { unit: "Unit 4", subtitle: "เรียนรู้คำศัพท์และแต่งประโยคเรื่อง Spending Habits (หน้า 48-49)", category: "Vocab & Grammar", difficulty: "Medium", xp: 100, demoPasscode: "***-*****", artType: "book", isWebLink: true, linkUrl: "https://paloliiz.github.io/basicenglish6-s2-69/mission_4_2.html" },
+            "M07": { unit: "Unit 4", subtitle: "เรียนรู้คำศัพท์และอ่านบทความเรื่อง Market Trends (หน้า 50-51)", category: "Vocab & Reading", difficulty: "Hard", xp: 150, demoPasscode: "***-*****", artType: "mirror", isWebLink: true, linkUrl: "https://paloliiz.github.io/basicenglish6-s2-69/mission_4_3.html" },
+            "M08": { unit: "Unit 4", subtitle: "เรียนรู้คำศัพท์และการเขียนเรื่อง Financial Problem (หน้า 52-53)", category: "Vocab & Writing", difficulty: "Hard", xp: 150, demoPasscode: "***-*****", artType: "castle", isWebLink: true, linkUrl: "https://paloliiz.github.io/basicenglish6-s2-69/mission_4_4.html" },
             
             // ภารกิจกลุ่ม Team Raid (Optional - ซ่อนจากหน้าหลัก)
             "RAID_U4": { 
@@ -640,23 +645,23 @@
                 category: "Grammar & Speaking", 
                 difficulty: "Hard", 
                 xp: 200, 
-                demoPasscode: "FUT-2030",
+                demoPasscode: "***-*****",
                 artType: "mirror", 
                 isWebLink: true, 
                 linkUrl: "team_raid_lobby.html" 
             },
 
             // Unit 5 Missions (M09, M10, M11, M12, V_U5)
-            "M09": { unit: "Unit 5", subtitle: "เรียนรู้คำศัพท์และอ่านบทความ Cultures Around the World (หน้า 60-61)", category: "Vocab & Reading", difficulty: "Medium", xp: 100, demoPasscode: "U51-{CIPHER}", artType: "book", isWebLink: true, linkUrl: "mission_5_1.html" },
-            "M10": { unit: "Unit 5", subtitle: "เรียนรู้คำศัพท์ แกรมม่า และการฟัง Different Cultural Values (หน้า 62-63)", category: "Vocab & Grammar", difficulty: "Medium", xp: 100, demoPasscode: "U52-{CIPHER}", artType: "corridor", isWebLink: true, linkUrl: "mission_5_2.html" },
-            "M11": { unit: "Unit 5", subtitle: "เรียนรู้คำศัพท์และการอ่านบทความเรื่อง Differences Between Culture (หน้า 64-65)", category: "Vocab & Reading", difficulty: "Hard", xp: 150, demoPasscode: "U53-{CIPHER}", artType: "mirror", isWebLink: true, linkUrl: "mission_5_3.html" },
-            "M12": { unit: "Unit 5", subtitle: "เรียนรู้คำศัพท์ แกรมม่า และการเขียน Guide on the Dos and Don'ts (หน้า 66-67)", category: "Vocab & Writing", difficulty: "Hard", xp: 150, demoPasscode: "U54-{CIPHER}", artType: "castle", isWebLink: true, linkUrl: "mission_5_4.html" },
-            "V_U5": { unit: "Unit 5", subtitle: "ภารกิจมินิเกมคำศัพท์: ปราบ Vespera Rift", category: "Vocab", difficulty: "Boss", xp: 200, demoPasscode: "V05-{CIPHER}", artType: "corridor", isWebLink: true, linkUrl: "voice_lab_u5.html" },
+            "M09": { unit: "Unit 5", subtitle: "เรียนรู้คำศัพท์และอ่านบทความ Cultures Around the World (หน้า 60-61)", category: "Vocab & Reading", difficulty: "Medium", xp: 100, demoPasscode: "***-*****", artType: "book", isWebLink: true, linkUrl: "mission_5_1.html" },
+            "M10": { unit: "Unit 5", subtitle: "เรียนรู้คำศัพท์ แกรมม่า และการฟัง Different Cultural Values (หน้า 62-63)", category: "Vocab & Grammar", difficulty: "Medium", xp: 100, demoPasscode: "***-*****", artType: "corridor", isWebLink: true, linkUrl: "mission_5_2.html" },
+            "M11": { unit: "Unit 5", subtitle: "เรียนรู้คำศัพท์และการอ่านบทความเรื่อง Differences Between Culture (หน้า 64-65)", category: "Vocab & Reading", difficulty: "Hard", xp: 150, demoPasscode: "***-*****", artType: "mirror", isWebLink: true, linkUrl: "mission_5_3.html" },
+            "M12": { unit: "Unit 5", subtitle: "เรียนรู้คำศัพท์ แกรมม่า และการเขียน Guide on the Dos and Don'ts (หน้า 66-67)", category: "Vocab & Writing", difficulty: "Hard", xp: 150, demoPasscode: "***-*****", artType: "castle", isWebLink: true, linkUrl: "mission_5_4.html" },
+            "V_U5": { unit: "Unit 5", subtitle: "ภารกิจมินิเกมคำศัพท์: ปราบ Vespera Rift", category: "Vocab", difficulty: "Boss", xp: 200, demoPasscode: "***-*****", artType: "corridor", isWebLink: true, linkUrl: "voice_lab_u5.html" },
 
-            "V_U4": { unit: "Unit 4", subtitle: "ภารกิจมินิเกมคำศัพท์: ปราบ The Gilded Glitch", category: "Vocab", difficulty: "Boss", xp: 200, demoPasscode: "V04-{CIPHER}", artType: "corridor", isWebLink: true, linkUrl: "https://paloliiz.github.io/basicenglish6-s2-69/voice_lab_u4.html" },
-            "EXAM_U3": { unit: "Unit 3", subtitle: "สอบเก็บคะแนน Unit 3 (10 คะแนน)", category: "Exam", difficulty: "Boss", xp: 100, demoPasscode: "EX3-{CIPHER}", artType: "castle", isWebLink: false },
-            "EXAM_U4": { unit: "Unit 4", subtitle: "สอบเก็บคะแนน Unit 4 (10 คะแนน)", category: "Exam", difficulty: "Boss", xp: 100, demoPasscode: "EX4-{CIPHER}", artType: "castle", isWebLink: false },
-            "EXAM_U5": { unit: "Unit 5", subtitle: "สอบเก็บคะแนน Unit 5 (10 คะแนน)", category: "Exam", difficulty: "Boss", xp: 100, demoPasscode: "EX5-{CIPHER}", artType: "castle", isWebLink: false }
+            "V_U4": { unit: "Unit 4", subtitle: "ภารกิจมินิเกมคำศัพท์: ปราบ The Gilded Glitch", category: "Vocab", difficulty: "Boss", xp: 200, demoPasscode: "***-*****", artType: "corridor", isWebLink: true, linkUrl: "https://paloliiz.github.io/basicenglish6-s2-69/voice_lab_u4.html" },
+            "EXAM_U3": { unit: "Unit 3", subtitle: "สอบเก็บคะแนน Unit 3 (10 คะแนน)", category: "Exam", difficulty: "Boss", xp: 100, demoPasscode: "***-*****", artType: "castle", isWebLink: false },
+            "EXAM_U4": { unit: "Unit 4", subtitle: "สอบเก็บคะแนน Unit 4 (10 คะแนน)", category: "Exam", difficulty: "Boss", xp: 100, demoPasscode: "***-*****", artType: "castle", isWebLink: false },
+            "EXAM_U5": { unit: "Unit 5", subtitle: "สอบเก็บคะแนน Unit 5 (10 คะแนน)", category: "Exam", difficulty: "Boss", xp: 100, demoPasscode: "***-*****", artType: "castle", isWebLink: false }
         };
 
         let appState = {
@@ -722,7 +727,7 @@
         }
 
         // ==========================================
-        // ระบบนำทางสลับโมดูล
+        // ระบบนำทางสลับโมดูล & ลิงก์พร้อม Cache-Busting
         // ==========================================
         function switchModule(modId) {
             appState.activeModule = modId;
@@ -764,17 +769,17 @@
 
         function openVoiceLab() {
             const sid = appState.user ? appState.user.studentId : "GUEST";
-            window.open('voice_lobby.html?sid=' + sid, '_blank');
+            window.open(`voice_lobby.html?sid=${sid}&v=${APP_VERSION}`, '_blank');
         }
 
         function openALevelArena() {
             const sid = appState.user ? appState.user.studentId : "GUEST";
-            window.open('alevel_arena.html?sid=' + sid, '_blank');
+            window.open(`alevel_arena.html?sid=${sid}&v=${APP_VERSION}`, '_blank');
         }
 
         function openExamLobby() {
             const sid = appState.user ? appState.user.studentId : "GUEST";
-            window.open('exam_lobby.html?sid=' + sid, '_blank');
+            window.open(`exam_lobby.html?sid=${sid}&v=${APP_VERSION}`, '_blank');
         }
 
         function checkSoloWorksheetAndOpen() {
@@ -782,7 +787,7 @@
             
             if (isDone) {
                 const sid = appState.user ? appState.user.studentId : "GUEST";
-                window.open('team_raid_lobby.html?sid=' + sid, '_blank');
+                window.open(`team_raid_lobby.html?sid=${sid}&v=${APP_VERSION}`, '_blank');
             } else {
                 showToast('กรุณาทำแบบฝึกหัดเดี่ยว 10 ข้อให้เสร็จก่อนเข้าภารกิจกลุ่มนะครับ!', 'error');
             }
@@ -848,7 +853,7 @@
             const preset = MISSION_META_PRESETS[missionId];
             if(preset && preset.isWebLink && preset.linkUrl) {
                 const sid = appState.user ? appState.user.studentId : "GUEST";
-                window.open(preset.linkUrl + '?sid=' + sid, '_blank');
+                window.open(`${preset.linkUrl}?sid=${sid}&v=${APP_VERSION}`, '_blank');
             }
         }
 
@@ -1003,13 +1008,17 @@
             }
         }
 
+        // ตัวนับถอยหลังถึง 31 ธันวาคม 2569 (เวลาไทย +07:00)
         setInterval(() => {
-            const deadline = new Date("2026-11-30T23:59:59").getTime(); 
+            const cdEl = document.getElementById("quest-countdown");
+            if (!cdEl) return;
+
+            const deadline = new Date("2026-12-31T23:59:59+07:00").getTime(); 
             const now = new Date().getTime();
             const distance = deadline - now;
             
             if (distance < 0) {
-                document.getElementById("quest-countdown").innerHTML = "EXPIRED";
+                cdEl.innerHTML = "EXPIRED";
                 return;
             }
             
@@ -1018,7 +1027,7 @@
             const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
             const seconds = Math.floor((distance % (1000 * 60)) / 1000);
             
-            document.getElementById("quest-countdown").innerHTML = 
+            cdEl.innerHTML = 
                 `${days}d : ${hours.toString().padStart(2, '0')}h : ${minutes.toString().padStart(2, '0')}m : ${seconds.toString().padStart(2, '0')}s`;
         }, 1000);
 
@@ -1391,58 +1400,18 @@
             document.getElementById("mission-modal").classList.remove("flex");
         }
 
+        // 🔒 ส่งรหัสไปตรวจสอบที่ Server-Side (Google Apps Script) ทั้งหมด ไม่เก็บสูตรไว้บนหน้าเว็บ
         async function submitMissionPasscode(e) {
             e.preventDefault();
             const codeInput = document.getElementById("modal-passcode-input").value.trim().toUpperCase();
             const btn = document.getElementById("modal-submit-btn");
             const err = document.getElementById("modal-error-msg");
-            err.classList.add("hidden"); btn.disabled = true; btn.innerHTML = "กำลังตรวจ...";
+            err.classList.add("hidden"); btn.disabled = true; btn.innerHTML = "กำลังตรวจสอบกับฐานข้อมูล...";
             
-            // --- FRONTEND SECURITY CHECK สำหรับรหัสลับแบบ CIPHER ---
             const mId = appState.activeModalMissionId;
-            const preset = MISSION_META_PRESETS[mId];
-            let finalCodeToSend = codeInput;
-
-            if (preset && preset.demoPasscode && preset.demoPasscode.includes("{CIPHER}")) {
-                const sidNum = parseInt(appState.user.studentId) || 0;
-                let correctCipher = "";
-                
-                // 📍 กำหนดสูตรคำนวณแยกอิสระให้แต่ละภารกิจ เพื่อความปลอดภัยสูงสุด (Anti-Cheat)
-                if (mId === "M01") correctCipher = (sidNum * 13 + 9999).toString(16).toUpperCase();
-                else if (mId === "M02") correctCipher = (sidNum * 17 + 8888).toString(16).toUpperCase();
-                else if (mId === "M03") correctCipher = (sidNum * 23 + 7777).toString(16).toUpperCase();
-                else if (mId === "M04") correctCipher = (sidNum * 29 + 1111).toString(16).toUpperCase();
-                else if (mId === "V_U3") correctCipher = (sidNum * 17 + 5555).toString(16).toUpperCase();
-                else if (mId === "M05") correctCipher = (sidNum * 31 + 4444).toString(16).toUpperCase();
-                else if (mId === "M06") correctCipher = (sidNum * 37 + 3333).toString(16).toUpperCase();
-                else if (mId === "M07") correctCipher = (sidNum * 41 + 2222).toString(16).toUpperCase();
-                else if (mId === "M08") correctCipher = (sidNum * 43 + 1111).toString(16).toUpperCase();
-                else if (mId === "V_U4") correctCipher = (sidNum * 47 + 1010).toString(16).toUpperCase();
-                else if (mId === "M09") correctCipher = (sidNum * 53 + 2020).toString(16).toUpperCase();
-                else if (mId === "M10") correctCipher = (sidNum * 59 + 3030).toString(16).toUpperCase();
-                else if (mId === "M11") correctCipher = (sidNum * 61 + 4040).toString(16).toUpperCase();
-                else if (mId === "M12") correctCipher = (sidNum * 67 + 5050).toString(16).toUpperCase();
-                else if (mId === "V_U5") correctCipher = (sidNum * 71 + 6060).toString(16).toUpperCase();
-                else if (mId === "EXAM_U3") correctCipher = (sidNum * 73 + 7070).toString(16).toUpperCase();
-                else if (mId === "EXAM_U4") correctCipher = (sidNum * 79 + 8080).toString(16).toUpperCase();
-                else if (mId === "EXAM_U5") correctCipher = (sidNum * 83 + 9090).toString(16).toUpperCase();
-                else correctCipher = (sidNum * 29 + 1111).toString(16).toUpperCase(); // สำรองกันพลาด
-
-                const expectedPasscode = preset.demoPasscode.replace("{CIPHER}", correctCipher);
-                
-                if (codeInput !== expectedPasscode) {
-                    err.textContent = "❌ รหัสปลดล็อกไม่ถูกต้อง! (รหัสลับเฉพาะบุคคล กรุณาทำภารกิจ)"; 
-                    err.classList.remove("hidden");
-                    btn.disabled = false; btn.innerHTML = "⚡ ยืนยันรหัสปลดล็อกมิติ";
-                    return;
-                }
-                
-                finalCodeToSend = preset.demoPasscode; 
-            }
-            // ----------------------------------------------------
             
             try {
-                const res = await callPortalApi({ action: "submitMission", studentId: appState.user.studentId, missionId: mId, passcode: finalCodeToSend });
+                const res = await callPortalApi({ action: "submitMission", studentId: appState.user.studentId, missionId: mId, passcode: codeInput });
                 if(res.status==="success") {
                     appState.user.totalXp = res.totalXp;
                     if(res.currentSkin) appState.user.currentSkin = res.currentSkin;
