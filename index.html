@@ -244,6 +244,12 @@
                         <span class="hidden lg:inline-block px-2 py-0.5 rounded-full bg-cyan-900/80 border border-cyan-400/50 text-[10px] font-scifi text-cyan-100 animate-pulse">ARENA</span>
                     </button>
 
+                    <!-- ปุ่มติวสอบกลางภาค คู่กับปุ่มจำลองสอบ A-Level -->
+                    <button onclick="openMidtermReview()" class="module-nav-btn flex items-center justify-between gap-2.5 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition whitespace-nowrap shadow-[0_0_15px_rgba(249,115,22,0.22)] border border-orange-500/30">
+                        <span class="flex items-center gap-2.5"><span class="text-base">🔥</span><span class="text-orange-300 font-bold">ติวสอบกลางภาค</span></span>
+                        <span class="hidden lg:inline-block px-2 py-0.5 rounded-full bg-orange-900/80 border border-orange-400/50 text-[10px] font-scifi text-orange-100 animate-pulse">REVIEW</span>
+                    </button>
+
                     <button onclick="switchModule('questlog')" id="nav-questlog" class="module-nav-btn flex items-center justify-between gap-2.5 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition whitespace-nowrap shadow-[0_0_15px_rgba(236,72,153,0.1)]">
                         <span class="flex items-center gap-2.5"><span class="text-base">📋</span><span>ติดตามงาน (Quest Log)</span></span>
                         <span class="hidden lg:inline-block px-2 py-0.5 rounded-full bg-pink-900/60 border border-pink-400/40 text-[10px] font-scifi text-pink-200">NEW</span>
@@ -737,7 +743,7 @@
             
             document.querySelectorAll('.module-nav-btn').forEach(btn => {
                 btn.classList.remove('nav-btn-active', 'text-white');
-                if(!btn.classList.contains('border-rose-500/30')) {
+                if(!btn.classList.contains('border-rose-500/30') && !btn.classList.contains('border-orange-500/30')) {
                     btn.classList.add('text-slate-300');
                 }
             });
@@ -775,6 +781,11 @@
         function openALevelArena() {
             const sid = appState.user ? appState.user.studentId : "GUEST";
             window.open(`alevel_arena.html?sid=${sid}&v=${APP_VERSION}`, '_blank');
+        }
+
+        function openMidtermReview() {
+            const sid = appState.user ? appState.user.studentId : "GUEST";
+            window.open(`midterm_review.html?sid=${sid}&v=${APP_VERSION}`, '_blank');
         }
 
         function openExamLobby() {
