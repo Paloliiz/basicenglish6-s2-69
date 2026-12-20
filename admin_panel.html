@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Admin Panel | PARALLEL DIMENSION</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Orbitron:wght@600;700;900&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                        scifi: ['Orbitron', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    },
+                    colors: {
+                        cosmic: { 950: '#070510', 900: '#0d091d', 800: '#150f2e', 700: '#211844' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070510;
+            background-image:
+                radial-gradient(circle at 12% 15%, rgba(168, 85, 247, 0.16) 0%, transparent 40%),
+                radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.08) 0%, transparent 50%);
+            background-attachment: fixed;
+            color: #f1f5f9;
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: linear-gradient(145deg, rgba(21, 15, 46, 0.9), rgba(13, 9, 29, 0.95));
+            border: 1px solid rgba(168, 85, 247, 0.35);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 0 18px rgba(168, 85, 247, 0.06);
+            backdrop-filter: blur(12px);
+        }
+        .btn-primary {
+            background: linear-gradient(90deg, #9333ea 0%, #c026d3 50%, #0284c7 100%);
+            background-size: 200% auto;
+            color: #ffffff;
+            box-shadow: 0 0 16px rgba(168, 85, 247, 0.4);
+            transition: all 0.25s ease;
+        }
+        .btn-primary:hover:not(:disabled) {
+            background-position: right center;
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.6);
+            transform: translateY(-1px);
+        }
+        .btn-primary:disabled {
+            background: #1e293b;
+            color: #64748b;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+        .tab-btn-active {
+            background: linear-gradient(90deg, rgba(147, 51, 234, 0.85), rgba(2, 132, 199, 0.8));
+            color: #ffffff !important;
+            border-color: rgba(216, 180, 254, 0.7) !important;
+            box-shadow: 0 0 16px rgba(168, 85, 247, 0.35);
+        }
+        .code-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: slashed-zero;
+            letter-spacing: 0.06em;
+        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #070510; }
+        ::-webkit-scrollbar-thumb { background: #3b276b; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a855f7; }
+    </style>
+</head>
+<body class="p-4 sm:p-6 lg:p-8 selection:bg-purple-500 selection:text-white">
+
+    <!-- TOAST -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ================= ADMIN LOGIN SCREEN ================= -->
+    <div id="admin-login-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#070510]/95 backdrop-blur-xl">
+        <div class="glass-card rounded-3xl max-w-md w-full p-7 sm:p-8 relative overflow-hidden">
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-purple-950/90 border border-cyan-400/50 text-3xl shadow-[0_0_24px_rgba(56,189,248,0.35)] mb-3">
+                    🛡️
+                </div>
+                <h1 class="font-scifi text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-300 via-cyan-300 to-emerald-300">
+                    TEACHER ADMIN PANEL
+                </h1>
+                <p class="text-xs text-slate-400 mt-1">Parallel Dimension • ศูนย์ควบคุมและตรวจสอบระบบสำหรับครูผู้สอน</p>
+            </div>
+
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-purple-200 mb-1.5">รหัสผู้ดูแลระบบ (Admin ID)</label>
+                    <input type="text" id="admin-id-input" required placeholder="กรอกรหัส Admin"
+                        class="w-full px-4 py-3 rounded-xl bg-cosmic-950 border border-purple-500/40 text-white font-mono text-sm focus:outline-none focus:border-cyan-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-purple-200 mb-1.5">รหัสผ่าน (Admin PIN)</label>
+                    <div class="relative">
+                        <input type="password" id="admin-pin-input" required placeholder="กรอกรหัสผ่านครู"
+                            class="w-full pl-4 pr-12 py-3 rounded-xl bg-cosmic-950 border border-purple-500/40 text-white text-sm focus:outline-none focus:border-cyan-400">
+                        <button type="button" onclick="toggleInputType('admin-pin-input', 'eye-admin-pin')" class="absolute inset-y-0 right-0 pr-4 text-purple-300 hover:text-white">
+                            <span id="eye-admin-pin">👁️</span>
+                        </button>
+                    </div>
+                </div>
+                <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+                    <input type="checkbox" id="remember-admin" class="rounded border-purple-500 bg-cosmic-950 text-purple-600 focus:ring-purple-500">
+                    <span>จำการเข้าสู่ระบบบนอุปกรณ์นี้ (สำหรับเครื่องส่วนตัวของครูเท่านั้น)</span>
+                </label>
+
+                <div id="admin-login-error" class="hidden p-3 rounded-xl bg-rose-950/90 border border-rose-500/50 text-xs text-rose-200 text-center"></div>
+
+                <button type="submit" id="admin-login-btn" class="btn-primary w-full py-3.5 rounded-xl font-bold text-sm">
+                    🔓 เข้าสู่ระบบศูนย์ควบคุมครู
+                </button>
+            </form>
+
+            <div class="mt-5 pt-4 border-t border-purple-500/20 text-center">
+                <a href="index.html" class="text-xs text-slate-400 hover:text-cyan-300 underline">⬅️ กลับหน้าหลักนักเรียน (Dashboard)</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MAIN ADMIN WORKSPACE ================= -->
+    <div id="admin-app" class="max-w-7xl mx-auto space-y-6 hidden">
+
+        <!-- TOP HEADER -->
+        <header class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-purple-700/70 to-cyan-600/50 border border-cyan-300/50 flex items-center justify-center text-2xl shadow-[0_0_20px_rgba(56,189,248,0.3)] flex-shrink-0">
+                    🛡️
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-950 border border-emerald-400/40 text-[10px] font-scifi text-emerald-300">● ADMIN CONNECTED</span>
+                        <span id="admin-name-badge" class="px-2.5 py-0.5 rounded-full bg-purple-950 border border-purple-400/40 text-xs text-purple-200 font-medium">ครูผู้สอน</span>
+                    </div>
+                    <h1 class="font-scifi text-xl sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-200 via-cyan-200 to-emerald-200 mt-1">
+                        PARALLEL DIMENSION • ADMIN HQ
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Quick Stats + Actions -->
+            <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
+                <div class="flex items-center gap-2.5 text-xs">
+                    <div class="px-3 py-2 rounded-xl bg-cosmic-950/90 border border-purple-500/30 text-center">
+                        <div class="text-[10px] text-slate-400 font-scifi">STUDENTS</div>
+                        <div id="stat-students" class="font-scifi font-bold text-cyan-300 text-sm">-</div>
+                    </div>
+                    <div class="px-3 py-2 rounded-xl bg-cosmic-950/90 border border-purple-500/30 text-center">
+                        <div class="text-[10px] text-slate-400 font-scifi">LOGS</div>
+                        <div id="stat-logs" class="font-scifi font-bold text-amber-300 text-sm">-</div>
+                    </div>
+                    <div class="px-3 py-2 rounded-xl bg-cosmic-950/90 border border-purple-500/30 text-center">
+                        <div class="text-[10px] text-slate-400 font-scifi">MISSIONS</div>
+                        <div id="stat-missions" class="font-scifi font-bold text-emerald-300 text-sm">-</div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a href="index.html" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 transition">🏠 หน้าเว็บหลัก</a>
+                    <button onclick="adminLogout()" class="px-3.5 py-2.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-xs text-rose-200 transition">🚪 ออกจากระบบ</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- NAVIGATION TABS -->
+        <nav class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button id="tab-btn-inspector" onclick="switchAdminTab('inspector')" class="tab-btn-active py-3.5 px-4 rounded-2xl border border-purple-500/30 text-sm font-bold transition flex items-center justify-center gap-2">
+                <span>🔍</span><span>ตรวจนักเรียน & รหัสลับทุกด่าน</span>
+            </button>
+            <button id="tab-btn-class" onclick="switchAdminTab('class')" class="py-3.5 px-4 rounded-2xl bg-cosmic-900/80 border border-purple-500/30 text-slate-300 hover:text-white text-sm font-bold transition flex items-center justify-center gap-2">
+                <span>📊</span><span>ภาพรวมรายห้อง & Export CSV</span>
+            </button>
+            <button id="tab-btn-logs" onclick="switchAdminTab('logs')" class="py-3.5 px-4 rounded-2xl bg-cosmic-900/80 border border-purple-500/30 text-slate-300 hover:text-white text-sm font-bold transition flex items-center justify-center gap-2">
+                <span>📡</span><span>ประวัติล่าสุดทั้งโรงเรียน (Logs)</span>
+            </button>
+        </nav>
+
+        <!-- ======================================================= -->
+        <!-- TAB 1: STUDENT INSPECTOR & PASSCODE GENERATOR           -->
+        <!-- ======================================================= -->
+        <section id="tab-inspector" class="space-y-6">
+            <!-- Search Bar -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+                <form onsubmit="searchStudent(event)" class="flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-grow">
+                        <input type="text" id="student-search-input" placeholder="พิมพ์รหัสนักเรียน (เช่น 11704) หรือชื่อจริงบางส่วน (เช่น ทวีรัตน์)..."
+                            class="w-full px-5 py-3.5 rounded-2xl bg-cosmic-950 border-2 border-purple-500/40 text-white text-sm sm:text-base focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <button type="submit" id="student-search-btn" class="btn-primary px-8 py-3.5 rounded-2xl font-bold text-sm whitespace-nowrap">
+                        🔍 ค้นหาและตรวจรหัส
+                    </button>
+                </form>
+
+                <!-- Candidate selector when multiple students match -->
+                <div id="search-candidates-box" class="hidden space-y-2 pt-2 border-t border-purple-500/20">
+                    <p class="text-xs text-cyan-300 font-medium">พบนักเรียนหลายคนที่ตรงกัน กรุณาคลิกเลือก:</p>
+                    <div id="search-candidates-list" class="flex flex-wrap gap-2"></div>
+                </div>
+            </div>
+
+            <!-- Student Profile & Mission Diagnostics -->
+            <div id="student-result-area" class="hidden space-y-6">
+
+                <!-- Student Summary Card -->
+                <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <h2 id="stu-name" class="text-xl sm:text-2xl font-bold text-white">-</h2>
+                            <span id="stu-id" class="code-pill px-2.5 py-0.5 rounded-lg bg-purple-900/80 border border-purple-400/40 text-xs text-purple-100">ID: -</span>
+                            <span id="stu-class" class="px-2.5 py-0.5 rounded-lg bg-cyan-950 border border-cyan-400/40 text-xs text-cyan-300">-</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 text-xs text-slate-300 pt-1">
+                            <span>PIN เข้าระบบ: <button onclick="toggleStudentPin()" class="code-pill px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300 hover:border-amber-400" id="stu-pin-btn">•••••• (คลิกดู)</button></span>
+                            <span>|</span>
+                            <span>สกินปัจจุบัน: <b id="stu-skin" class="text-fuchsia-300">-</b> (<span id="stu-skin-count">0</span> สกิน)</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="px-4 py-2 rounded-2xl bg-cosmic-950 border border-purple-500/35 text-center">
+                            <div class="text-[10px] font-scifi text-slate-400">LEVEL</div>
+                            <div id="stu-level" class="font-scifi text-xl font-black text-purple-300">1</div>
+                        </div>
+                        <div class="px-4 py-2 rounded-2xl bg-cosmic-950 border border-amber-500/35 text-center">
+                            <div class="text-[10px] font-scifi text-slate-400">TOTAL XP</div>
+                            <div id="stu-xp" class="font-scifi text-xl font-black text-amber-300">0</div>
+                        </div>
+                        <button onclick="reloadCurrentStudent()" class="px-4 py-3 rounded-2xl bg-purple-950 hover:bg-purple-900 border border-purple-400/40 text-xs font-bold text-purple-100 transition">
+                            🔄 รีเฟรช
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Missions & Passcodes Table -->
+                <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-bold text-base sm:text-lg text-white flex items-center gap-2">
+                                <span>🔑</span> รหัสลับเฉพาะบุคคล & สถานะการผ่านด่าน
+                            </h3>
+                            <p class="text-xs text-slate-400">รหัสแสดงด้วยฟอนต์ Monospace แยกเลข 0 (มีขีดเฉียง) กับตัว D ชัดเจน กดปุ่มคัดลอกส่งให้นักเรียนได้ทันที</p>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5" id="mission-unit-filters">
+                            <button onclick="setInspectorFilter('ALL')" id="ifilt-ALL" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-600 text-white">ทั้งหมด</button>
+                            <button onclick="setInspectorFilter('PENDING_CLAIM')" id="ifilt-PENDING_CLAIM" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cosmic-950 text-amber-300 border border-amber-500/40">⚠️ ทำแล้วแต่ยังไม่รับ XP</button>
+                            <button onclick="setInspectorFilter('U3')" id="ifilt-U3" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cosmic-950 text-slate-300 border border-slate-700">Unit 3</button>
+                            <button onclick="setInspectorFilter('U4')" id="ifilt-U4" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cosmic-950 text-slate-300 border border-slate-700">Unit 4</button>
+                            <button onclick="setInspectorFilter('U5')" id="ifilt-U5" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cosmic-950 text-slate-300 border border-slate-700">Unit 5</button>
+                            <button onclick="setInspectorFilter('U6')" id="ifilt-U6" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cosmic-950 text-cyan-300 border border-cyan-500/40">Unit 6</button>
+                            <button onclick="setInspectorFilter('EXAM')" id="ifilt-EXAM" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cosmic-950 text-rose-300 border border-rose-500/40">Exams</button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="border-b border-purple-500/30 text-purple-200 text-[11px] uppercase">
+                                    <th class="py-3 px-3">ด่าน (Mission)</th>
+                                    <th class="py-3 px-3">รหัสลับที่ถูกต้อง (Server)</th>
+                                    <th class="py-3 px-3">ประวัติ Log หน้าเว็บ/สอบ</th>
+                                    <th class="py-3 px-3">สถานะรับ XP</th>
+                                    <th class="py-3 px-3 text-right">การจัดการครู</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inspector-missions-tbody" class="divide-y divide-purple-500/15"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Offline Tasks Quick-Check -->
+                <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-base text-pink-300 flex items-center gap-2">
+                                <span>📚</span> ติ๊กตรวจงานหนังสือ & กิจกรรม (Offline_Tasks)
+                            </h3>
+                            <p class="text-xs text-slate-400">คลิกเพื่อสลับสถานะส่งงาน บันทึกตรงเข้าแผ่นงาน Offline_Tasks ใน Google Sheets ทันที</p>
+                        </div>
+                    </div>
+                    <div id="inspector-offline-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5"></div>
+                </div>
+
+                <!-- Student Recent Logs -->
+                <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-3">
+                    <h3 class="font-bold text-base text-cyan-300 flex items-center gap-2">
+                        <span>📜</span> ประวัติ Logs ล่าสุดของนักเรียนคนนี้ (40 รายการล่าสุด)
+                    </h3>
+                    <div class="overflow-x-auto max-h-96 overflow-y-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead class="sticky top-0 bg-cosmic-900">
+                                <tr class="border-b border-cyan-500/30 text-cyan-200">
+                                    <th class="py-2.5 px-3">วัน-เวลา</th>
+                                    <th class="py-2.5 px-3">ประเภท</th>
+                                    <th class="py-2.5 px-3">Item ID</th>
+                                    <th class="py-2.5 px-3">XP</th>
+                                    <th class="py-2.5 px-3">รายละเอียด</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inspector-logs-tbody" class="divide-y divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 2: CLASS PROGRESS OVERVIEW & CSV EXPORT             -->
+        <!-- ======================================================= -->
+        <section id="tab-class" class="hidden space-y-5">
+            <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-3">
+                    <label class="text-xs font-bold text-purple-200">เลือกห้องเรียน:</label>
+                    <select id="class-select" onchange="loadClassOverview()" class="bg-cosmic-950 border border-cyan-500/40 text-cyan-200 text-sm font-bold rounded-xl px-4 py-2.5 focus:outline-none focus:border-cyan-400">
+                        <option value="">-- เลือกห้อง --</option>
+                    </select>
+                    <button onclick="loadClassOverview()" class="px-4 py-2.5 rounded-xl bg-purple-900/80 hover:bg-purple-800 border border-purple-400/40 text-xs font-bold text-white transition">🔄 โหลดข้อมูล</button>
+                </div>
+                <button onclick="exportClassCsv()" id="btn-export-csv" disabled class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 disabled:bg-slate-800 disabled:text-slate-500 text-xs font-bold text-white transition">
+                    📥 Export ตารางคะแนน (CSV)
+                </button>
+            </div>
+
+            <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+                <div id="class-summary-bar" class="flex flex-wrap gap-3 text-xs hidden"></div>
+                <div id="class-loading" class="text-center text-cyan-300 py-8 hidden animate-pulse font-scifi">กำลังประมวลผลข้อมูลทั้งห้อง...</div>
+                <div class="overflow-x-auto max-h-[65vh] overflow-y-auto">
+                    <table id="class-matrix-table" class="w-full text-left border-collapse text-xs hidden">
+                        <thead id="class-matrix-thead" class="sticky top-0 bg-cosmic-900 z-10"></thead>
+                        <tbody id="class-matrix-tbody" class="divide-y divide-slate-800"></tbody>
+                    </table>
+                </div>
+                <p id="class-empty-hint" class="text-center text-slate-400 text-sm py-8">เลือกห้องเรียนด้านบนเพื่อดูตารางติดตามงานทั้งห้อง (คลิกที่รหัสนักเรียนเพื่อเปิดดูรหัสลับรายบุคคล)</p>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 3: LIVE LOGS FEED                                   -->
+        <!-- ======================================================= -->
+        <section id="tab-logs" class="hidden space-y-5">
+            <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="loadLiveLogs('ALL')" id="lfilt-ALL" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-purple-600 text-white">ทั้งหมด</button>
+                    <button onclick="loadLiveLogs('EXAM')" id="lfilt-EXAM" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-cosmic-950 text-rose-300 border border-rose-500/40">⚠️ ห้องสอบ (EXAM)</button>
+                    <button onclick="loadLiveLogs('VOICE')" id="lfilt-VOICE" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-cosmic-950 text-emerald-300 border border-emerald-500/40">🎙️ บอสคำศัพท์</button>
+                    <button onclick="loadLiveLogs('MISSION')" id="lfilt-MISSION" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-cosmic-950 text-amber-300 border border-amber-500/40">⚡ กดรับ XP</button>
+                    <button onclick="loadLiveLogs('REVIEW')" id="lfilt-REVIEW" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-cosmic-950 text-orange-300 border border-orange-500/40">🔥 ติวกลางภาค</button>
+                </div>
+                <button onclick="loadLiveLogs(currentLogsFilter)" class="px-4 py-2 rounded-xl bg-cyan-900/70 hover:bg-cyan-800 border border-cyan-400/40 text-xs font-bold text-cyan-100 transition">
+                    🔄 โหลดล่าสุด (60 แถว)
+                </button>
+            </div>
+
+            <div class="glass-card rounded-3xl p-5 sm:p-6">
+                <div id="live-logs-loading" class="text-center text-cyan-300 py-8 hidden animate-pulse font-scifi">กำลังดึงข้อมูล Logs ล่าสุด...</div>
+                <div class="overflow-x-auto max-h-[65vh] overflow-y-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead class="sticky top-0 bg-cosmic-900">
+                            <tr class="border-b border-purple-500/30 text-purple-200">
+                                <th class="py-3 px-3">วัน-เวลา</th>
+                                <th class="py-3 px-3">รหัส</th>
+                                <th class="py-3 px-3">ชื่อ-สกุล (ห้อง)</th>
+                                <th class="py-3 px-3">ประเภท / ด่าน</th>
+                                <th class="py-3 px-3">XP</th>
+                                <th class="py-3 px-3">รายละเอียด</th>
+                            </tr>
+                        </thead>
+                        <tbody id="live-logs-tbody" class="divide-y divide-slate-800"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbyCUcYJFaTdqjR17Mopw4tcqKJdR99eGVvqIsP4eIOcQeKItN6uqriJo_Un8YbAmUnn/exec";
+
+        let adminCreds = { adminId: "", adminPin: "", adminName: "" };
+        let inspectedData = null;
+        let currentInspectorFilter = "ALL";
+        let currentClassData = null;
+        let currentLogsFilter = "ALL";
+        let isPinRevealed = false;
+
+        async function callApi(payload) {
+            const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
+            return await res.json();
+        }
+
+        function showToast(msg, type = "info") {
+            const container = document.getElementById("toast-container");
+            const el = document.createElement("div");
+            const styles = {
+                success: "border-emerald-400 bg-cosmic-900/95 text-emerald-100",
+                error: "border-rose-400 bg-rose-950/95 text-rose-100",
+                info: "border-cyan-400 bg-cosmic-900/95 text-cyan-100"
+            };
+            const icons = { success: "✅", error: "⚠️", info: "🛡️" };
+            el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border-l-4 shadow-2xl backdrop-blur-md text-xs sm:text-sm font-medium transition-all duration-300 ${styles[type] || styles.info}`;
+            el.innerHTML = `<span>${icons[type] || "🛡️"}</span><span>${msg}</span>`;
+            container.appendChild(el);
+            setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 300); }, 3200);
+        }
+
+        function toggleInputType(inputId, iconId) {
+            const inp = document.getElementById(inputId);
+            const ic = document.getElementById(iconId);
+            if (inp.type === "password") { inp.type = "text"; ic.textContent = "🙈"; }
+            else { inp.type = "password"; ic.textContent = "👁️"; }
+        }
+
+        // ================= AUTO LOGIN CHECK =================
+        window.addEventListener("DOMContentLoaded", () => {
+            const saved = sessionStorage.getItem("pd_admin_session") || localStorage.getItem("pd_admin_session");
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (parsed.adminId && parsed.adminPin) {
+                        document.getElementById("admin-id-input").value = parsed.adminId;
+                        document.getElementById("admin-pin-input").value = parsed.adminPin;
+                        performAdminLogin(parsed.adminId, parsed.adminPin, !!localStorage.getItem("pd_admin_session"));
+                    }
+                } catch (e) {}
+            }
+        });
+
+        async function handleAdminLogin(e) {
+            e.preventDefault();
+            const id = document.getElementById("admin-id-input").value.trim();
+            const pin = document.getElementById("admin-pin-input").value.trim();
+            const remember = document.getElementById("remember-admin").checked;
+            await performAdminLogin(id, pin, remember);
+        }
+
+        async function performAdminLogin(id, pin, remember) {
+            const btn = document.getElementById("admin-login-btn");
+            const err = document.getElementById("admin-login-error");
+            err.classList.add("hidden");
+            btn.disabled = true;
+            btn.textContent = "กำลังตรวจสอบสิทธิ์ Admin...";
+
+            try {
+                const res = await callApi({ action: "adminLogin", adminId: id, adminPin: pin });
+                if (res.status === "success") {
+                    adminCreds = { adminId: id, adminPin: pin, adminName: res.admin.name };
+                    sessionStorage.setItem("pd_admin_session", JSON.stringify(adminCreds));
+                    if (remember) localStorage.setItem("pd_admin_session", JSON.stringify(adminCreds));
+                    else localStorage.removeItem("pd_admin_session");
+
+                    document.getElementById("admin-name-badge").textContent = `👩‍🏫 ${res.admin.name} (ID: ${res.admin.studentId})`;
+                    document.getElementById("stat-students").textContent = res.stats.totalStudents;
+                    document.getElementById("stat-logs").textContent = res.stats.totalLogs.toLocaleString();
+                    document.getElementById("stat-missions").textContent = res.stats.totalMissions;
+
+                    // Populate class selector
+                    const sel = document.getElementById("class-select");
+                    sel.innerHTML = `<option value="">-- เลือกห้อง --</option>` +
+                        res.classes.map(c => `<option value="${c}">${c}</option>`).join("") +
+                        `<option value="ALL">ทุกห้องรวมกัน (ALL)</option>`;
+
+                    document.getElementById("admin-login-screen").classList.add("hidden");
+                    document.getElementById("admin-app").classList.remove("hidden");
+                    showToast(`ยินดีต้อนรับ ${res.admin.name}!`, "success");
+                } else {
+                    err.textContent = res.message || "เข้าสู่ระบบไม่สำเร็จ";
+                    err.classList.remove("hidden");
+                }
+            } catch (ex) {
+                err.textContent = "⚠️ เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ (ตรวจสอบว่า Deploy Code.gs เวอร์ชันใหม่แล้ว)";
+                err.classList.remove("hidden");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "🔓 เข้าสู่ระบบศูนย์ควบคุมครู";
+            }
+        }
+
+        function adminLogout() {
+            sessionStorage.removeItem("pd_admin_session");
+            localStorage.removeItem("pd_admin_session");
+            location.reload();
+        }
+
+        // ================= TABS =================
+        function switchAdminTab(tab) {
+            ["inspector", "class", "logs"].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add("hidden");
+                const b = document.getElementById(`tab-btn-${t}`);
+                b.classList.remove("tab-btn-active");
+                b.classList.add("bg-cosmic-900/80", "text-slate-300");
+            });
+            document.getElementById(`tab-${tab}`).classList.remove("hidden");
+            const activeBtn = document.getElementById(`tab-btn-${tab}`);
+            activeBtn.classList.add("tab-btn-active");
+            activeBtn.classList.remove("bg-cosmic-900/80", "text-slate-300");
+
+            if (tab === "logs" && document.getElementById("live-logs-tbody").children.length === 0) {
+                loadLiveLogs("ALL");
+            }
+        }
+
+        // ================= TAB 1: STUDENT INSPECTOR =================
+        async function searchStudent(e) {
+            if (e) e.preventDefault();
+            const q = document.getElementById("student-search-input").value.trim();
+            if (!q) return;
+            await inspectStudentByQuery(q);
+        }
+
+        async function inspectStudentByQuery(query) {
+            const btn = document.getElementById("student-search-btn");
+            const candBox = document.getElementById("search-candidates-box");
+            candBox.classList.add("hidden");
+            btn.disabled = true;
+            btn.textContent = "กำลังดึงข้อมูล...";
+
+            try {
+                const res = await callApi({
+                    action: "adminInspectStudent",
+                    adminId: adminCreds.adminId,
+                    adminPin: adminCreds.adminPin,
+                    query: query
+                });
+
+                if (res.status === "multiple") {
+                    const list = document.getElementById("search-candidates-list");
+                    list.innerHTML = res.candidates.map(c => `
+                        <button onclick="inspectStudentByQuery('${c.studentId}')" class="px-3.5 py-2 rounded-xl bg-cosmic-950 hover:bg-purple-900/70 border border-purple-500/40 text-xs text-white transition">
+                            <span class="code-pill text-cyan-300 font-bold">${c.studentId}</span> • ${c.name} <span class="text-slate-400">(${c.className})</span>
+                        </button>
+                    `).join("");
+                    candBox.classList.remove("hidden");
+                    return;
+                }
+
+                if (res.status !== "success") {
+                    showToast(res.message || "ไม่พบข้อมูลนักเรียน", "error");
+                    return;
+                }
+
+                inspectedData = res;
+                isPinRevealed = false;
+                document.getElementById("student-search-input").value = res.student.studentId;
+                renderInspectedStudent();
+                document.getElementById("student-result-area").classList.remove("hidden");
+                switchAdminTab("inspector");
+            } catch (ex) {
+                showToast("เกิดข้อผิดพลาดในการดึงข้อมูลนักเรียน", "error");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "🔍 ค้นหาและตรวจรหัส";
+            }
+        }
+
+        function reloadCurrentStudent() {
+            if (inspectedData && inspectedData.student) {
+                inspectStudentByQuery(inspectedData.student.studentId);
+            }
+        }
+
+        function toggleStudentPin() {
+            if (!inspectedData) return;
+            isPinRevealed = !isPinRevealed;
+            document.getElementById("stu-pin-btn").textContent = isPinRevealed ? inspectedData.student.pin : "•••••• (คลิกดู)";
+        }
+
+        function setInspectorFilter(f) {
+            currentInspectorFilter = f;
+            ["ALL", "PENDING_CLAIM", "U3", "U4", "U5", "U6", "EXAM"].forEach(k => {
+                const btn = document.getElementById(`ifilt-${k}`);
+                if (!btn) return;
+                if (k === f) {
+                    btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-600 text-white shadow";
+                } else {
+                    btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-cosmic-950 text-slate-300 border border-slate-700 hover:border-purple-400";
+                }
+            });
+            renderInspectorMissionsTable();
+        }
+
+        function renderInspectedStudent() {
+            const s = inspectedData.student;
+            const lv = Math.floor((s.totalXp || 0) / 500) + 1;
+
+            document.getElementById("stu-name").textContent = s.name;
+            document.getElementById("stu-id").textContent = `ID: ${s.studentId}`;
+            document.getElementById("stu-class").textContent = s.className;
+            document.getElementById("stu-pin-btn").textContent = "•••••• (คลิกดู)";
+            document.getElementById("stu-skin").textContent = s.currentSkin;
+            document.getElementById("stu-skin-count").textContent = s.unlockedSkins.length;
+            document.getElementById("stu-level").textContent = lv;
+            document.getElementById("stu-xp").textContent = s.totalXp;
+
+            renderInspectorMissionsTable();
+            renderInspectorOfflineTasks();
+            renderInspectorLogs();
+        }
+
+        function getUnitTag(mId) {
+            if (["M01","M02","M03","M04","V_U3","EXAM_U3"].includes(mId)) return "U3";
+            if (["M05","M06","M07","M08","V_U4","RAID_U4","EXAM_U4"].includes(mId)) return "U4";
+            if (["M09","M10","M11","M12","V_U5","EXAM_U5"].includes(mId)) return "U5";
+            if (["M13","M14","M15","M16","V_U6","EXAM_U6"].includes(mId)) return "U6";
+            return "OTHER";
+        }
+
+        function renderInspectorMissionsTable() {
+            const tbody = document.getElementById("inspector-missions-tbody");
+            const list = inspectedData.missionStatuses || [];
+
+            const filtered = list.filter(m => {
+                if (currentInspectorFilter === "ALL") return true;
+                if (currentInspectorFilter === "PENDING_CLAIM") return m.hasActivityLog && !m.isClaimed;
+                if (currentInspectorFilter === "EXAM") return m.missionId.includes("EXAM");
+                return getUnitTag(m.missionId) === currentInspectorFilter;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">ไม่มีรายการด่านที่ตรงกับตัวกรองนี้</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(m => {
+                const isDraft = m.sheetStatus === "DRAFT" || m.sheetStatus === "HIDDEN";
+                const draftBadge = isDraft ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-[9px] text-slate-300">DRAFT</span>` : "";
+
+                let logHtml = `<span class="text-slate-500">ยังไม่พบประวัติทำ</span>`;
+                if (m.hasActivityLog && m.latestActivity) {
+                    logHtml = `
+                        <div class="text-emerald-300 font-medium">✅ ผ่านเงื่อนไข Log</div>
+                        <div class="text-[11px] text-slate-400 line-clamp-1" title="${escapeHtml(m.latestActivity.details)}">${escapeHtml(m.latestActivity.details || m.latestActivity.timestamp)}</div>
+                    `;
+                } else if (m.latestActivity) {
+                    logHtml = `
+                        <div class="text-rose-400 font-medium">⚠️ มี Log แต่ยังไม่ผ่าน</div>
+                        <div class="text-[11px] text-slate-400 line-clamp-1" title="${escapeHtml(m.latestActivity.details)}">${escapeHtml(m.latestActivity.details)}</div>
+                    `;
+                }
+
+                let claimHtml = m.isClaimed
+                    ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-950 border border-emerald-500/40 text-emerald-300 text-xs font-bold">🏆 รับ +${m.xp} XP แล้ว</span>`
+                    : (m.hasActivityLog
+                        ? `<span class="px-2.5 py-1 rounded-lg bg-amber-950 border border-amber-500/50 text-amber-300 text-xs font-bold">⏳ รอกรอกรหัส</span>`
+                        : `<span class="text-slate-500 text-xs">ยังไม่รับ XP</span>`);
+
+                let actionHtml = m.isClaimed
+                    ? `<span class="text-[11px] text-slate-500">${m.claimedAt}</span>`
+                    : `<button onclick="forceApproveMission('${m.missionId}', ${m.xp})" class="px-3 py-1.5 rounded-xl bg-purple-800 hover:bg-purple-700 border border-purple-400/50 text-xs font-bold text-white transition whitespace-nowrap">⚡ อนุมัติ XP แทน</button>`;
+
+                return `
+                    <tr class="hover:bg-purple-950/30 transition">
+                        <td class="py-3 px-3">
+                            <div class="flex items-center flex-wrap gap-1">
+                                <span class="code-pill px-2 py-0.5 rounded bg-cosmic-950 border border-purple-500/40 text-xs text-cyan-300 font-bold">${m.missionId}</span>
+                                ${draftBadge}
+                            </div>
+                            <div class="text-xs text-slate-300 mt-1">${escapeHtml(m.title)}</div>
+                        </td>
+                        <td class="py-3 px-3">
+                            <div class="flex items-center gap-2">
+                                <span class="code-pill px-3 py-1.5 rounded-xl bg-black/70 border border-cyan-500/40 text-amber-300 font-bold text-sm select-all">${escapeHtml(m.expectedPasscode)}</span>
+                                <button onclick="copyPasscode('${escapeHtml(m.expectedPasscode)}')" title="คัดลอกรหัส" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-700 text-xs text-white transition">📋</button>
+                            </div>
+                        </td>
+                        <td class="py-3 px-3">${logHtml}</td>
+                        <td class="py-3 px-3">${claimHtml}</td>
+                        <td class="py-3 px-3 text-right">${actionHtml}</td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function copyPasscode(code) {
+            navigator.clipboard.writeText(code).then(() => {
+                showToast(`คัดลอกรหัส ${code} แล้ว! ส่งให้นักเรียนได้เลย`, "success");
+            }).catch(() => {
+                prompt("ก๊อปปี้รหัสลับด้านล่าง:", code);
+            });
+        }
+
+        async function forceApproveMission(missionId, xp) {
+            const s = inspectedData.student;
+            const ok = confirm(`ยืนยันการอนุมัติรับ +${xp} XP ด่าน ${missionId}\nให้นักเรียน: ${s.name} (${s.studentId}) ใช่หรือไม่?\n\n(ระบบจะบันทึกลง Logs, บวก XP และปลดล็อกสกินให้อัตโนมัติ)`);
+            if (!ok) return;
+
+            showToast(`กำลังอนุมัติด่าน ${missionId}...`, "info");
+            try {
+                const res = await callApi({
+                    action: "adminForceApprove",
+                    adminId: adminCreds.adminId,
+                    adminPin: adminCreds.adminPin,
+                    studentId: s.studentId,
+                    missionId: missionId,
+                    note: "Approved via Teacher Admin Panel"
+                });
+                if (res.status === "success") {
+                    showToast(res.message, "success");
+                    await inspectStudentByQuery(s.studentId);
+                } else {
+                    showToast(res.message || "อนุมัติไม่สำเร็จ", "error");
+                }
+            } catch (ex) {
+                showToast("เกิดข้อผิดพลาดในการเชื่อมต่อ", "error");
+            }
+        }
+
+        function renderInspectorOfflineTasks() {
+            const grid = document.getElementById("inspector-offline-grid");
+            const headers = inspectedData.offlineHeaders || [];
+            const tasks = inspectedData.offlineTasks || {};
+
+            if (headers.length === 0) {
+                grid.innerHTML = `<p class="text-xs text-slate-400 col-span-full">ไม่พบข้อมูลในแผ่นงาน Offline_Tasks</p>`;
+                return;
+            }
+
+            grid.innerHTML = headers.map(h => {
+                const checked = tasks[h] === true;
+                return `
+                    <button onclick="toggleOfflineTask('${escapeHtml(h)}', ${!checked})"
+                        class="p-3 rounded-xl border text-left transition flex items-center justify-between gap-2 ${checked ? 'bg-pink-950/60 border-pink-400 text-pink-100' : 'bg-cosmic-950/80 border-slate-700 text-slate-400 hover:border-pink-500/50'}">
+                        <span class="text-xs font-medium truncate">${escapeHtml(h)}</span>
+                        <span class="text-sm">${checked ? '✅' : '⬜'}</span>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        async function toggleOfflineTask(taskName, newVal) {
+            const sid = inspectedData.student.studentId;
+            // Optimistic UI update
+            inspectedData.offlineTasks[taskName] = newVal;
+            renderInspectorOfflineTasks();
+
+            try {
+                const res = await callApi({
+                    action: "adminToggleOfflineTask",
+                    adminId: adminCreds.adminId,
+                    adminPin: adminCreds.adminPin,
+                    studentId: sid,
+                    taskName: taskName,
+                    value: newVal
+                });
+                if (res.status === "success") {
+                    showToast(`${taskName} → ${newVal ? 'ส่งแล้ว ✅' : 'ยังไม่ส่ง ⬜'}`, "success");
+                } else {
+                    inspectedData.offlineTasks[taskName] = !newVal;
+                    renderInspectorOfflineTasks();
+                    showToast(res.message || "อัปเดตไม่สำเร็จ", "error");
+                }
+            } catch (ex) {
+                inspectedData.offlineTasks[taskName] = !newVal;
+                renderInspectorOfflineTasks();
+                showToast("เชื่อมต่อเซิร์ฟเวอร์ล้มเหลว", "error");
+            }
+        }
+
+        function renderInspectorLogs() {
+            const tbody = document.getElementById("inspector-logs-tbody");
+            const logs = inspectedData.recentLogs || [];
+            if (logs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">ยังไม่มีประวัติการทำกิจกรรม</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = logs.map(l => {
+                let rowCls = "";
+                if (l.activityType === "MISSION") rowCls = "text-amber-200 bg-amber-950/15";
+                else if (l.details.includes("(ผ่าน)")) rowCls = "text-emerald-300 bg-emerald-950/15";
+                else if (l.details.includes("(ไม่ผ่าน)")) rowCls = "text-rose-300 bg-rose-950/15";
+
+                return `
+                    <tr class="${rowCls}">
+                        <td class="py-2 px-3 whitespace-nowrap text-slate-400">${escapeHtml(l.timestamp)}</td>
+                        <td class="py-2 px-3 font-medium">${escapeHtml(l.activityType)}</td>
+                        <td class="py-2 px-3 code-pill font-bold">${escapeHtml(l.itemId)}</td>
+                        <td class="py-2 px-3 font-scifi">${l.xp}</td>
+                        <td class="py-2 px-3">${escapeHtml(l.details)}</td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        // ================= TAB 2: CLASS OVERVIEW =================
+        async function loadClassOverview() {
+            const cls = document.getElementById("class-select").value;
+            if (!cls) return;
+
+            document.getElementById("class-empty-hint").classList.add("hidden");
+            document.getElementById("class-matrix-table").classList.add("hidden");
+            document.getElementById("class-summary-bar").classList.add("hidden");
+            document.getElementById("class-loading").classList.remove("hidden");
+            document.getElementById("btn-export-csv").disabled = true;
+
+            try {
+                const res = await callApi({
+                    action: "adminGetClassOverview",
+                    adminId: adminCreds.adminId,
+                    adminPin: adminCreds.adminPin,
+                    className: cls
+                });
+                if (res.status !== "success") {
+                    showToast(res.message || "โหลดข้อมูลห้องไม่สำเร็จ", "error");
+                    return;
+                }
+                currentClassData = res;
+                renderClassMatrix();
+            } catch (ex) {
+                showToast("เกิดข้อผิดพลาดในการโหลดข้อมูลห้อง", "error");
+            } finally {
+                document.getElementById("class-loading").classList.add("hidden");
+            }
+        }
+
+        function renderClassMatrix() {
+            const { activeMissions, students } = currentClassData;
+            const thead = document.getElementById("class-matrix-thead");
+            const tbody = document.getElementById("class-matrix-tbody");
+            const sumBar = document.getElementById("class-summary-bar");
+
+            const avgXp = students.length ? Math.round(students.reduce((a, b) => a + b.totalXp, 0) / students.length) : 0;
+            const passedU3 = students.filter(s => s.claimed.includes("EXAM_U3")).length;
+            const passedU4 = students.filter(s => s.claimed.includes("EXAM_U4")).length;
+            const passedU5 = students.filter(s => s.claimed.includes("EXAM_U5")).length;
+
+            sumBar.innerHTML = `
+                <span class="px-3 py-1.5 rounded-xl bg-cosmic-950 border border-purple-500/30 text-slate-200">นักเรียน: <b class="text-cyan-300">${students.length}</b> คน</span>
+                <span class="px-3 py-1.5 rounded-xl bg-cosmic-950 border border-purple-500/30 text-slate-200">XP เฉลี่ย: <b class="text-amber-300">${avgXp}</b></span>
+                <span class="px-3 py-1.5 rounded-xl bg-cosmic-950 border border-emerald-500/30 text-slate-200">เคลียร์ EXAM_U3: <b class="text-emerald-300">${passedU3}/${students.length}</b></span>
+                <span class="px-3 py-1.5 rounded-xl bg-cosmic-950 border border-emerald-500/30 text-slate-200">เคลียร์ EXAM_U4: <b class="text-emerald-300">${passedU4}/${students.length}</b></span>
+                <span class="px-3 py-1.5 rounded-xl bg-cosmic-950 border border-emerald-500/30 text-slate-200">เคลียร์ EXAM_U5: <b class="text-emerald-300">${passedU5}/${students.length}</b></span>
+            `;
+            sumBar.classList.remove("hidden");
+
+            thead.innerHTML = `
+                <tr class="border-b border-purple-500/30 text-purple-200">
+                    <th class="py-2.5 px-2.5">รหัส</th>
+                    <th class="py-2.5 px-2.5 min-w-[160px]">ชื่อ-สกุล</th>
+                    <th class="py-2.5 px-2 text-center">XP</th>
+                    ${activeMissions.map(m => `<th class="py-2.5 px-1.5 text-center code-pill text-[10px]">${escapeHtml(m)}</th>`).join("")}
+                </tr>
+            `;
+
+            tbody.innerHTML = students.map(s => `
+                <tr class="hover:bg-purple-950/35 transition">
+                    <td class="py-2 px-2.5">
+                        <button onclick="inspectStudentByQuery('${s.studentId}')" class="code-pill text-cyan-300 hover:underline font-bold">${s.studentId}</button>
+                    </td>
+                    <td class="py-2 px-2.5 text-slate-200 whitespace-nowrap">${escapeHtml(s.name)} <span class="text-[10px] text-slate-500">(${s.className})</span></td>
+                    <td class="py-2 px-2 text-center font-scifi font-bold text-amber-300">${s.totalXp}</td>
+                    ${activeMissions.map(m => {
+                        const done = s.claimed.includes(m);
+                        return `<td class="py-2 px-1.5 text-center">${done ? '<span class="text-emerald-400 font-bold">✓</span>' : '<span class="text-slate-700">·</span>'}</td>`;
+                    }).join("")}
+                </tr>
+            `).join("");
+
+            document.getElementById("class-matrix-table").classList.remove("hidden");
+            document.getElementById("btn-export-csv").disabled = false;
+        }
+
+        function exportClassCsv() {
+            if (!currentClassData) return;
+            const { className, activeMissions, students } = currentClassData;
+            const headers = ["Student_ID", "Name", "Class", "Total_XP", ...activeMissions];
+            const lines = [headers.join(",")];
+
+            students.forEach(s => {
+                const row = [
+                    `"${s.studentId}"`,
+                    `"${s.name.replace(/"/g, '""')}"`,
+                    `"${s.className}"`,
+                    s.totalXp,
+                    ...activeMissions.map(m => s.claimed.includes(m) ? "1" : "0")
+                ];
+                lines.push(row.join(","));
+            });
+
+            const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `ParallelDimension_${className}_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("ส่งออกไฟล์ CSV เรียบร้อยแล้ว!", "success");
+        }
+
+        // ================= TAB 3: LIVE LOGS FEED =================
+        async function loadLiveLogs(filterType) {
+            currentLogsFilter = filterType;
+            ["ALL", "EXAM", "VOICE", "MISSION", "REVIEW"].forEach(k => {
+                const b = document.getElementById(`lfilt-${k}`);
+                if (!b) return;
+                if (k === filterType) b.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-purple-600 text-white shadow";
+                else b.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-cosmic-950 text-slate-300 border border-slate-700 hover:border-purple-400";
+            });
+
+            const tbody = document.getElementById("live-logs-tbody");
+            const loader = document.getElementById("live-logs-loading");
+            tbody.innerHTML = "";
+            loader.classList.remove("hidden");
+
+            try {
+                const res = await callApi({
+                    action: "adminGetRecentLogs",
+                    adminId: adminCreds.adminId,
+                    adminPin: adminCreds.adminPin,
+                    limit: 60,
+                    filterType: filterType
+                });
+                if (res.status !== "success") {
+                    showToast(res.message || "โหลด Logs ไม่สำเร็จ", "error");
+                    return;
+                }
+                if (res.logs.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">ไม่พบประวัติในหมวดหมู่นี้</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = res.logs.map(l => {
+                    let badgeCls = "bg-slate-800 text-slate-300";
+                    if (l.activityType === "MISSION") badgeCls = "bg-amber-950 text-amber-300 border border-amber-500/40";
+                    else if (l.details.includes("(ผ่าน)")) badgeCls = "bg-emerald-950 text-emerald-300 border border-emerald-500/40";
+                    else if (l.details.includes("(ไม่ผ่าน)")) badgeCls = "bg-rose-950 text-rose-300 border border-rose-500/40";
+                    else if (l.activityType === "MIDTERM_REVIEW") badgeCls = "bg-orange-950 text-orange-300 border border-orange-500/40";
+
+                    return `
+                        <tr class="hover:bg-purple-950/25">
+                            <td class="py-2.5 px-3 whitespace-nowrap text-slate-400">${escapeHtml(l.timestamp)}</td>
+                            <td class="py-2.5 px-3">
+                                <button onclick="inspectStudentByQuery('${l.studentId}')" class="code-pill text-cyan-300 hover:underline font-bold">${escapeHtml(l.studentId)}</button>
+                            </td>
+                            <td class="py-2.5 px-3 whitespace-nowrap text-slate-200">${escapeHtml(l.name)} <span class="text-[10px] text-slate-400">(${escapeHtml(l.className)})</span></td>
+                            <td class="py-2.5 px-3 whitespace-nowrap">
+                                <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${badgeCls}">${escapeHtml(l.itemId || l.activityType)}</span>
+                            </td>
+                            <td class="py-2.5 px-3 font-scifi text-amber-300">${l.xp}</td>
+                            <td class="py-2.5 px-3 text-slate-300">${escapeHtml(l.details)}</td>
+                        </tr>
+                    `;
+                }).join("");
+            } catch (ex) {
+                showToast("เชื่อมต่อเซิร์ฟเวอร์ล้มเหลว", "error");
+            } finally {
+                loader.classList.add("hidden");
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+    </script>
+</body>
+</html>
