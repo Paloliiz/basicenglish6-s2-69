@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>M13: Creative Destruction (Unit 6.1) | PARALLEL DIMENSION</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Orbitron:wght@500;700;900&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                        scifi: ['Orbitron', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    },
+                    colors: {
+                        cosmic: { 950: '#070510', 900: '#0d091d', 800: '#150f2e', 700: '#211844' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070510;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(236, 72, 153, 0.16) 0%, transparent 42%),
+                radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.16) 0%, transparent 45%),
+                radial-gradient(circle at 50% 88%, rgba(250, 204, 21, 0.08) 0%, transparent 45%);
+            background-attachment: fixed;
+            color: #f1f5f9;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: linear-gradient(145deg, rgba(21, 15, 46, 0.9), rgba(13, 9, 29, 0.96));
+            border: 1px solid rgba(236, 72, 153, 0.35);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), inset 0 0 18px rgba(236, 72, 153, 0.07);
+            backdrop-filter: blur(12px);
+        }
+        .btn-portal {
+            background: linear-gradient(90deg, #db2777 0%, #9333ea 55%, #ec4899 100%);
+            background-size: 200% auto;
+            color: #ffffff;
+            box-shadow: 0 0 18px rgba(236, 72, 153, 0.45);
+            transition: all 0.25s ease;
+        }
+        .btn-portal:hover:not(:disabled) {
+            background-position: right center;
+            transform: translateY(-2px);
+            box-shadow: 0 0 24px rgba(236, 72, 153, 0.7);
+        }
+        .btn-portal:disabled {
+            background: #1e293b;
+            color: #64748b;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+        .code-display {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: slashed-zero;
+            letter-spacing: 0.1em;
+        }
+        .passive-target {
+            cursor: pointer;
+            border-bottom: 1.5px dashed rgba(244, 114, 182, 0.45);
+            border-radius: 4px;
+            padding: 0 2px;
+            transition: all 0.2s ease;
+        }
+        .passive-target:hover {
+            background: rgba(236, 72, 153, 0.2);
+        }
+        .passive-found {
+            background: rgba(16, 185, 129, 0.25) !important;
+            border-bottom: 2px solid #34d399 !important;
+            color: #a7f3d0 !important;
+            font-weight: 600;
+        }
+        .choice-btn {
+            background: rgba(15, 23, 42, 0.75);
+            border: 1.5px solid rgba(148, 163, 184, 0.28);
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+        .choice-btn:hover:not(:disabled) {
+            border-color: #f472b6;
+            background: rgba(236, 72, 153, 0.12);
+        }
+        .choice-correct {
+            background: rgba(16, 185, 129, 0.2) !important;
+            border-color: #34d399 !important;
+            color: #ecfdf5 !important;
+        }
+        .choice-wrong {
+            background: rgba(244, 63, 94, 0.2) !important;
+            border-color: #f43f5e !important;
+            color: #fff1f2 !important;
+        }
+        .fade-in { animation: fadeIn 0.35s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="p-4 sm:p-6 lg:p-8 selection:bg-pink-500 selection:text-white">
+
+    <!-- TOAST -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <div class="max-w-4xl mx-auto space-y-6">
+
+        <!-- TOP BAR -->
+        <header class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-600/70 to-purple-700/60 border border-pink-300/50 flex items-center justify-center text-2xl shadow-[0_0_20px_rgba(236,72,153,0.4)] flex-shrink-0">
+                    🖼️
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="px-2.5 py-0.5 rounded-full bg-pink-950 border border-pink-400/50 text-[10px] font-scifi text-pink-200 tracking-wider">UNIT 6.1 • M13</span>
+                        <span id="header-sid-badge" class="code-display px-2.5 py-0.5 rounded-full bg-purple-950 border border-purple-400/40 text-[10px] text-purple-200">ID: GUEST</span>
+                    </div>
+                    <h1 class="font-scifi text-xl sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-fuchsia-200 to-amber-200 mt-1">
+                        CREATIVE DESTRUCTION
+                    </h1>
+                    <p class="text-xs text-slate-300">Unit 6: It's a Masterpiece! • Reading & Vocabulary (หน้า 72–73) • รางวัล +100 XP</p>
+                </div>
+            </div>
+            <button onclick="window.location.href='index.html'" class="px-4 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 transition whitespace-nowrap">
+                ⬅️ กลับ Dashboard
+            </button>
+        </header>
+
+        <!-- STEP PROGRESS BAR -->
+        <div id="step-bar" class="glass-card rounded-2xl p-3 sm:p-4 hidden">
+            <div class="grid grid-cols-4 gap-2 text-center text-[11px] sm:text-xs font-bold">
+                <div id="step-pill-1" class="py-2 px-1 rounded-xl bg-pink-600/80 text-white border border-pink-300/50">1. Vocab (8)</div>
+                <div id="step-pill-2" class="py-2 px-1 rounded-xl bg-cosmic-950 text-slate-500 border border-slate-800">2. Pre-Read (4)</div>
+                <div id="step-pill-3" class="py-2 px-1 rounded-xl bg-cosmic-950 text-slate-500 border border-slate-800">3. Reading & Passive</div>
+                <div id="step-pill-4" class="py-2 px-1 rounded-xl bg-cosmic-950 text-slate-500 border border-slate-800">4. Comprehension (6)</div>
+            </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- SCREEN 0: STUDENT LOGIN / START                         -->
+        <!-- ======================================================= -->
+        <section id="screen-start" class="glass-card rounded-3xl p-6 sm:p-8 text-center space-y-6 fade-in">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-pink-950/80 border border-pink-400/50 text-4xl shadow-[0_0_25px_rgba(236,72,153,0.35)]">
+                🎨
+            </div>
+            <div class="space-y-2 max-w-xl mx-auto">
+                <h2 class="font-scifi text-2xl sm:text-3xl font-black text-white">MISSION M13: IT'S A MASTERPIECE!</h2>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    สำรวจคดีศิลปะสะท้านโลกของ <b>Banksy</b> ภาพวาด <i>Girl with Balloon</i> ที่ทำลายตัวเองกลางงานประมูล 1.4 ล้านดอลลาร์!
+                    เคลียร์ครบทั้ง 4 ด่านย่อยเพื่อรับ <b>รหัสลับประจำตัว (U61)</b> ไปปลดล็อก +100 XP และสกินใหม่
+                </p>
+            </div>
+
+            <div class="bg-cosmic-950/80 border border-purple-500/30 rounded-2xl p-4 max-w-lg mx-auto text-left text-xs text-slate-300 space-y-1.5">
+                <p class="font-bold text-pink-300">📋 ภารกิจที่ต้องผ่าน (อิงหนังสือ New Frontier 6 หน้า 72–73):</p>
+                <p>• <b>ด่านที่ 1:</b> เรียนรู้คำศัพท์ 8 คำ + จับคู่คำศัพท์กับความหมายให้ครบ 8/8</p>
+                <p>• <b>ด่านที่ 2:</b> Pre-reading จับคู่คำศัพท์เกี่ยวกับงานศิลปะ 4/4</p>
+                <p>• <b>ด่านที่ 3:</b> อ่านบทความ <i>Creative Destruction</i> และค้นหาประโยค Passive Voice ให้ครบ 5 จุด</p>
+                <p>• <b>ด่านที่ 4:</b> ตอบคำถาม Reading Comprehension ให้ผ่านเกณฑ์ (อย่างน้อย 5/6 ข้อ)</p>
+            </div>
+
+            <div class="max-w-sm mx-auto space-y-3">
+                <label class="block text-xs font-medium text-pink-200">ยืนยันรหัสนักเรียน 5 หลัก (Student ID)</label>
+                <input type="text" id="sid-input" placeholder="เช่น 11763"
+                    class="code-display w-full px-4 py-3.5 rounded-xl bg-cosmic-950 border-2 border-pink-500/40 text-center text-amber-300 text-lg focus:outline-none focus:border-pink-400">
+                <p id="start-error" class="hidden text-xs text-rose-400"></p>
+                <button id="start-btn" onclick="verifyAndStart()" class="btn-portal w-full py-3.5 rounded-xl font-bold text-sm">
+                    🚀 ยืนยันตัวตน และเริ่มภารกิจ M13
+                </button>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- STAGE 1: VOCABULARY FLASHCARDS + MATCHING (PAGE 72)     -->
+        <!-- ======================================================= -->
+        <section id="screen-stage1" class="hidden space-y-6 fade-in">
+            <!-- Flashcard Reference Grid -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-pink-500/20 pb-3">
+                    <div>
+                        <h2 class="font-bold text-lg text-pink-200">🎧 Stage 1A: ฟังและทบทวนคำศัพท์ (Track 6-01 • หน้า 72)</h2>
+                        <p class="text-xs text-slate-400">คลิกปุ่ม 🔊 เพื่อฟังการออกเสียงและจำความหมายก่อนทำแบบฝึกหัดด้านล่าง (ตัวเลขคือลำดับ Track 6-01 ในหนังสือ)</p>
+                    </div>
+                </div>
+                <div id="vocab-cards-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+            </div>
+
+            <!-- Matching Quiz -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+                <div class="border-b border-pink-500/20 pb-3">
+                    <h2 class="font-bold text-lg text-white">🧩 Stage 1B: Match the words with the definitions (หน้า 72)</h2>
+                    <p class="text-xs text-slate-400">เลือกความหมายภาษาอังกฤษ (a–h) ให้ตรงกับคำศัพท์ทั้ง 8 คำ แล้วกดตรวจคำตอบ</p>
+                </div>
+                <div id="vocab-match-list" class="space-y-3"></div>
+                <div id="stage1-feedback" class="hidden p-3.5 rounded-xl text-xs sm:text-sm font-medium text-center"></div>
+                <div class="flex justify-end gap-3 pt-2">
+                    <button onclick="checkStage1()" class="btn-portal px-7 py-3 rounded-xl font-bold text-sm">✅ ตรวจคำตอบด่านที่ 1</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- STAGE 2: PRE-READING MATCHING (PAGE 72)                 -->
+        <!-- ======================================================= -->
+        <section id="screen-stage2" class="hidden space-y-6 fade-in">
+            <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+                <div class="border-b border-pink-500/20 pb-3">
+                    <h2 class="font-bold text-lg sm:text-xl text-white">🔎 Stage 2: Pre-reading Vocabulary (หน้า 72)</h2>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-1">จับคู่คำศัพท์ 4 คำที่เกี่ยวข้องกับเหตุการณ์ในบทความเข้ากับภาพและคำอธิบายที่ถูกต้อง</p>
+                </div>
+
+                <!-- 4 Visual Reference Cards (a, b, c, d matching textbook) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div class="bg-cosmic-950/90 border border-purple-500/30 rounded-2xl p-4 flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-xl bg-sky-950 border border-sky-400/40 flex items-center justify-center text-2xl flex-shrink-0">📱</div>
+                        <div>
+                            <span class="font-scifi font-bold text-sky-300">ภาพ a.</span>
+                            <p class="text-slate-200 mt-0.5">มือกำลังกดอุปกรณ์ควบคุมเครื่องใช้ไฟฟ้าจากระยะไกล</p>
+                        </div>
+                    </div>
+                    <div class="bg-cosmic-950/90 border border-purple-500/30 rounded-2xl p-4 flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-xl bg-rose-950 border border-rose-400/40 flex items-center justify-center text-2xl flex-shrink-0">📄</div>
+                        <div>
+                            <span class="font-scifi font-bold text-rose-300">ภาพ b.</span>
+                            <p class="text-slate-200 mt-0.5">เครื่องจักรกำลังตัด/ย่อยแผ่นกระดาษให้เป็นเส้นเล็กๆ</p>
+                        </div>
+                    </div>
+                    <div class="bg-cosmic-950/90 border border-purple-500/30 rounded-2xl p-4 flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-xl bg-amber-950 border border-amber-400/40 flex items-center justify-center text-2xl flex-shrink-0">🔨</div>
+                        <div>
+                            <span class="font-scifi font-bold text-amber-300">ภาพ c.</span>
+                            <p class="text-slate-200 mt-0.5">ผู้คนยกป้ายหมายเลขแข่งกันเสนอราคาซื้อภาพวาดในห้องประมูล</p>
+                        </div>
+                    </div>
+                    <div class="bg-cosmic-950/90 border border-purple-500/30 rounded-2xl p-4 flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-xl bg-fuchsia-950 border border-fuchsia-400/40 flex items-center justify-center text-2xl flex-shrink-0">🎭</div>
+                        <div>
+                            <span class="font-scifi font-bold text-fuchsia-300">ภาพ d.</span>
+                            <p class="text-slate-200 mt-0.5">หน้าจอคอมพิวเตอร์ขึ้นตราประทับ "FAKE NEWS" (ข่าวปลอม/เรื่องหลอกลวง)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="preread-match-list" class="space-y-3 pt-2"></div>
+
+                <div class="bg-amber-950/40 border border-amber-500/40 rounded-2xl p-3.5 text-xs text-amber-200">
+                    <b>📌 NOTE (หน้า 73):</b> A <b><i>hoax</i></b> is a trick to make people believe something is true. (เรื่องหลอกลวงหรือกลอุบายที่ทำให้คนเชื่อว่าเป็นเรื่องจริง)
+                </div>
+
+                <div id="stage2-feedback" class="hidden p-3.5 rounded-xl text-xs sm:text-sm font-medium text-center"></div>
+
+                <div class="flex justify-between items-center pt-2">
+                    <button onclick="goToStage(1)" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">⬅️ ย้อนกลับ</button>
+                    <button onclick="checkStage2()" class="btn-portal px-7 py-3 rounded-xl font-bold text-sm">✅ ตรวจคำตอบด่านที่ 2</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- STAGE 3: READING & PASSIVE VOICE HUNTER (PAGE 73)       -->
+        <!-- ======================================================= -->
+        <section id="screen-stage3" class="hidden space-y-6 fade-in">
+            <div class="glass-card rounded-3xl p-5 sm:p-7 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-pink-500/25 pb-4">
+                    <div>
+                        <span class="text-[11px] font-scifi text-pink-300">STAGE 3 • TRACK 6-02 (หน้า 73)</span>
+                        <h2 class="font-scifi text-xl sm:text-2xl font-black text-white">CREATIVE DESTRUCTION</h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="btn-read-aloud" onclick="toggleReadArticle()" class="px-4 py-2 rounded-xl bg-cyan-900/70 hover:bg-cyan-800 border border-cyan-400/50 text-xs font-bold text-cyan-100 transition">
+                            🔊 ฟังเสียงอ่านบทความ
+                        </button>
+                        <div class="px-3.5 py-2 rounded-xl bg-emerald-950/80 border border-emerald-400/50 text-xs font-bold text-emerald-300">
+                            Passive: <span id="passive-counter">0</span> / 5+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-pink-950/40 border border-pink-400/40 rounded-2xl p-3.5 text-xs sm:text-sm text-pink-100 leading-relaxed">
+                    <b>🎯 ภารกิจล่า Passive Voice (be + V.3):</b> อ่านบทความด้านล่างให้ละเอียด แล้ว <b>คลิกที่กลุ่มคำที่เป็นโครงสร้าง Passive Voice</b> (ประธานถูกกระทำ เช่น <i>was + V.3, had been + V.3, can be + V.3, ought to be + V.3</i>) ให้เจออย่างน้อย <b>5 จุด</b> เพื่อปลดล็อกด่านตอบคำถาม!
+                </div>
+
+                <!-- Interactive Article -->
+                <article id="reading-article" class="bg-cosmic-950/90 border border-amber-500/30 rounded-2xl p-5 sm:p-6 text-sm sm:text-base text-slate-200 leading-8 space-y-4 shadow-inner">
+                    <p class="indent-6">
+                        Some have called it great performance art, some have called it a protest against the art world itself, and some have even called it a hoax. <span class="text-pink-400 font-bold">[a]</span> Whatever your view, there is no doubt that Banksy is once again the most talked about and controversial artist of our times. His painting <i>Girl with Balloon</i> <span class="passive-target" data-pid="p1" onclick="foundPassive(this, 'Past Simple Passive: was + V.3 (ถูกขาย)')">was sold</span> to an unnamed buyer at auction last week for $1.4 million. However, as soon as <span class="passive-target" data-pid="p2" onclick="foundPassive(this, 'Past Simple Passive: was + V.3 (ถูกขาย)')">it was sold</span>, the painting began to destroy itself: a small paper shredder (operated by remote control) <span class="passive-target" data-pid="p3" onclick="foundPassive(this, 'Past Perfect Passive: had been + V.3 (ถูกติดตั้งไว้อย่างลับๆ)')">had been secretly installed</span> in the lower part of the frame. A video of the incident shows the shocked faces of those in the room. Fortunately for the new owner, the painting <span class="passive-target" data-pid="p4" onclick="foundPassive(this, 'Past Simple Passive: was not + V.3 (ไม่ถูกทำลายจนหมด)')">was not completely destroyed</span>. The shredder stopped halfway through. Even more fortunately, the half-destroyed work, now renamed <i>Love is in the Bin</i>, is said to have actually increased in value! It is currently <span class="passive-target" data-pid="p5" onclick="foundPassive(this, 'Present Continuous Passive: is being + V.3 (กำลังถูกจัดแสดง)')">being displayed</span> at a gallery in Stuttgart, Germany. <span class="text-pink-400 font-bold">[b]</span>
+                    </p>
+                    <p class="indent-6">
+                        While this painting has already become famous, whether or not it is great art is another question. Many critics, such as Paulo Aldous, have argued that Banksy's work is too simplistic and obvious. "I think some of his earlier work was interesting and striking, but now his paintings always carry a very direct message which doesn't challenge the viewer. And this is just his latest stunt, or perhaps a hoax, which he's done in order to get attention." Other critics, such as Marion Weber are more positive. "I've always loved Banksy's work, right back to his early days as part of the underground graffiti scene in Bristol. <span class="text-pink-400 font-bold">[c]</span> This new work, in particular, is fascinating. I think it <span class="passive-target" data-pid="p6" onclick="foundPassive(this, 'Modal Passive: can be + V.3 (สามารถถูกมองว่า)')">can be viewed</span> as a continuation or update of an older tradition, known as the 'Auto-Destructive Art' movement. This movement <span class="passive-target" data-pid="p7" onclick="foundPassive(this, 'Past Simple Passive: was + V.3 (ถูกริเริ่มขึ้นโดย)')">was started</span> in the 1960s by Gustav Metzger, and often involved performances in which he violently destroyed the art which he had created. For him, the destruction was an integral part of the creative process. Clearly, Banksy <span class="passive-target" data-pid="p8" onclick="foundPassive(this, 'Present Perfect Passive: has been + V.3 (ได้รับแรงบันดาลใจจาก)')">has been inspired by</span> Metzger here."
+                    </p>
+                    <p class="indent-6">
+                        So, visual art masterpiece or media stunt? People will disagree on this. But most will probably agree that, while he's certainly controversial, no other visual artist can get the media's attention in the way Banksy can. Because of him, a lot of young people are talking about art again. <span class="text-pink-400 font-bold">[d]</span> For that, at the very least, he <span class="passive-target" data-pid="p9" onclick="foundPassive(this, 'Modal Passive: ought to be + V.3 (สมควรได้รับการชื่นชม)')">ought to be admired</span>.
+                    </p>
+                </article>
+
+                <div id="passive-note-box" class="hidden p-3.5 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-xs sm:text-sm text-emerald-200"></div>
+
+                <div class="flex justify-between items-center pt-2">
+                    <button onclick="goToStage(2)" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">⬅️ ย้อนกลับ</button>
+                    <button id="btn-to-stage4" onclick="goToStage(4)" disabled class="btn-portal px-7 py-3 rounded-xl font-bold text-sm">
+                        ไปทำแบบทดสอบ Comprehension (6 ข้อ) ➡️
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- STAGE 4: READING COMPREHENSION (6 QUESTIONS, PAGE 73)   -->
+        <!-- ======================================================= -->
+        <section id="screen-stage4" class="hidden space-y-6 fade-in">
+            <!-- Collapsible Article Reference -->
+            <details class="glass-card rounded-2xl p-4">
+                <summary class="cursor-pointer text-xs sm:text-sm font-bold text-cyan-300 select-none">📖 คลิกเพื่อเปิด/ซ่อนบทความ Creative Destruction สำหรับดูอ้างอิง</summary>
+                <div class="mt-3 pt-3 border-t border-purple-500/20 text-xs sm:text-sm text-slate-300 leading-relaxed space-y-2.5 max-h-64 overflow-y-auto">
+                    <p>Some have called it great performance art, some have called it a protest against the art world itself, and some have even called it a hoax. <b>[a]</b> Whatever your view, there is no doubt that Banksy is once again the most talked about and controversial artist of our times. His painting <i>Girl with Balloon</i> was sold to an unnamed buyer at auction last week for $1.4 million. However, as soon as it was sold, the painting began to destroy itself: a small paper shredder (operated by remote control) had been secretly installed in the lower part of the frame. Fortunately for the new owner, the painting was not completely destroyed. The shredder stopped halfway through. Even more fortunately, the half-destroyed work, now renamed <i>Love is in the Bin</i>, is said to have actually increased in value! It is currently being displayed at a gallery in Stuttgart, Germany. <b>[b]</b></p>
+                    <p>Many critics, such as Paulo Aldous, have argued that Banksy's work is too simplistic and obvious. "I think some of his earlier work was interesting and striking, but now his paintings always carry a very direct message which doesn't challenge the viewer. And this is just his latest stunt, or perhaps a hoax, which he's done in order to get attention." Other critics, such as Marion Weber are more positive. "I've always loved Banksy's work, right back to his early days as part of the underground graffiti scene in Bristol. <b>[c]</b> This new work, in particular, is fascinating. I think it can be viewed as a continuation or update of an older tradition, known as the 'Auto-Destructive Art' movement. This movement was started in the 1960s by Gustav Metzger, and often involved performances in which he violently destroyed the art which he had created. Clearly, Banksy has been inspired by Metzger here."</p>
+                    <p>So, visual art masterpiece or media stunt? While he's certainly controversial, no other visual artist can get the media's attention in the way Banksy can. Because of him, a lot of young people are talking about art again. <b>[d]</b> For that, at the very least, he ought to be admired.</p>
+                </div>
+            </details>
+
+            <div class="glass-card rounded-3xl p-5 sm:p-7 space-y-5">
+                <div class="flex items-center justify-between border-b border-pink-500/25 pb-3">
+                    <div>
+                        <span class="text-[11px] font-scifi text-pink-300">STAGE 4 • READING COMPREHENSION</span>
+                        <h2 id="comp-counter" class="font-bold text-lg text-white">Question 1 / 6</h2>
+                    </div>
+                    <div class="text-xs font-scifi text-amber-300">SCORE: <b id="comp-score">0</b> / 6</div>
+                </div>
+
+                <div class="bg-cosmic-950/85 border border-slate-700/70 rounded-2xl p-5">
+                    <p id="comp-question" class="text-base sm:text-lg font-medium text-white leading-relaxed"></p>
+                </div>
+
+                <div id="comp-choices" class="space-y-2.5"></div>
+
+                <div id="comp-exp" class="hidden rounded-2xl p-4 border text-xs sm:text-sm leading-relaxed"></div>
+
+                <div class="flex justify-between items-center pt-2">
+                    <button onclick="goToStage(3)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">⬅️ กลับไปอ่านบทความ</button>
+                    <button id="comp-next-btn" onclick="nextCompQuestion()" class="hidden btn-portal px-7 py-3 rounded-xl font-bold text-sm">ข้อถัดไป ➡️</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- SCREEN COMPLETE: PASSCODE (FONT-MONO + COPY BUTTON)     -->
+        <!-- ======================================================= -->
+        <section id="screen-complete" class="hidden glass-card rounded-3xl p-6 sm:p-8 text-center space-y-6 fade-in">
+            <div id="complete-icon" class="text-6xl">🏆</div>
+            <div class="space-y-1.5">
+                <h2 id="complete-title" class="font-scifi text-2xl sm:text-3xl font-black text-emerald-400">MISSION M13 CLEARED!</h2>
+                <p id="complete-desc" class="text-sm text-slate-300">ยอดเยี่ยมมาก! คุณผ่านแบบฝึกหัด Unit 6.1 (Creative Destruction) ครบทุกด่านแล้ว</p>
+            </div>
+
+            <!-- Passcode Box (Displayed Immediately!) -->
+            <div id="passcode-card" class="max-w-md mx-auto bg-emerald-950/50 border-2 border-emerald-400/60 rounded-2xl p-5 space-y-3 shadow-[0_0_25px_rgba(16,185,129,0.2)]">
+                <p class="text-xs text-emerald-200 font-medium">🔑 รหัสลับเฉพาะตัวสำหรับนำไปกรอกรับ +100 XP (ด่าน M13)</p>
+                <div id="final-passcode" class="code-display text-3xl sm:text-4xl font-extrabold text-amber-300 bg-black/70 py-3 px-4 rounded-xl border border-amber-400/40 select-all">
+                    U61-XXXXX
+                </div>
+                <button onclick="copyFinalPasscode()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition shadow-lg">
+                    📋 คัดลอกรหัสลับ (Copy Passcode)
+                </button>
+                <p class="text-[11px] text-slate-300">หมายเหตุ: เลขศูนย์ (<span class="code-display text-amber-300">0</span>) จะมีขีดเฉียงตรงกลาง แตกต่างจากตัวอักษร <span class="code-display text-amber-300">D</span> อย่างชัดเจน</p>
+            </div>
+
+            <!-- Retry Box (Shown only if Comp score < 5) -->
+            <div id="retry-card" class="hidden max-w-md mx-auto bg-rose-950/50 border border-rose-500/50 rounded-2xl p-5 space-y-3">
+                <p class="text-sm text-rose-200">เกณฑ์ผ่านด่าน Comprehension คือ <b>อย่างน้อย 5/6 ข้อ</b> ลองทบทวนคำอธิบายแล้วทำใหม่อีกครั้งนะ!</p>
+                <button onclick="restartComprehension()" class="btn-portal w-full py-3 rounded-xl font-bold text-sm">🔄 ทำด่าน Comprehension ใหม่อีกครั้ง</button>
+            </div>
+
+            <div id="save-log-status" class="text-xs font-mono text-cyan-300"></div>
+
+            <div class="pt-2">
+                <button onclick="window.location.href='index.html'" class="px-8 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-bold text-white transition">
+                    🏠 กลับสู่หน้า Dashboard เพื่อกรอกรหัสรับ XP
+                </button>
+            </div>
+        </section>
+
+        <footer class="text-center text-[11px] text-slate-500 pt-2 pb-6">
+            PARALLEL DIMENSION • English Department, Khaochakan Wittayakhom School
+        </footer>
+    </div>
+
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbyCUcYJFaTdqjR17Mopw4tcqKJdR99eGVvqIsP4eIOcQeKItN6uqriJo_Un8YbAmUnn/exec";
+        let currentSid = "";
+        let currentStudentName = "";
+        let foundPassiveIds = new Set();
+        let compIndex = 0;
+        let compScore = 0;
+        let compAnswered = false;
+        let finalGeneratedCode = "";
+        let isReadingAloud = false;
+
+        // ================= DATA FROM NEW FRONTIER 6 (PAGES 72–73) =================
+        const VOCAB_DATA = [
+            { num: 1, trackOrder: 1, word: "visual", thai: "เกี่ยวกับการมองเห็น / ทัศนศิลป์", defKey: "e", def: "related to seeing or sight" },
+            { num: 2, trackOrder: 5, word: "(mass) media", thai: "สื่อมวลชน", defKey: "g", def: "newspapers, magazines, TV, and radio that reach many people" },
+            { num: 3, trackOrder: 8, word: "scene", thai: "วงการ / ฉาก / แวดวง", defKey: "b", def: "everything connected with a type of art or way of life" },
+            { num: 4, trackOrder: 3, word: "classic", thai: "คลาสสิก / ทรงคุณค่า", defKey: "c", def: "old but high-quality and well-known" },
+            { num: 5, trackOrder: 2, word: "controversial", thai: "เป็นที่ถกเถียง / ก่อให้เกิดข้อโต้แย้ง", defKey: "d", def: "likely to cause disagreement and discussion" },
+            { num: 6, trackOrder: 7, word: "critic", thai: "นักวิจารณ์", defKey: "h", def: "someone who reviews art, music, or literature" },
+            { num: 7, trackOrder: 6, word: "portrait", thai: "ภาพเหมือนบุคคล", defKey: "f", def: "a painting or drawing of a person" },
+            { num: 8, trackOrder: 4, word: "striking", thai: "สะดุดตา / โดดเด่นอย่างมาก", defKey: "a", def: "attracting attention because it is very attractive, unusual, or extreme" }
+        ];
+
+        const DEFINITIONS_LIST = [
+            { key: "a", text: "a. attracting attention because it is very attractive, unusual, or extreme" },
+            { key: "b", text: "b. everything connected with a type of art or way of life" },
+            { key: "c", text: "c. old but high-quality and well-known" },
+            { key: "d", text: "d. likely to cause disagreement and discussion" },
+            { key: "e", text: "e. related to seeing or sight" },
+            { key: "f", text: "f. a painting or drawing of a person" },
+            { key: "g", text: "g. newspapers, magazines, TV, and radio that reach many people" },
+            { key: "h", text: "h. someone who reviews art, music, or literature" }
+        ];
+
+        const PREREAD_DATA = [
+            { num: 1, word: "paper shredder", thai: "เครื่องทำลายกระดาษ", ans: "b" },
+            { num: 2, word: "art auction", thai: "การประมูลงานศิลปะ", ans: "c" },
+            { num: 3, word: "hoax", thai: "เรื่องหลอกลวง / ข่าวลวง", ans: "d" },
+            { num: 4, word: "remote control", thai: "รีโมตคอนโทรล", ans: "a" }
+        ];
+
+        const COMP_QUESTIONS = [
+            {
+                q: "1. What is the main purpose of the article?",
+                choices: [
+                    { key: "a", text: "to explain how disliked Banksy is" },
+                    { key: "b", text: "to examine what Banksy has accomplished" },
+                    { key: "c", text: "to debate what art is" },
+                    { key: "d", text: "to discuss different types of art" }
+                ],
+                ans: "b",
+                exp: "ตอบ <b>b. to examine what Banksy has accomplished</b> — บทความพิจารณาเหตุการณ์ทำลายภาพของ Banksy มุมมองนักวิจารณ์ทั้งสองฝั่ง และอิทธิพลที่เขาทำให้คนรุ่นใหม่กลับมาพูดถึงศิลปะอีกครั้งครับ"
+            },
+            {
+                q: "2. Why did they change the name of the painting?",
+                choices: [
+                    { key: "a", text: "The new owner disliked the name." },
+                    { key: "b", text: "The painting got more expensive." },
+                    { key: "c", text: "The message had changed." },
+                    { key: "d", text: "The shredder stopped halfway." }
+                ],
+                ans: "c",
+                exp: "ตอบ <b>c. The message had changed.</b> — เมื่อภาพ <i>Girl with Balloon</i> ถูกเครื่องย่อยตัดครึ่งและสร้างความหมายใหม่ จึงถูกเปลี่ยนชื่อเป็น <i>Love is in the Bin</i> ครับ"
+            },
+            {
+                q: "3. What does the critic mean when they say the artwork \"doesn't challenge the viewer\"?",
+                choices: [
+                    { key: "a", text: "The pictures Banksy draws are simple." },
+                    { key: "b", text: "The work is easy to look at." },
+                    { key: "c", text: "Banksy's work has gotten worse." },
+                    { key: "d", text: "The work is easy to understand." }
+                ],
+                ans: "d",
+                exp: "ตอบ <b>d. The work is easy to understand.</b> — นักวิจารณ์ Paulo Aldous บอกว่างานของเขา <i>too simplistic and obvious</i> และสื่อสารตรงไปตรงมาเกินไป จึงเข้าใจง่ายเกินไปไม่ท้าทายให้คนดูตีความครับ"
+            },
+            {
+                q: "4. What is NOT true about Gustav Metzger?",
+                choices: [
+                    { key: "a", text: "He was part of the Bristol scene." },
+                    { key: "b", text: "He was part of the art scene." },
+                    { key: "c", text: "Banksy's art resembles his." },
+                    { key: "d", text: "His work began a movement." }
+                ],
+                ans: "a",
+                exp: "ตอบ <b>a. He was part of the Bristol scene.</b> — คนที่อยู่ในแวดวงกราฟฟิตี้ใต้ดินที่ Bristol คือ <b>Banksy</b> ไม่ใช่ Gustav Metzger ครับ"
+            },
+            {
+                q: "5. Where is the best place to insert the following sentence?<br><i class='text-amber-300'>\"His work at that time was so vibrant and dynamic.\"</i>",
+                choices: [
+                    { key: "a", text: "[a]" },
+                    { key: "b", text: "[b]" },
+                    { key: "c", text: "[c]" },
+                    { key: "d", text: "[d]" }
+                ],
+                ans: "c",
+                exp: "ตอบ <b>c. [c]</b> — สังเกตคำว่า <i>at that time</i> (ในเวลานั้น) ซึ่งเชื่อมต่อเนื่องจากประโยคก่อนหน้า <b>[c]</b> ที่พูดถึง <i>his early days as part of the underground graffiti scene in Bristol</i> ได้พอดีครับ"
+            },
+            {
+                q: "6. What can be inferred about Banksy?",
+                choices: [
+                    { key: "a", text: "He has changed over time." },
+                    { key: "b", text: "His work will not be remembered." },
+                    { key: "c", text: "He does not make money from his art." },
+                    { key: "d", text: "His fans are mostly older people." }
+                ],
+                ans: "a",
+                exp: "ตอบ <b>a. He has changed over time.</b> — นักวิจารณ์เปรียบเทียบงานยุคแรก (<i>his earlier work was interesting and striking</i>) กับงานยุคปัจจุบัน (<i>but now...</i>) จึงอนุมานได้ว่าแนวงานของเขาเปลี่ยนไปตามกาลเวลาครับ"
+            }
+        ];
+
+        // ================= INIT =================
+        document.addEventListener("DOMContentLoaded", () => {
+            const params = new URLSearchParams(window.location.search);
+            let sid = params.get("sid");
+            if (!sid || sid === "GUEST") {
+                try {
+                    const sess = JSON.parse(localStorage.getItem("pd_portal_session"));
+                    if (sess && sess.user && sess.user.studentId) {
+                        sid = sess.user.studentId;
+                        currentStudentName = sess.user.name || "";
+                    }
+                } catch (e) {}
+            }
+            if (sid && sid !== "GUEST") {
+                document.getElementById("sid-input").value = sid;
+                document.getElementById("header-sid-badge").textContent = currentStudentName ? `ID: ${sid} (${currentStudentName})` : `ID: ${sid}`;
+            }
+
+            buildStage1UI();
+            buildStage2UI();
+        });
+
+        function showToast(msg, type = "info") {
+            const c = document.getElementById("toast-container");
+            const el = document.createElement("div");
+            const colors = {
+                success: "border-emerald-400 bg-cosmic-900/95 text-emerald-100",
+                error: "border-rose-400 bg-rose-950/95 text-rose-100",
+                info: "border-pink-400 bg-cosmic-900/95 text-pink-100"
+            };
+            el.className = `pointer-events-auto px-4 py-3 rounded-2xl border-l-4 shadow-xl backdrop-blur-md text-xs sm:text-sm font-medium ${colors[type] || colors.info}`;
+            el.textContent = msg;
+            c.appendChild(el);
+            setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 300); }, 3200);
+        }
+
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = "en-US";
+            utter.rate = 0.92;
+            window.speechSynthesis.speak(utter);
+        }
+
+        function toggleReadArticle() {
+            const btn = document.getElementById("btn-read-aloud");
+            if (!('speechSynthesis' in window)) {
+                showToast("เบราว์เซอร์นี้ไม่รองรับเสียงอ่านอัตโนมัติ", "error");
+                return;
+            }
+            if (isReadingAloud) {
+                window.speechSynthesis.cancel();
+                isReadingAloud = false;
+                btn.textContent = "🔊 ฟังเสียงอ่านบทความ";
+                return;
+            }
+            const articleText = document.getElementById("reading-article").innerText.replace(/\[[a-d]\]/g, "");
+            const utter = new SpeechSynthesisUtterance(articleText);
+            utter.lang = "en-US";
+            utter.rate = 0.92;
+            utter.onend = () => {
+                isReadingAloud = false;
+                btn.textContent = "🔊 ฟังเสียงอ่านบทความ";
+            };
+            isReadingAloud = true;
+            btn.textContent = "⏹️ หยุดเสียงอ่าน";
+            window.speechSynthesis.speak(utter);
+        }
+
+        async function verifyAndStart() {
+            const sid = document.getElementById("sid-input").value.trim();
+            const err = document.getElementById("start-error");
+            const btn = document.getElementById("start-btn");
+            err.classList.add("hidden");
+
+            if (!sid) {
+                err.textContent = "⚠️ กรุณากรอกรหัสนักเรียนก่อนเริ่มภารกิจ";
+                err.classList.remove("hidden");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = "กำลังตรวจสอบรหัสนักเรียน...";
+            try {
+                const res = await fetch(API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({ action: "verifyStudent", studentId: sid })
+                });
+                const data = await res.json();
+                if (data.status === "success") {
+                    currentSid = sid;
+                    currentStudentName = data.name;
+                    document.getElementById("header-sid-badge").textContent = `ID: ${sid} (${data.name})`;
+                    document.getElementById("screen-start").classList.add("hidden");
+                    document.getElementById("step-bar").classList.remove("hidden");
+                    goToStage(1);
+                    showToast(`ยินดีต้อนรับ ${data.name} สู่ Unit 6.1!`, "success");
+                } else {
+                    err.textContent = data.message || "❌ ไม่พบรหัสนักเรียนนี้ในระบบ";
+                    err.classList.remove("hidden");
+                }
+            } catch (e) {
+                // Fallback if offline/temporary error so student can still practice
+                currentSid = sid;
+                document.getElementById("header-sid-badge").textContent = `ID: ${sid}`;
+                document.getElementById("screen-start").classList.add("hidden");
+                document.getElementById("step-bar").classList.remove("hidden");
+                goToStage(1);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "🚀 ยืนยันตัวตน และเริ่มภารกิจ M13";
+            }
+        }
+
+        function goToStage(num) {
+            if (isReadingAloud && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                isReadingAloud = false;
+                const btn = document.getElementById("btn-read-aloud");
+                if (btn) btn.textContent = "🔊 ฟังเสียงอ่านบทความ";
+            }
+            [1, 2, 3, 4].forEach(n => {
+                document.getElementById(`screen-stage${n}`).classList.add("hidden");
+                const pill = document.getElementById(`step-pill-${n}`);
+                if (n < num) {
+                    pill.className = "py-2 px-1 rounded-xl bg-emerald-900/70 text-emerald-200 border border-emerald-400/50";
+                } else if (n === num) {
+                    pill.className = "py-2 px-1 rounded-xl bg-pink-600/85 text-white border border-pink-300/60 shadow";
+                } else {
+                    pill.className = "py-2 px-1 rounded-xl bg-cosmic-950 text-slate-500 border border-slate-800";
+                }
+            });
+            document.getElementById("screen-complete").classList.add("hidden");
+            document.getElementById(`screen-stage${num}`).classList.remove("hidden");
+            if (num === 4) {
+                compIndex = 0;
+                compScore = 0;
+                renderCompQuestion();
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // ================= STAGE 1 =================
+        function buildStage1UI() {
+            const cardsGrid = document.getElementById("vocab-cards-grid");
+            cardsGrid.innerHTML = VOCAB_DATA.map(v => `
+                <button onclick="speakText('${v.word.replace(/[()]/g, '')}')"
+                    class="p-3.5 rounded-2xl bg-cosmic-950/90 hover:bg-pink-950/40 border border-purple-500/30 hover:border-pink-400 text-left transition flex flex-col justify-between gap-2 group">
+                    <div class="flex items-center justify-between w-full">
+                        <span class="px-2 py-0.5 rounded bg-pink-900/70 text-[10px] font-scifi text-pink-200">#${v.trackOrder}</span>
+                        <span class="text-base group-hover:scale-110 transition">🔊</span>
+                    </div>
+                    <div>
+                        <div class="font-bold text-white text-sm">${v.word}</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">${v.thai}</div>
+                    </div>
+                </button>
+            `).join("");
+
+            const matchList = document.getElementById("vocab-match-list");
+            const optsHtml = `<option value="">-- เลือกความหมาย (a–h) --</option>` +
+                DEFINITIONS_LIST.map(d => `<option value="${d.key}">${d.text}</option>`).join("");
+
+            matchList.innerHTML = VOCAB_DATA.map(v => `
+                <div id="vrow-${v.num}" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-2xl bg-cosmic-950/80 border border-slate-700/80">
+                    <div class="flex items-center gap-2.5 min-w-[170px]">
+                        <span class="w-6 h-6 rounded-full bg-pink-900/80 text-pink-200 text-xs font-bold flex items-center justify-center">${v.num}</span>
+                        <span class="font-bold text-white text-sm">${v.word}</span>
+                        <button type="button" onclick="speakText('${v.word.replace(/[()]/g, '')}')" class="text-xs text-cyan-400 hover:text-cyan-200">🔊</button>
+                    </div>
+                    <select id="vsel-${v.num}" class="flex-grow bg-cosmic-900 border border-purple-500/40 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-pink-400">
+                        ${optsHtml}
+                    </select>
+                </div>
+            `).join("");
+        }
+
+        function checkStage1() {
+            let correct = 0;
+            VOCAB_DATA.forEach(v => {
+                const sel = document.getElementById(`vsel-${v.num}`);
+                const row = document.getElementById(`vrow-${v.num}`);
+                if (sel.value === v.defKey) {
+                    correct++;
+                    row.className = "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-2xl bg-emerald-950/40 border border-emerald-500/60";
+                } else {
+                    row.className = "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-2xl bg-rose-950/40 border border-rose-500/60";
+                }
+            });
+
+            const fb = document.getElementById("stage1-feedback");
+            fb.classList.remove("hidden");
+            if (correct === VOCAB_DATA.length) {
+                fb.className = "p-3.5 rounded-xl bg-emerald-950/70 border border-emerald-400 text-emerald-200 text-sm font-bold text-center";
+                fb.textContent = "🎉 ถูกต้องครบทั้ง 8/8 คำ! กำลังพาไปด่านที่ 2...";
+                setTimeout(() => goToStage(2), 900);
+            } else {
+                fb.className = "p-3.5 rounded-xl bg-rose-950/70 border border-rose-400 text-rose-200 text-sm font-bold text-center";
+                fb.textContent = `ได้ ${correct}/8 คำ — กรอบสีแดงยังจับคู่ไม่ตรง ลองแก้ให้ถูกครบทั้ง 8 คำนะครับ`;
+            }
+        }
+
+        // ================= STAGE 2 =================
+        function buildStage2UI() {
+            const list = document.getElementById("preread-match-list");
+            const opts = `
+                <option value="">-- เลือกภาพ (a–d) --</option>
+                <option value="a">ภาพ a. อุปกรณ์ควบคุมจากระยะไกล</option>
+                <option value="b">ภาพ b. เครื่องย่อย/ตัดกระดาษ</option>
+                <option value="c">ภาพ c. ห้องประมูลภาพวาด</option>
+                <option value="d">ภาพ d. ข่าวปลอม (FAKE NEWS)</option>
+            `;
+            list.innerHTML = PREREAD_DATA.map(p => `
+                <div id="prow-${p.num}" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-2xl bg-cosmic-950/80 border border-slate-700/80">
+                    <div class="flex items-center gap-2.5 min-w-[190px]">
+                        <span class="w-6 h-6 rounded-full bg-purple-900/80 text-purple-200 text-xs font-bold flex items-center justify-center">${p.num}</span>
+                        <span class="font-bold text-white text-sm">${p.word}</span>
+                        <button type="button" onclick="speakText('${p.word}')" class="text-xs text-cyan-400 hover:text-cyan-200">🔊</button>
+                    </div>
+                    <select id="psel-${p.num}" class="flex-grow bg-cosmic-900 border border-purple-500/40 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-pink-400">
+                        ${opts}
+                    </select>
+                </div>
+            `).join("");
+        }
+
+        function checkStage2() {
+            let correct = 0;
+            PREREAD_DATA.forEach(p => {
+                const sel = document.getElementById(`psel-${p.num}`);
+                const row = document.getElementById(`prow-${p.num}`);
+                if (sel.value === p.ans) {
+                    correct++;
+                    row.className = "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-2xl bg-emerald-950/40 border border-emerald-500/60";
+                } else {
+                    row.className = "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-2xl bg-rose-950/40 border border-rose-500/60";
+                }
+            });
+
+            const fb = document.getElementById("stage2-feedback");
+            fb.classList.remove("hidden");
+            if (correct === PREREAD_DATA.length) {
+                fb.className = "p-3.5 rounded-xl bg-emerald-950/70 border border-emerald-400 text-emerald-200 text-sm font-bold text-center";
+                fb.textContent = "✨ ครบทั้ง 4/4! พร้อมเข้าสู่บทความ Creative Destruction แล้ว";
+                setTimeout(() => goToStage(3), 900);
+            } else {
+                fb.className = "p-3.5 rounded-xl bg-rose-950/70 border border-rose-400 text-rose-200 text-sm font-bold text-center";
+                fb.textContent = `ได้ ${correct}/4 ข้อ — ลองตรวจดูกรอบสีแดงอีกครั้งนะครับ`;
+            }
+        }
+
+        // ================= STAGE 3: PASSIVE VOICE HUNTER =================
+        function foundPassive(el, note) {
+            const pid = el.getAttribute("data-pid");
+            if (!foundPassiveIds.has(pid)) {
+                foundPassiveIds.add(pid);
+                el.classList.add("passive-found");
+                document.getElementById("passive-counter").textContent = foundPassiveIds.size;
+            }
+            const noteBox = document.getElementById("passive-note-box");
+            noteBox.innerHTML = `✅ พบ Passive Voice: <b class="text-white">"${el.textContent}"</b> — ${note}`;
+            noteBox.classList.remove("hidden");
+
+            if (foundPassiveIds.size >= 5) {
+                const btn = document.getElementById("btn-to-stage4");
+                if (btn.disabled) {
+                    btn.disabled = false;
+                    showToast("🎉 เจอครบ 5 จุดแล้ว! กดไปทำด่าน Comprehension ได้เลย", "success");
+                }
+            }
+        }
+
+        // ================= STAGE 4: COMPREHENSION =================
+        function renderCompQuestion() {
+            compAnswered = false;
+            const q = COMP_QUESTIONS[compIndex];
+            document.getElementById("comp-counter").textContent = `Question ${compIndex + 1} / ${COMP_QUESTIONS.length}`;
+            document.getElementById("comp-score").textContent = compScore;
+            document.getElementById("comp-question").innerHTML = q.q;
+            document.getElementById("comp-exp").classList.add("hidden");
+
+            const nextBtn = document.getElementById("comp-next-btn");
+            nextBtn.classList.add("hidden");
+            nextBtn.textContent = (compIndex === COMP_QUESTIONS.length - 1) ? "สรุปผลและรับรหัสลับ 🏁" : "ข้อถัดไป ➡️";
+
+            const box = document.getElementById("comp-choices");
+            box.innerHTML = "";
+            q.choices.forEach(ch => {
+                const btn = document.createElement("button");
+                btn.className = "choice-btn w-full p-4 rounded-xl text-sm sm:text-base text-slate-100 flex items-start gap-3";
+                btn.innerHTML = `<span class="font-scifi font-bold text-pink-300 uppercase">${ch.key}.</span><span>${ch.text}</span>`;
+                btn.onclick = () => answerComp(ch.key, btn);
+                box.appendChild(btn);
+            });
+        }
+
+        function answerComp(key, clickedBtn) {
+            if (compAnswered) return;
+            compAnswered = true;
+            const q = COMP_QUESTIONS[compIndex];
+            const isCorrect = key === q.ans;
+
+            const allBtns = document.querySelectorAll("#comp-choices button");
+            allBtns.forEach((b, idx) => {
+                b.disabled = true;
+                if (q.choices[idx].key === q.ans) b.classList.add("choice-correct");
+            });
+
+            const expEl = document.getElementById("comp-exp");
+            if (isCorrect) {
+                compScore++;
+                document.getElementById("comp-score").textContent = compScore;
+                expEl.className = "rounded-2xl p-4 border border-emerald-500/50 bg-emerald-950/40 text-xs sm:text-sm text-emerald-100 leading-relaxed fade-in";
+                expEl.innerHTML = `<div class="font-bold text-emerald-300 mb-1">✨ ถูกต้อง!</div>${q.exp}`;
+            } else {
+                clickedBtn.classList.add("choice-wrong");
+                expEl.className = "rounded-2xl p-4 border border-rose-500/50 bg-rose-950/40 text-xs sm:text-sm text-rose-100 leading-relaxed fade-in";
+                expEl.innerHTML = `<div class="font-bold text-rose-300 mb-1">❌ ยังไม่ถูกนะ</div>${q.exp}`;
+            }
+            expEl.classList.remove("hidden");
+            document.getElementById("comp-next-btn").classList.remove("hidden");
+        }
+
+        function nextCompQuestion() {
+            compIndex++;
+            if (compIndex < COMP_QUESTIONS.length) {
+                renderCompQuestion();
+            } else {
+                finishMission();
+            }
+        }
+
+        function restartComprehension() {
+            goToStage(4);
+        }
+
+        // ================= FINISH & PASSCODE =================
+        async function finishMission() {
+            document.getElementById("screen-stage4").classList.add("hidden");
+            document.getElementById("screen-complete").classList.remove("hidden");
+            document.getElementById("step-pill-4").className = "py-2 px-1 rounded-xl bg-emerald-900/70 text-emerald-200 border border-emerald-400/50";
+
+            const passed = compScore >= 5;
+            const passCard = document.getElementById("passcode-card");
+            const retryCard = document.getElementById("retry-card");
+            const saveEl = document.getElementById("save-log-status");
+
+            if (!passed) {
+                document.getElementById("complete-icon").textContent = "📖";
+                document.getElementById("complete-title").textContent = `SCORE: ${compScore} / 6`;
+                document.getElementById("complete-title").className = "font-scifi text-2xl sm:text-3xl font-black text-rose-400";
+                document.getElementById("complete-desc").textContent = "ยังไม่ผ่านเกณฑ์ด่าน Reading Comprehension (ต้องได้ 5/6 ขึ้นไป)";
+                passCard.classList.add("hidden");
+                retryCard.classList.remove("hidden");
+                saveEl.textContent = "";
+                return;
+            }
+
+            // Formula matching Code_Admin_Unit6.js: M13 -> (sidNum * 89 + 1234).toString(16).toUpperCase()
+            const sidNum = parseInt(currentSid, 10) || 0;
+            const cipherHex = (sidNum * 89 + 1234).toString(16).toUpperCase();
+            finalGeneratedCode = `U61-${cipherHex}`;
+
+            document.getElementById("complete-icon").textContent = "🏆";
+            document.getElementById("complete-title").textContent = "MISSION M13 CLEARED!";
+            document.getElementById("complete-title").className = "font-scifi text-2xl sm:text-3xl font-black text-emerald-400";
+            document.getElementById("complete-desc").textContent = `เก่งมาก! คุณทำคะแนน Reading ได้ ${compScore}/6 และพบ Passive Voice ${foundPassiveIds.size} จุด`;
+            document.getElementById("final-passcode").textContent = finalGeneratedCode;
+
+            passCard.classList.remove("hidden");
+            retryCard.classList.add("hidden");
+
+            // Log activity in background AFTER showing passcode immediately
+            saveEl.textContent = "⏳ กำลังบันทึกประวัติการผ่านภารกิจ M13 ลง Google Sheets...";
+            saveEl.className = "text-xs font-mono text-cyan-300";
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        action: "recordActivity",
+                        studentId: currentSid,
+                        activityType: "WORKSHEET_M13",
+                        itemId: "M13",
+                        xp: 0,
+                        details: `ผ่านแบบฝึกหัด M13: Creative Destruction (Reading ${compScore}/6, Passive ${foundPassiveIds.size} จุด) สมบูรณ์`
+                    })
+                });
+                const data = await res.json();
+                if (data.status === "success") {
+                    saveEl.textContent = "✅ บันทึกประวัติลงระบบเรียบร้อยแล้ว นำรหัสไปกรอกรับ XP ได้ทันที!";
+                    saveEl.className = "text-xs font-mono text-emerald-400";
+                } else {
+                    saveEl.textContent = "⚠️ บันทึก Log ไม่สมบูรณ์ กรุณาแคปหน้าจอนี้ไว้ให้ครูด้วยนะ";
+                    saveEl.className = "text-xs font-mono text-amber-300";
+                }
+            } catch (e) {
+                saveEl.textContent = "⚠️ เชื่อมต่อบันทึก Log ขัดข้อง กรุณาแคปหน้าจอนี้ไว้ให้ครูด้วยนะ";
+                saveEl.className = "text-xs font-mono text-rose-400";
+            }
+        }
+
+        function copyFinalPasscode() {
+            if (!finalGeneratedCode) return;
+            navigator.clipboard.writeText(finalGeneratedCode).then(() => {
+                showToast(`คัดลอกรหัส ${finalGeneratedCode} แล้ว! นำไปวางในหน้า Dashboard ได้เลย`, "success");
+            }).catch(() => {
+                prompt("คัดลอกรหัสลับด้านล่าง:", finalGeneratedCode);
+            });
+        }
+    </script>
+</body>
+<!-- M13 Export -->
+</html>

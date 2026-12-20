@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>M14: Art Debate & Passive Voice (Unit 6.2) | PARALLEL DIMENSION</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Orbitron:wght@500;700;900&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                        scifi: ['Orbitron', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    },
+                    colors: {
+                        cosmic: { 950: '#070510', 900: '#0d091d', 800: '#150f2e', 700: '#211844' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070510;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.15) 0%, transparent 42%),
+                radial-gradient(circle at 85% 20%, rgba(236, 72, 153, 0.15) 0%, transparent 45%),
+                radial-gradient(circle at 50% 88%, rgba(168, 85, 247, 0.12) 0%, transparent 45%);
+            background-attachment: fixed;
+            color: #f1f5f9;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: linear-gradient(145deg, rgba(21, 15, 46, 0.9), rgba(13, 9, 29, 0.96));
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), inset 0 0 18px rgba(56, 189, 248, 0.07);
+            backdrop-filter: blur(12px);
+        }
+        .btn-portal {
+            background: linear-gradient(90deg, #0284c7 0%, #9333ea 55%, #ec4899 100%);
+            background-size: 200% auto;
+            color: #ffffff;
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.4);
+            transition: all 0.25s ease;
+        }
+        .btn-portal:hover:not(:disabled) {
+            background-position: right center;
+            transform: translateY(-2px);
+            box-shadow: 0 0 24px rgba(168, 85, 247, 0.7);
+        }
+        .btn-portal:disabled {
+            background: #1e293b;
+            color: #64748b;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+        .code-display {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: slashed-zero;
+            letter-spacing: 0.1em;
+        }
+        .choice-btn {
+            background: rgba(15, 23, 42, 0.75);
+            border: 1.5px solid rgba(148, 163, 184, 0.28);
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+        .choice-btn:hover:not(:disabled) {
+            border-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.12);
+        }
+        .choice-selected {
+            background: rgba(56, 189, 248, 0.22) !important;
+            border-color: #38bdf8 !important;
+            color: #e0f2fe !important;
+        }
+        .choice-correct {
+            background: rgba(16, 185, 129, 0.2) !important;
+            border-color: #34d399 !important;
+            color: #ecfdf5 !important;
+        }
+        .choice-wrong {
+            background: rgba(244, 63, 94, 0.2) !important;
+            border-color: #f43f5e !important;
+            color: #fff1f2 !important;
+        }
+        .tile-btn {
+            background: rgba(30, 41, 59, 0.9);
+            border: 1.5px solid rgba(148, 163, 184, 0.35);
+            transition: all 0.15s ease;
+        }
+        .tile-btn:hover:not(:disabled) {
+            border-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.18);
+            transform: translateY(-1px);
+        }
+        .tile-used {
+            opacity: 0.28;
+            pointer-events: none;
+        }
+        .tile-answer {
+            background: rgba(147, 51, 234, 0.28);
+            border: 1.5px solid rgba(216, 180, 254, 0.65);
+            color: #f5f3ff;
+        }
+        .tile-answer:hover {
+            background: rgba(244, 63, 94, 0.28);
+            border-color: #fb7185;
+        }
+        .fade-in { animation: fadeIn 0.35s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="p-4 sm:p-6 lg:p-8 selection:bg-cyan-500 selection:text-white">
+
+    <!-- TOAST -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <div class="max-w-4xl mx-auto space-y-6">
+
+        <!-- TOP BAR -->
+        <header class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-600/70 to-purple-700/60 border border-cyan-300/50 flex items-center justify-center text-2xl shadow-[0_0_20px_rgba(56,189,248,0.4)] flex-shrink-0">
+                    🎙️
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="px-2.5 py-0.5 rounded-full bg-cyan-950 border border-cyan-400/50 text-[10px] font-scifi text-cyan-200 tracking-wider">UNIT 6.2 • M14</span>
+                        <span id="header-sid-badge" class="code-display px-2.5 py-0.5 rounded-full bg-purple-950 border border-purple-400/40 text-[10px] text-purple-200">ID: GUEST</span>
+                    </div>
+                    <h1 class="font-scifi text-xl sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-200 via-purple-200 to-pink-200 mt-1">
+                        ART DEBATE & PASSIVE VOICE
+                    </h1>
+                    <p class="text-xs text-slate-300">Unit 6: It's a Masterpiece! • Listening & Grammar (หน้า 74–75) • รางวัล +100 XP</p>
+                </div>
+            </div>
+            <button onclick="window.location.href='index.html'" class="px-4 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 transition whitespace-nowrap">
+                ⬅️ กลับ Dashboard
+            </button>
+        </header>
+
+        <!-- STEP PROGRESS BAR -->
+        <div id="step-bar" class="glass-card rounded-2xl p-3 sm:p-4 hidden">
+            <div class="grid grid-cols-4 gap-2 text-center text-[11px] sm:text-xs font-bold">
+                <div id="step-pill-1" class="py-2 px-1 rounded-xl bg-cyan-600/80 text-white border border-cyan-300/50">1. Vocab (8)</div>
+                <div id="step-pill-2" class="py-2 px-1 rounded-xl bg-cosmic-950 text-slate-500 border border-slate-800">2. Listening (8)</div>
+                <div id="step-pill-3" class="py-2 px-1 rounded-xl bg-cosmic-950 text-slate-500 border border-slate-800">3. Grammar Check</div>
+                <div id="step-pill-4" class="py-2 px-1 rounded-xl bg-cosmic-950 text-slate-500 border border-slate-800">4. Rewrite (4)</div>
+            </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- SCREEN 0: STUDENT LOGIN / START                         -->
+        <!-- ======================================================= -->
+        <section id="screen-start" class="glass-card rounded-3xl p-6 sm:p-8 text-center space-y-6 fade-in">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-cyan-950/80 border border-cyan-400/50 text-4xl shadow-[0_0_25px_rgba(56,189,248,0.35)]">
+                🎭
+            </div>
+            <div class="space-y-2 max-w-xl mx-auto">
+                <h2 class="font-scifi text-2xl sm:text-3xl font-black text-white">MISSION M14: ART DEBATE & PASSIVE</h2>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    ร่วมฟังการโต้วาทีสุดเข้มข้นว่า <b>"ศิลปะที่ดีวัดจากอะไร? ทำศิลปะเพื่อเงินผิดไหม?"</b> พร้อมอัปเกรดสกิลไวยากรณ์
+                    <b>Active vs. Passive Voice (รวม Modal Passive)</b> เคลียร์ครบ 4 ด่านเพื่อรับ <b>รหัสลับประจำตัว (U62)</b> ไปปลดล็อก +100 XP
+                </p>
+            </div>
+
+            <div class="bg-cosmic-950/80 border border-cyan-500/30 rounded-2xl p-4 max-w-lg mx-auto text-left text-xs text-slate-300 space-y-1.5">
+                <p class="font-bold text-cyan-300">📋 ภารกิจที่ต้องผ่าน (อิงหนังสือ New Frontier 6 หน้า 74–75):</p>
+                <p>• <b>ด่านที่ 1:</b> คำศัพท์ 8 คำ (Track 6-03) + เติมคำลงในช่องว่างให้ครบ 8/8</p>
+                <p>• <b>ด่านที่ 2:</b> ฟังการโต้วาทีเรื่องศิลปะ (Track 6-04) ตอบคำถาม 4 ข้อ + True/False 4 ข้อ</p>
+                <p>• <b>ด่านที่ 3:</b> สรุปโครงสร้าง Passive Voice & แบบทดสอบเช็กความเข้าใจ 4 ข้อ</p>
+                <p>• <b>ด่านที่ 4:</b> ประกอบประโยค Rewrite Active → Passive Voice ครบทั้ง 4 ข้อ (หน้า 75)</p>
+            </div>
+
+            <div class="max-w-sm mx-auto space-y-3">
+                <label class="block text-xs font-medium text-cyan-200">ยืนยันรหัสนักเรียน 5 หลัก (Student ID)</label>
+                <input type="text" id="sid-input" placeholder="เช่น 11763"
+                    class="code-display w-full px-4 py-3.5 rounded-xl bg-cosmic-950 border-2 border-cyan-500/40 text-center text-amber-300 text-lg focus:outline-none focus:border-cyan-400">
+                <p id="start-error" class="hidden text-xs text-rose-400"></p>
+                <button id="start-btn" onclick="verifyAndStart()" class="btn-portal w-full py-3.5 rounded-xl font-bold text-sm">
+                    🚀 ยืนยันตัวตน และเริ่มภารกิจ M14
+                </button>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- STAGE 1: VOCABULARY + FILL IN THE BLANKS (PAGE 74)      -->
+        <!-- ======================================================= -->
+        <section id="screen-stage1" class="hidden space-y-6 fade-in">
+            <!-- Flashcard Reference Grid -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+                <div class="border-b border-cyan-500/20 pb-3">
+                    <h2 class="font-bold text-lg text-cyan-200">🎧 Stage 1A: ฟังและทบทวนคำศัพท์ (Track 6-03 • หน้า 74)</h2>
+                    <p class="text-xs text-slate-400">คลิกที่การ์ดคำศัพท์เพื่อฟังการออกเสียงและจำความหมาย (หมายเลข # คือลำดับเฉลย Track 6-03 ในหนังสือ)</p>
+                </div>
+                <div id="vocab-cards-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+            </div>
+
+            <!-- Exercise 2: Fill in the blanks -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+                <div class="border-b border-cyan-500/20 pb-3">
+                    <h2 class="font-bold text-lg text-white">✍️ Stage 1B: Fill in the blanks with the best vocabulary words (หน้า 74)</h2>
+                    <p class="text-xs text-slate-400">เลือกคำศัพท์ที่เหมาะสมที่สุดเติมลงในประโยคทั้ง 8 ข้อ แล้วกดตรวจคำตอบ</p>
+                </div>
+                <div id="vocab-fill-list" class="space-y-3"></div>
+                <div id="stage1-feedback" class="hidden p-3.5 rounded-xl text-xs sm:text-sm font-medium text-center"></div>
+                <div class="flex justify-end pt-2">
+                    <button onclick="checkStage1()" class="btn-portal px-7 py-3 rounded-xl font-bold text-sm">✅ ตรวจคำตอบด่านที่ 1</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- STAGE 2: LISTEN UP — ART DEBATE (EX. 5 & EX. 6, P. 75)  -->
+        <!-- ======================================================= -->
+        <section id="screen-stage2" class="hidden space-y-6 fade-in">
+            <!-- Audio Debate Player -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-cyan-500/20 pb-3">
+                    <div>
+                        <span class="text-[11px] font-scifi text-cyan-300">TRACK 6-04 • LISTEN UP (หน้า 75)</span>
+                        <h2 class="font-bold text-lg sm:text-xl text-white">🎙️ Art Debate: What Defines Good Art?</h2>
+                    </div>
+                    <button id="btn-play-debate" onclick="togglePlayDebate()" class="btn-portal px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">
+                        🔊 กดฟังบทโต้วาที (Play Audio)
+                    </button>
+                </div>
+
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    ฟังบทสนทนาโต้วาทีระหว่าง <b>Asma</b> และ <b>Leo</b> เกี่ยวกับนิยามของศิลปะที่ดี, <i>human condition</i>, ภาพวาด <i>The Weeping Woman</i> ของปิกัสโซ และศิลปะเชิงพาณิชย์ (Commercial Art) จากนั้นตอบคำถามทั้ง 2 ตอนด้านล่าง
+                </p>
+
+                <details class="bg-cosmic-950/85 border border-purple-500/30 rounded-2xl p-4">
+                    <summary class="cursor-pointer text-xs font-bold text-amber-300 select-none">📝 คลิกเปิด/ซ่อนบทพูดสรุป (Listening Script Aid สำหรับทบทวน)</summary>
+                    <div id="debate-script-box" class="mt-3 pt-3 border-t border-purple-500/20 text-xs sm:text-sm text-slate-200 leading-relaxed space-y-2.5">
+                        <p><b class="text-pink-300">Asma:</b> Honestly, defining good art is never simple. Most people completely disagree on what makes a piece of art truly great.</p>
+                        <p><b class="text-cyan-300">Leo:</b> I agree it's hard to define good art. So what makes an artwork great in your opinion, Asma?</p>
+                        <p><b class="text-pink-300">Asma:</b> For me, great artwork must discuss the <i>human condition</i>—all the different aspects of human existence, like struggle, joy, grief, and identity. Take Picasso's <i>The Weeping Woman</i>. Many critics didn't appreciate it at first, yet it is much more popular now than it used to be because it captures real human pain.</p>
+                        <p><b class="text-cyan-300">Leo:</b> That's true, but what about commercial reasons? Can good art still be created when an artist wants to sell it? I mean, artists have to make a living. <i>"If they also happen to make some money, that's not a bad thing, right?"</i></p>
+                        <p><b class="text-pink-300">Asma:</b> Of course artists shouldn't be afraid to make money! I'm just saying that commercial art and great artistry don't often go together—when money is the only goal, the deeper meaning usually gets lost.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- Ex. 5: Multiple Choice (4 items) -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+                <div class="border-b border-cyan-500/20 pb-3">
+                    <h3 class="font-bold text-base sm:text-lg text-white">📌 ตอนที่ 1 (Ex. 5): Listen and choose the best answers (4 ข้อ)</h3>
+                </div>
+                <div id="ex5-container" class="space-y-4"></div>
+            </div>
+
+            <!-- Ex. 6: True or False (4 items) -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+                <div class="border-b border-cyan-500/20 pb-3">
+                    <h3 class="font-bold text-base sm:text-lg text-white">📌 ตอนที่ 2 (Ex. 6): Listen again. Choose True or False (4 ข้อ)</h3>
+                </div>
+                <div id="ex6-container" class="space-y-3"></div>
+
+                <div id="stage2-feedback" class="hidden p-3.5 rounded-xl text-xs sm:text-sm font-medium text-center"></div>
+
+                <div class="flex justify-between items-center pt-2">
+                    <button onclick="goToStage(1)" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">⬅️ ย้อนกลับ</button>
+                    <button onclick="checkStage2()" class="btn-portal px-7 py-3 rounded-xl font-bold text-sm">✅ ตรวจคำตอบด่านที่ 2 (8 ข้อ)</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- STAGE 3: GRAMMAR GUIDE + QUICK CHECK (PAGE 75)          -->
+        <!-- ======================================================= -->
+        <section id="screen-stage3" class="hidden space-y-6 fade-in">
+            <!-- Grammar Table (Ex. 7) -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+                <div class="border-b border-cyan-500/20 pb-3">
+                    <span class="text-[11px] font-scifi text-amber-300">GRAMMAR FOCUS • EX. 7 (หน้า 75)</span>
+                    <h2 class="font-bold text-lg sm:text-xl text-white">⚙️ Passive Voice & Active Voice</h2>
+                    <p class="text-xs text-slate-300 mt-1">เราใช้ <b>Passive Voice (be + V.3)</b> เมื่อต้องการย้ายจุดเน้นของประโยคจาก "ผู้กระทำ (Subject)" ไปที่ "ผู้ถูกกระทำ (Object)"</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs sm:text-sm">
+                    <div class="bg-cosmic-950/90 border border-slate-700 rounded-2xl p-4 space-y-2">
+                        <div class="font-bold text-sky-300">Active Voice (ประธานทำเอง)</div>
+                        <p class="code-display text-xs text-amber-300">Subject + Verb + Object</p>
+                        <ul class="text-slate-300 space-y-1.5 text-xs">
+                            <li>• Picasso <b>painted</b> <i>The Weeping Woman</i> in 1937.</li>
+                            <li>• The novelist <b>will finish</b> writing at seven o'clock.</li>
+                            <li>• The owner <b>ought to close</b> this art gallery.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-cosmic-950/90 border border-emerald-500/40 rounded-2xl p-4 space-y-2">
+                        <div class="font-bold text-emerald-300">Passive Voice (ประธานถูกกระทำ)</div>
+                        <p class="code-display text-xs text-amber-300">Object + be / (modal + be) + V.3</p>
+                        <ul class="text-slate-200 space-y-1.5 text-xs">
+                            <li>• <i>The Weeping Woman</i> <b class="text-emerald-300">was painted</b> in 1937.</li>
+                            <li>• The writing <b class="text-emerald-300">will be finished</b> at seven o'clock.</li>
+                            <li>• This art gallery <b class="text-emerald-300">ought to be closed</b>.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bg-purple-950/50 border border-purple-400/40 rounded-2xl p-4 text-xs text-purple-100 space-y-1">
+                    <p class="font-bold text-amber-300">💡 สูตร Modal Passive ที่ออกสอบบ่อย (หน้า 75):</p>
+                    <p>• ปัจจุบัน/อนาคต: <b>Object + modal</b> (<i>may, might, must, can, could, ought to, should</i>) + <b class="text-emerald-300">be + V.3</b></p>
+                    <p>• อดีต (Past Modal): <b>Object + modal + <span class="text-cyan-300">have been + V.3</span></b> (เช่น <i>could have been beaten, should have been written</i>)</p>
+                </div>
+            </div>
+
+            <!-- Grammar Quick Check (4 items) -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+                <div class="border-b border-cyan-500/20 pb-3">
+                    <h3 class="font-bold text-base sm:text-lg text-white">⚡ Stage 3: เช็กความเข้าใจสูตร Passive Voice (4 ข้อ)</h3>
+                    <p class="text-xs text-slate-400">เลือกกริยา Passive Voice ที่ถูกต้องตาม Tense และ Modal ให้ครบทั้ง 4 ข้อก่อนไปลุยด่าน Rewrite</p>
+                </div>
+                <div id="grammar-check-list" class="space-y-4"></div>
+                <div id="stage3-feedback" class="hidden p-3.5 rounded-xl text-xs sm:text-sm font-medium text-center"></div>
+                <div class="flex justify-between items-center pt-2">
+                    <button onclick="goToStage(2)" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">⬅️ ย้อนกลับ</button>
+                    <button onclick="checkStage3()" class="btn-portal px-7 py-3 rounded-xl font-bold text-sm">✅ ตรวจคำตอบด่านที่ 3</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- STAGE 4: REWRITE IN PASSIVE VOICE BUILDER (EX. 8, P.75) -->
+        <!-- ======================================================= -->
+        <section id="screen-stage4" class="hidden space-y-6 fade-in">
+            <div class="glass-card rounded-3xl p-5 sm:p-7 space-y-5">
+                <div class="flex items-center justify-between border-b border-cyan-500/25 pb-3">
+                    <div>
+                        <span class="text-[11px] font-scifi text-cyan-300">STAGE 4 • EX. 8 REWRITE IN PASSIVE VOICE (หน้า 75)</span>
+                        <h2 id="rw-counter" class="font-bold text-lg text-white">Sentence 1 / 4</h2>
+                    </div>
+                    <div class="text-xs font-scifi text-amber-300">CLEARED: <b id="rw-cleared">0</b> / 4</div>
+                </div>
+
+                <!-- Active Prompt -->
+                <div class="bg-cosmic-950/90 border border-purple-500/35 rounded-2xl p-5 space-y-2">
+                    <div class="text-[11px] font-scifi text-slate-400">ACTIVE SENTENCE (ประโยคตั้งต้นในหนังสือ):</div>
+                    <p id="rw-active-sentence" class="text-base sm:text-lg font-bold text-white"></p>
+                    <p id="rw-hint" class="text-xs text-cyan-300"></p>
+                </div>
+
+                <!-- Answer Assembly Zone -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-emerald-300">✨ แตะกลุ่มคำด้านล่างมาเรียงเป็นประโยค Passive Voice (แตะคำในกล่องเพื่อนำออก):</span>
+                        <button onclick="clearCurrentRewrite()" class="text-xs text-rose-300 hover:text-rose-200 underline">ล้างคำตอบ</button>
+                    </div>
+                    <div id="rw-answer-zone" class="min-h-[72px] p-3.5 rounded-2xl bg-black/60 border-2 border-dashed border-cyan-500/40 flex flex-wrap gap-2 items-center">
+                        <span class="text-xs text-slate-500">แตะกลุ่มคำด้านล่างเพื่อเริ่มประกอบประโยค...</span>
+                    </div>
+                </div>
+
+                <!-- Word Bank Tiles -->
+                <div id="rw-bank-zone" class="flex flex-wrap gap-2 pt-1"></div>
+
+                <!-- Feedback -->
+                <div id="rw-feedback" class="hidden rounded-2xl p-4 border text-xs sm:text-sm leading-relaxed fade-in"></div>
+
+                <!-- Controls -->
+                <div class="flex justify-between items-center pt-2">
+                    <button onclick="goToStage(3)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">⬅️ กลับไปดูสูตร</button>
+                    <div class="flex gap-2">
+                        <button id="rw-check-btn" onclick="checkCurrentRewrite()" class="btn-portal px-7 py-3 rounded-xl font-bold text-sm">✅ ตรวจประโยคนี้</button>
+                        <button id="rw-next-btn" onclick="nextRewrite()" class="hidden btn-portal px-7 py-3 rounded-xl font-bold text-sm">ข้อถัดไป ➡️</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- SCREEN COMPLETE: PASSCODE (FONT-MONO + COPY BUTTON)     -->
+        <!-- ======================================================= -->
+        <section id="screen-complete" class="hidden glass-card rounded-3xl p-6 sm:p-8 text-center space-y-6 fade-in">
+            <div class="text-6xl">🏆</div>
+            <div class="space-y-1.5">
+                <h2 class="font-scifi text-2xl sm:text-3xl font-black text-emerald-400">MISSION M14 CLEARED!</h2>
+                <p class="text-sm text-slate-300">ยอดเยี่ยมมาก! คุณผ่านภารกิจ Unit 6.2 (Art Debate & Passive Voice) ครบทุกด่านแล้ว</p>
+            </div>
+
+            <!-- Passcode Box (Shown Immediately!) -->
+            <div class="max-w-md mx-auto bg-emerald-950/50 border-2 border-emerald-400/60 rounded-2xl p-5 space-y-3 shadow-[0_0_25px_rgba(16,185,129,0.2)]">
+                <p class="text-xs text-emerald-200 font-medium">🔑 รหัสลับเฉพาะตัวสำหรับนำไปกรอกรับ +100 XP (ด่าน M14)</p>
+                <div id="final-passcode" class="code-display text-3xl sm:text-4xl font-extrabold text-amber-300 bg-black/70 py-3 px-4 rounded-xl border border-amber-400/40 select-all">
+                    U62-XXXXX
+                </div>
+                <button onclick="copyFinalPasscode()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition shadow-lg">
+                    📋 คัดลอกรหัสลับ (Copy Passcode)
+                </button>
+                <p class="text-[11px] text-slate-300">หมายเหตุ: เลขศูนย์ (<span class="code-display text-amber-300">0</span>) จะมีขีดเฉียงตรงกลาง แตกต่างจากตัวอักษร <span class="code-display text-amber-300">D</span> อย่างชัดเจน</p>
+            </div>
+
+            <!-- Textbook Summary Cheat Card for Ex. 8 -->
+            <div class="max-w-xl mx-auto bg-cosmic-950/80 border border-cyan-500/30 rounded-2xl p-4 text-left text-xs space-y-1.5">
+                <p class="font-bold text-cyan-300">📝 สรุปประโยค Passive Voice (Ex. 8 หน้า 75) สำหรับจดลงหนังสือ:</p>
+                <p class="text-slate-200">1. This year's Nobel Prize in Literature was won by a Spanish novelist.</p>
+                <p class="text-slate-200">2. The other team could have been beaten.</p>
+                <p class="text-slate-200">3. The project might be finished before tomorrow's deadline.</p>
+                <p class="text-slate-200">4. The script should have been written by Jay Reid.</p>
+            </div>
+
+            <div id="save-log-status" class="text-xs font-mono text-cyan-300"></div>
+
+            <div class="pt-2">
+                <button onclick="window.location.href='index.html'" class="px-8 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-bold text-white transition">
+                    🏠 กลับสู่หน้า Dashboard เพื่อกรอกรหัสรับ XP
+                </button>
+            </div>
+        </section>
+
+        <footer class="text-center text-[11px] text-slate-500 pt-2 pb-6">
+            PARALLEL DIMENSION • English Department, Khaochakan Wittayakhom School
+        </footer>
+    </div>
+
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbyCUcYJFaTdqjR17Mopw4tcqKJdR99eGVvqIsP4eIOcQeKItN6uqriJo_Un8YbAmUnn/exec";
+        let currentSid = "";
+        let currentStudentName = "";
+        let finalGeneratedCode = "";
+        let isPlayingDebate = false;
+
+        // ================= DATA FROM NEW FRONTIER 6 (PAGES 74–75) =================
+        const VOCAB_DATA = [
+            { trackOrder: 8, word: "observation", thai: "การสังเกต / ข้อสังเกต" },
+            { trackOrder: 5, word: "novelist", thai: "นักเขียนนวนิยาย" },
+            { trackOrder: 3, word: "script", thai: "บทละคร / บทภาพยนตร์" },
+            { trackOrder: 1, word: "commercial", thai: "เชิงพาณิชย์ / เพื่อการค้า" },
+            { trackOrder: 2, word: "abstract", thai: "นามธรรม (ศิลปะ)" },
+            { trackOrder: 6, word: "release", thai: "การปล่อยออกฉาย / เปิดตัว" },
+            { trackOrder: 4, word: "violent", thai: "รุนแรง / โหดร้าย" },
+            { trackOrder: 7, word: "dialogue", thai: "บทสนทนา (ในหนัง/ละคร)" }
+        ];
+
+        const FILL_DATA = [
+            { num: 1, before: "I'm not a big fan of the pop music genre. The music is too", after: ".", ans: "commercial" },
+            { num: 2, before: "The book makes a striking", after: "about the life of Picasso.", ans: "observation" },
+            { num: 3, before: "I won't let my children watch that scary movie. The", after: "scenes would give them nightmares.", ans: "violent" },
+            { num: 4, before: "I always wrote stories when I was in school. That's why I became a(n)", after: ".", ans: "novelist" },
+            { num: 5, before: "I wrote a(n)", after: "for the school's spring play. Would you like to read it?", ans: "script" },
+            { num: 6, before: "Do you know what the", after: "date is for the new James Bond movie?", ans: "release" },
+            { num: 7, before: "The older I get, the better I understand", after: "artwork, such as Jackson Pollock's paintings.", ans: "abstract" },
+            { num: 8, before: "It's a good action movie, but the", after: "is so unnatural.", ans: "dialogue" }
+        ];
+
+        const EX5_DATA = [
+            {
+                id: "ex5_1",
+                q: "1. The main topic of the listening is ____.",
+                choices: [
+                    { key: "a", text: "how to be a good artist" },
+                    { key: "b", text: "how to tell if art is good" },
+                    { key: "c", text: "how to define good art" },
+                    { key: "d", text: "how to be a successful artist" }
+                ],
+                ans: "c",
+                exp: "ตอบ c. how to define good art — ผู้พูดทั้งสองคนกำลังถกเถียงเรื่องการให้คำนิยามว่าอะไรคือศิลปะที่ดี"
+            },
+            {
+                id: "ex5_2",
+                q: "2. What does \"human condition\" mean?",
+                choices: [
+                    { key: "a", text: "how humans make art" },
+                    { key: "b", text: "different aspects of existence" },
+                    { key: "c", text: "other's experiences" },
+                    { key: "d", text: "life, death, and love" }
+                ],
+                ans: "b",
+                exp: "ตอบ b. different aspects of existence — หมายถึงแง่มุมต่างๆ ของการดำรงชีวิตและความเป็นมนุษย์"
+            },
+            {
+                id: "ex5_3",
+                q: "3. The speakers are debating whether or not ____.",
+                choices: [
+                    { key: "a", text: "good art can be created for commercial reasons" },
+                    { key: "b", text: "artists should talk about the human condition" },
+                    { key: "c", text: "artists ought to be recognized for their artistry" },
+                    { key: "d", text: "a great work of art is about the human condition" }
+                ],
+                ans: "a",
+                exp: "ตอบ a. good art can be created for commercial reasons — ประเด็นโต้วาทีหลักคือศิลปะที่ดีสามารถสร้างขึ้นด้วยเหตุผลเชิงพาณิชย์ได้หรือไม่"
+            },
+            {
+                id: "ex5_4",
+                q: "4. What can be inferred from the following statement?<br><i class='text-amber-300'>\"If they also happen to make some money, that's not a bad thing, right?\"</i>",
+                choices: [
+                    { key: "a", text: "Artists shouldn't make art to make money." },
+                    { key: "b", text: "Most artists won't make money doing art." },
+                    { key: "c", text: "Artists shouldn't be afraid to make money." },
+                    { key: "d", text: "It's a bad thing when artists make money." }
+                ],
+                ans: "c",
+                exp: "ตอบ c. Artists shouldn't be afraid to make money. — ผู้พูดมองว่าถ้าศิลปินทำเงินได้จากงานศิลปะก็ไม่ใช่เรื่องแย่ ไม่ต้องกลัวที่จะหาเงิน"
+            }
+        ];
+
+        const EX6_DATA = [
+            { id: "ex6_1", text: "1. Asma thinks most people can agree on what makes great art.", ans: "false", exp: "False — Asma มองว่าคนส่วนใหญ่มักมีความเห็นไม่ตรงกันว่าอะไรคือศิลปะที่ยอดเยี่ยม" },
+            { id: "ex6_2", text: "2. For Asma, great artwork discusses the human condition.", ans: "true", exp: "True — สำหรับ Asma งานศิลปะที่ยิ่งใหญ่ต้องสะท้อนและพูดถึง human condition" },
+            { id: "ex6_3", text: "3. Picasso's <i>The Weeping Woman</i> is more popular now than it used to be.", ans: "true", exp: "True — ภาพ The Weeping Woman ได้รับความนิยมในปัจจุบันมากกว่าในอดีต" },
+            { id: "ex6_4", text: "4. Commercial art and great artistry often go together.", ans: "false", exp: "False — ศิลปะเชิงพาณิชย์กับความเป็นศิลปะชั้นสูงมักไม่ได้ไปด้วยกันบ่อยนัก" }
+        ];
+
+        const GRAMMAR_CHECK_DATA = [
+            {
+                id: "gc_1",
+                q: "1. <i>The Weeping Woman</i> ________ by Pablo Picasso in 1937.",
+                choices: ["painted", "was painted", "is painting", "were painted"],
+                ans: "was painted",
+                exp: "ตอบ <b>was painted</b> — เป็นเหตุการณ์อดีต (in 1937) และภาพวาดเป็นประธานเอกพจน์ที่ถูกวาด ใช้ was + V.3"
+            },
+            {
+                id: "gc_2",
+                q: "2. This art gallery ought to ________ before the storm hits.",
+                choices: ["close", "closed", "be closed", "being closed"],
+                ans: "be closed",
+                exp: "ตอบ <b>be closed</b> — Modal Passive ใช้โครงสร้าง modal (ought to) + be + V.3"
+            },
+            {
+                id: "gc_3",
+                q: "3. The new movie script will ________ by the writer tonight.",
+                choices: ["be finished", "finished", "be finishing", "have finish"],
+                ans: "be finished",
+                exp: "ตอบ <b>be finished</b> — Future Simple Passive ใช้ will + be + V.3"
+            },
+            {
+                id: "gc_4",
+                q: "4. That rare portrait could have ________ for millions at the auction.",
+                choices: ["sell", "be sold", "been sold", "been selling"],
+                ans: "been sold",
+                exp: "ตอบ <b>been sold</b> — Past Modal Passive ใช้ modal + have + been + V.3"
+            }
+        ];
+
+        const REWRITE_DATA = [
+            {
+                num: 1,
+                active: "A Spanish novelist won this year's Nobel Prize in Literature.",
+                hint: "💡 คำใบ้: Past Simple (won) → ใช้ was + V.3 (won) + by ...",
+                tiles: ["This year's", "Nobel Prize in Literature", "was won", "by", "a Spanish novelist."],
+                expected: "This year's Nobel Prize in Literature was won by a Spanish novelist.",
+                exp: "โครงสร้าง Past Simple Passive: <b>Object (This year's Nobel Prize in Literature) + was won + by a Spanish novelist.</b>"
+            },
+            {
+                num: 2,
+                active: "We could have beaten the other team.",
+                hint: "💡 คำใบ้: Past Modal (could have beaten) → ใช้ could have been + V.3 (ไม่ต้องใส่ by us)",
+                tiles: ["The other team", "could", "have been", "beaten."],
+                expected: "The other team could have been beaten.",
+                exp: "โครงสร้าง Past Modal Passive: <b>Object (The other team) + could have been + V.3 (beaten).</b>"
+            },
+            {
+                num: 3,
+                active: "I might finish the project before tomorrow's deadline.",
+                hint: "💡 คำใบ้: Modal (might finish) → ใช้ might be + V.3 (finished) ตามด้วยส่วนขยายเวลา",
+                tiles: ["The project", "might be", "finished", "before", "tomorrow's deadline."],
+                expected: "The project might be finished before tomorrow's deadline.",
+                exp: "โครงสร้าง Modal Passive: <b>Object (The project) + might be + V.3 (finished) + before tomorrow's deadline.</b>"
+            },
+            {
+                num: 4,
+                active: "Jay Reid should have written the script.",
+                hint: "💡 คำใบ้: Past Modal (should have written) → ใช้ should have been + V.3 (written) + by Jay Reid",
+                tiles: ["The script", "should", "have been", "written", "by Jay Reid."],
+                expected: "The script should have been written by Jay Reid.",
+                exp: "โครงสร้าง Past Modal Passive: <b>Object (The script) + should have been + V.3 (written) + by Jay Reid.</b>"
+            }
+        ];
+
+        // State for Stage 2, 3, 4
+        let ex5Answers = {};
+        let ex6Answers = {};
+        let gcAnswers = {};
+        let rwIndex = 0;
+        let rwClearedCount = 0;
+        let rwShuffledTiles = [];
+        let rwSelectedIndices = [];
+        let rwSolvedCurrent = false;
+
+        // ================= INIT =================
+        document.addEventListener("DOMContentLoaded", () => {
+            const params = new URLSearchParams(window.location.search);
+            let sid = params.get("sid");
+            if (!sid || sid === "GUEST") {
+                try {
+                    const sess = JSON.parse(localStorage.getItem("pd_portal_session"));
+                    if (sess && sess.user && sess.user.studentId) {
+                        sid = sess.user.studentId;
+                        currentStudentName = sess.user.name || "";
+                    }
+                } catch (e) {}
+            }
+            if (sid && sid !== "GUEST") {
+                document.getElementById("sid-input").value = sid;
+                document.getElementById("header-sid-badge").textContent = currentStudentName ? `ID: ${sid} (${currentStudentName})` : `ID: ${sid}`;
+            }
+
+            buildStage1UI();
+            buildStage2UI();
+            buildStage3UI();
+        });
+
+        function showToast(msg, type = "info") {
+            const c = document.getElementById("toast-container");
+            const el = document.createElement("div");
+            const colors = {
+                success: "border-emerald-400 bg-cosmic-900/95 text-emerald-100",
+                error: "border-rose-400 bg-rose-950/95 text-rose-100",
+                info: "border-cyan-400 bg-cosmic-900/95 text-cyan-100"
+            };
+            el.className = `pointer-events-auto px-4 py-3 rounded-2xl border-l-4 shadow-xl backdrop-blur-md text-xs sm:text-sm font-medium ${colors[type] || colors.info}`;
+            el.textContent = msg;
+            c.appendChild(el);
+            setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 300); }, 3200);
+        }
+
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = "en-US";
+            u.rate = 0.92;
+            window.speechSynthesis.speak(u);
+        }
+
+        function togglePlayDebate() {
+            const btn = document.getElementById("btn-play-debate");
+            if (!('speechSynthesis' in window)) {
+                showToast("เบราว์เซอร์นี้ไม่รองรับเสียงสังเคราะห์ กรุณาเปิดอ่าน Script ด้านล่างครับ", "error");
+                return;
+            }
+            if (isPlayingDebate) {
+                window.speechSynthesis.cancel();
+                isPlayingDebate = false;
+                btn.textContent = "🔊 กดฟังบทโต้วาที (Play Audio)";
+                return;
+            }
+
+            const lines = [
+                { pitch: 1.15, text: "Honestly, defining good art is never simple. Most people completely disagree on what makes a piece of art truly great." },
+                { pitch: 0.88, text: "I agree it's hard to define good art. So what makes an artwork great in your opinion, Asma?" },
+                { pitch: 1.15, text: "For me, great artwork must discuss the human condition, all the different aspects of human existence, like struggle, joy, grief, and identity. Take Picasso's The Weeping Woman. Many critics did not appreciate it at first, yet it is much more popular now than it used to be because it captures real human pain." },
+                { pitch: 0.88, text: "That's true, but what about commercial reasons? Can good art still be created when an artist wants to sell it? I mean, artists have to make a living. If they also happen to make some money, that's not a bad thing, right?" },
+                { pitch: 1.15, text: "Of course artists shouldn't be afraid to make money! I'm just saying that commercial art and great artistry don't often go together. When money is the only goal, the deeper meaning usually gets lost." }
+            ];
+
+            window.speechSynthesis.cancel();
+            isPlayingDebate = true;
+            btn.textContent = "⏹️ หยุดเสียงโต้วาที";
+
+            lines.forEach((line, idx) => {
+                const u = new SpeechSynthesisUtterance(line.text);
+                u.lang = "en-US";
+                u.rate = 0.93;
+                u.pitch = line.pitch;
+                if (idx === lines.length - 1) {
+                    u.onend = () => {
+                        isPlayingDebate = false;
+                        btn.textContent = "🔊 กดฟังบทโต้วาที (Play Audio)";
+                    };
+                }
+                window.speechSynthesis.speak(u);
+            });
+        }
+
+        async function verifyAndStart() {
+            const sid = document.getElementById("sid-input").value.trim();
+            const err = document.getElementById("start-error");
+            const btn = document.getElementById("start-btn");
+            err.classList.add("hidden");
+
+            if (!sid) {
+                err.textContent = "⚠️ กรุณากรอกรหัสนักเรียนก่อนเริ่มภารกิจ";
+                err.classList.remove("hidden");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = "กำลังตรวจสอบรหัสนักเรียน...";
+            try {
+                const res = await fetch(API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({ action: "verifyStudent", studentId: sid })
+                });
+                const data = await res.json();
+                if (data.status === "success") {
+                    currentSid = sid;
+                    currentStudentName = data.name;
+                    document.getElementById("header-sid-badge").textContent = `ID: ${sid} (${data.name})`;
+                    document.getElementById("screen-start").classList.add("hidden");
+                    document.getElementById("step-bar").classList.remove("hidden");
+                    goToStage(1);
+                    showToast(`ยินดีต้อนรับ ${data.name} สู่ Unit 6.2!`, "success");
+                } else {
+                    err.textContent = data.message || "❌ ไม่พบรหัสนักเรียนนี้ในระบบ";
+                    err.classList.remove("hidden");
+                }
+            } catch (e) {
+                currentSid = sid;
+                document.getElementById("header-sid-badge").textContent = `ID: ${sid}`;
+                document.getElementById("screen-start").classList.add("hidden");
+                document.getElementById("step-bar").classList.remove("hidden");
+                goToStage(1);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "🚀 ยืนยันตัวตน และเริ่มภารกิจ M14";
+            }
+        }
+
+        function goToStage(num) {
+            if (isPlayingDebate && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                isPlayingDebate = false;
+                const b = document.getElementById("btn-play-debate");
+                if (b) b.textContent = "🔊 กดฟังบทโต้วาที (Play Audio)";
+            }
+            [1, 2, 3, 4].forEach(n => {
+                document.getElementById(`screen-stage${n}`).classList.add("hidden");
+                const pill = document.getElementById(`step-pill-${n}`);
+                if (n < num) {
+                    pill.className = "py-2 px-1 rounded-xl bg-emerald-900/70 text-emerald-200 border border-emerald-400/50";
+                } else if (n === num) {
+                    pill.className = "py-2 px-1 rounded-xl bg-cyan-600/85 text-white border border-cyan-300/60 shadow";
+                } else {
+                    pill.className = "py-2 px-1 rounded-xl bg-cosmic-950 text-slate-500 border border-slate-800";
+                }
+            });
+            document.getElementById("screen-complete").classList.add("hidden");
+            document.getElementById(`screen-stage${num}`).classList.remove("hidden");
+            if (num === 4) {
+                rwIndex = 0;
+                rwClearedCount = 0;
+                loadRewriteQuestion();
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // ================= STAGE 1 =================
+        function buildStage1UI() {
+            const grid = document.getElementById("vocab-cards-grid");
+            grid.innerHTML = VOCAB_DATA.map(v => `
+                <button onclick="speakText('${v.word}')"
+                    class="p-3.5 rounded-2xl bg-cosmic-950/90 hover:bg-cyan-950/40 border border-purple-500/30 hover:border-cyan-400 text-left transition flex flex-col justify-between gap-2 group">
+                    <div class="flex items-center justify-between w-full">
+                        <span class="px-2 py-0.5 rounded bg-cyan-900/70 text-[10px] font-scifi text-cyan-200">#${v.trackOrder}</span>
+                        <span class="text-base group-hover:scale-110 transition">🔊</span>
+                    </div>
+                    <div>
+                        <div class="font-bold text-white text-sm">${v.word}</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">${v.thai}</div>
+                    </div>
+                </button>
+            `).join("");
+
+            const wordsSorted = [...VOCAB_DATA].map(v => v.word).sort();
+            const optsHtml = `<option value="">-- เลือกคำศัพท์ --</option>` +
+                wordsSorted.map(w => `<option value="${w}">${w}</option>`).join("");
+
+            const list = document.getElementById("vocab-fill-list");
+            list.innerHTML = FILL_DATA.map(item => `
+                <div id="frow-${item.num}" class="p-4 rounded-2xl bg-cosmic-950/85 border border-slate-700/80 text-xs sm:text-sm text-slate-200 leading-8">
+                    <span class="font-bold text-cyan-300 mr-1">${item.num}.</span>
+                    <span>${item.before}</span>
+                    <select id="fsel-${item.num}" class="mx-1.5 px-3 py-1 rounded-lg bg-cosmic-900 border border-cyan-500/50 text-amber-300 font-bold text-xs sm:text-sm focus:outline-none focus:border-cyan-300">
+                        ${optsHtml}
+                    </select>
+                    <span>${item.after}</span>
+                </div>
+            `).join("");
+        }
+
+        function checkStage1() {
+            let correct = 0;
+            FILL_DATA.forEach(item => {
+                const sel = document.getElementById(`fsel-${item.num}`);
+                const row = document.getElementById(`frow-${item.num}`);
+                if (sel.value === item.ans) {
+                    correct++;
+                    row.className = "p-4 rounded-2xl bg-emerald-950/40 border border-emerald-500/60 text-xs sm:text-sm text-emerald-100 leading-8";
+                } else {
+                    row.className = "p-4 rounded-2xl bg-rose-950/40 border border-rose-500/60 text-xs sm:text-sm text-rose-100 leading-8";
+                }
+            });
+
+            const fb = document.getElementById("stage1-feedback");
+            fb.classList.remove("hidden");
+            if (correct === FILL_DATA.length) {
+                fb.className = "p-3.5 rounded-xl bg-emerald-950/70 border border-emerald-400 text-emerald-200 text-sm font-bold text-center";
+                fb.textContent = "🎉 ยอดเยี่ยม! เติมคำศัพท์ถูกครบทั้ง 8/8 ข้อ กำลังเข้าสู่ด่าน Listening...";
+                setTimeout(() => goToStage(2), 900);
+            } else {
+                fb.className = "p-3.5 rounded-xl bg-rose-950/70 border border-rose-400 text-rose-200 text-sm font-bold text-center";
+                fb.textContent = `ได้ ${correct}/8 ข้อ — ลองแก้ข้อที่ขึ้นกรอบสีแดงให้ครบทั้ง 8 ข้อนะครับ`;
+            }
+        }
+
+        // ================= STAGE 2 =================
+        function buildStage2UI() {
+            const ex5Box = document.getElementById("ex5-container");
+            ex5Box.innerHTML = EX5_DATA.map(q => `
+                <div id="box-${q.id}" class="p-4 rounded-2xl bg-cosmic-950/85 border border-slate-700/80 space-y-2.5">
+                    <p class="text-sm font-bold text-white leading-relaxed">${q.q}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${q.choices.map(ch => `
+                            <button type="button" id="btn-${q.id}-${ch.key}" onclick="pickEx5('${q.id}', '${ch.key}')"
+                                class="choice-btn p-3 rounded-xl text-xs sm:text-sm text-slate-200 flex items-start gap-2">
+                                <span class="font-scifi font-bold text-cyan-300 uppercase">${ch.key}.</span>
+                                <span>${ch.text}</span>
+                            </button>
+                        `).join("")}
+                    </div>
+                    <p id="exp-${q.id}" class="hidden text-xs pt-1"></p>
+                </div>
+            `).join("");
+
+            const ex6Box = document.getElementById("ex6-container");
+            ex6Box.innerHTML = EX6_DATA.map(q => `
+                <div id="box-${q.id}" class="p-3.5 rounded-2xl bg-cosmic-950/85 border border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-1">
+                        <p class="text-xs sm:text-sm text-slate-100">${q.text}</p>
+                        <p id="exp-${q.id}" class="hidden text-xs"></p>
+                    </div>
+                    <div class="flex gap-2 flex-shrink-0">
+                        <button type="button" id="btn-${q.id}-true" onclick="pickEx6('${q.id}', 'true')" class="choice-btn px-4 py-2 rounded-xl text-xs font-bold text-sky-300">TRUE</button>
+                        <button type="button" id="btn-${q.id}-false" onclick="pickEx6('${q.id}', 'false')" class="choice-btn px-4 py-2 rounded-xl text-xs font-bold text-rose-300">FALSE</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function pickEx5(qid, key) {
+            ex5Answers[qid] = key;
+            const q = EX5_DATA.find(x => x.id === qid);
+            q.choices.forEach(ch => {
+                const b = document.getElementById(`btn-${qid}-${ch.key}`);
+                b.classList.remove("choice-selected", "choice-correct", "choice-wrong");
+                if (ch.key === key) b.classList.add("choice-selected");
+            });
+        }
+
+        function pickEx6(qid, val) {
+            ex6Answers[qid] = val;
+            ["true", "false"].forEach(v => {
+                const b = document.getElementById(`btn-${qid}-${v}`);
+                b.classList.remove("choice-selected", "choice-correct", "choice-wrong");
+                if (v === val) b.classList.add("choice-selected");
+            });
+        }
+
+        function checkStage2() {
+            let correct = 0;
+
+            EX5_DATA.forEach(q => {
+                const picked = ex5Answers[q.id];
+                const box = document.getElementById(`box-${q.id}`);
+                const exp = document.getElementById(`exp-${q.id}`);
+                exp.classList.remove("hidden");
+                if (picked === q.ans) {
+                    correct++;
+                    box.className = "p-4 rounded-2xl bg-emerald-950/35 border border-emerald-500/60 space-y-2.5";
+                    exp.className = "text-xs pt-1 text-emerald-300";
+                    exp.textContent = "✅ " + q.exp;
+                } else {
+                    box.className = "p-4 rounded-2xl bg-rose-950/35 border border-rose-500/60 space-y-2.5";
+                    exp.className = "text-xs pt-1 text-rose-300";
+                    exp.textContent = "❌ ยังไม่ตรงนะ ลองฟัง/อ่านสคริปต์แล้วเลือกใหม่อีกครั้ง";
+                }
+            });
+
+            EX6_DATA.forEach(q => {
+                const picked = ex6Answers[q.id];
+                const box = document.getElementById(`box-${q.id}`);
+                const exp = document.getElementById(`exp-${q.id}`);
+                exp.classList.remove("hidden");
+                if (picked === q.ans) {
+                    correct++;
+                    box.className = "p-3.5 rounded-2xl bg-emerald-950/35 border border-emerald-500/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+                    exp.className = "text-xs text-emerald-300";
+                    exp.textContent = "✅ " + q.exp;
+                } else {
+                    box.className = "p-3.5 rounded-2xl bg-rose-950/35 border border-rose-500/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+                    exp.className = "text-xs text-rose-300";
+                    exp.textContent = "❌ ยังไม่ถูกนะ ลองเช็กคำตอบ True/False ใหม่";
+                }
+            });
+
+            const fb = document.getElementById("stage2-feedback");
+            fb.classList.remove("hidden");
+            if (correct === 8) {
+                fb.className = "p-3.5 rounded-xl bg-emerald-950/70 border border-emerald-400 text-emerald-200 text-sm font-bold text-center";
+                fb.textContent = "🎉 ผ่านด่าน Listening ครบ 8/8 ข้อ! กำลังพาไปลุย Grammar Passive Voice...";
+                setTimeout(() => goToStage(3), 1000);
+            } else {
+                fb.className = "p-3.5 rounded-xl bg-rose-950/70 border border-rose-400 text-rose-200 text-sm font-bold text-center";
+                fb.textContent = `ได้ ${correct}/8 ข้อ — แก้ข้อกรอบสีแดงให้ถูกครบ 8/8 เพื่อไปด่านถัดไปนะครับ`;
+            }
+        }
+
+        // ================= STAGE 3: GRAMMAR CHECK =================
+        function buildStage3UI() {
+            const box = document.getElementById("grammar-check-list");
+            box.innerHTML = GRAMMAR_CHECK_DATA.map(q => `
+                <div id="gbox-${q.id}" class="p-4 rounded-2xl bg-cosmic-950/85 border border-slate-700/80 space-y-2.5">
+                    <p class="text-sm font-bold text-white">${q.q}</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        ${q.choices.map((ch, idx) => `
+                            <button type="button" id="gbtn-${q.id}-${idx}" onclick="pickGrammar('${q.id}', '${ch}', ${idx})"
+                                class="choice-btn p-2.5 rounded-xl text-xs sm:text-sm text-center text-slate-200 font-medium">
+                                ${ch}
+                            </button>
+                        `).join("")}
+                    </div>
+                    <p id="gexp-${q.id}" class="hidden text-xs pt-1"></p>
+                </div>
+            `).join("");
+        }
+
+        function pickGrammar(qid, val, activeIdx) {
+            gcAnswers[qid] = val;
+            const q = GRAMMAR_CHECK_DATA.find(x => x.id === qid);
+            q.choices.forEach((_, idx) => {
+                const b = document.getElementById(`gbtn-${qid}-${idx}`);
+                b.classList.remove("choice-selected", "choice-correct", "choice-wrong");
+                if (idx === activeIdx) b.classList.add("choice-selected");
+            });
+        }
+
+        function checkStage3() {
+            let correct = 0;
+            GRAMMAR_CHECK_DATA.forEach(q => {
+                const picked = gcAnswers[q.id];
+                const box = document.getElementById(`gbox-${q.id}`);
+                const exp = document.getElementById(`gexp-${q.id}`);
+                exp.classList.remove("hidden");
+                if (picked === q.ans) {
+                    correct++;
+                    box.className = "p-4 rounded-2xl bg-emerald-950/35 border border-emerald-500/60 space-y-2.5";
+                    exp.className = "text-xs pt-1 text-emerald-300";
+                    exp.innerHTML = "✅ " + q.exp;
+                } else {
+                    box.className = "p-4 rounded-2xl bg-rose-950/35 border border-rose-500/60 space-y-2.5";
+                    exp.className = "text-xs pt-1 text-rose-300";
+                    exp.textContent = "❌ ยังไม่ถูกนะ ลองเช็กสูตร (be + V.3 หรือ modal + be/have been + V.3) ด้านบนอีกที";
+                }
+            });
+
+            const fb = document.getElementById("stage3-feedback");
+            fb.classList.remove("hidden");
+            if (correct === GRAMMAR_CHECK_DATA.length) {
+                fb.className = "p-3.5 rounded-xl bg-emerald-950/70 border border-emerald-400 text-emerald-200 text-sm font-bold text-center";
+                fb.textContent = "⚡ แม่นมาก! ครบ 4/4 ข้อ พร้อมลุยด่านสุดท้าย Rewrite Passive Voice แล้ว!";
+                setTimeout(() => goToStage(4), 900);
+            } else {
+                fb.className = "p-3.5 rounded-xl bg-rose-950/70 border border-rose-400 text-rose-200 text-sm font-bold text-center";
+                fb.textContent = `ได้ ${correct}/4 ข้อ — ลองแก้ข้อที่ผิดให้ถูกครบก่อนไปด่านสุดท้ายนะครับ`;
+            }
+        }
+
+        // ================= STAGE 4: PASSIVE REWRITE BUILDER =================
+        function shuffleTiles(arr) {
+            const copy = arr.map((text, idx) => ({ text, origIdx: idx }));
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            // Ensure not accidentally already in exact order
+            if (copy.every((item, idx) => item.origIdx === idx) && copy.length > 1) {
+                [copy[0], copy[1]] = [copy[1], copy[0]];
+            }
+            return copy;
+        }
+
+        function loadRewriteQuestion() {
+            const item = REWRITE_DATA[rwIndex];
+            rwShuffledTiles = shuffleTiles(item.tiles);
+            rwSelectedIndices = [];
+            rwSolvedCurrent = false;
+
+            document.getElementById("rw-counter").textContent = `Sentence ${rwIndex + 1} / ${REWRITE_DATA.length}`;
+            document.getElementById("rw-cleared").textContent = rwClearedCount;
+            document.getElementById("rw-active-sentence").textContent = `${item.num}. ${item.active}`;
+            document.getElementById("rw-hint").textContent = item.hint;
+            document.getElementById("rw-feedback").classList.add("hidden");
+            document.getElementById("rw-check-btn").classList.remove("hidden");
+            document.getElementById("rw-next-btn").classList.add("hidden");
+            document.getElementById("rw-next-btn").textContent = (rwIndex === REWRITE_DATA.length - 1) ? "รับรหัสลับปลดล็อกมิติ 🏁" : "ข้อถัดไป ➡️";
+
+            renderRewriteTiles();
+        }
+
+        function renderRewriteTiles() {
+            const ansZone = document.getElementById("rw-answer-zone");
+            const bankZone = document.getElementById("rw-bank-zone");
+
+            if (rwSelectedIndices.length === 0) {
+                ansZone.innerHTML = `<span class="text-xs text-slate-500">แตะกลุ่มคำด้านล่างเพื่อเริ่มประกอบประโยค...</span>`;
+            } else {
+                ansZone.innerHTML = rwSelectedIndices.map((tileIdx, pos) => `
+                    <button type="button" ${rwSolvedCurrent ? "disabled" : ""} onclick="removeTile(${pos})"
+                        class="tile-answer px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+                        ${rwShuffledTiles[tileIdx].text}
+                    </button>
+                `).join("");
+            }
+
+            bankZone.innerHTML = rwShuffledTiles.map((tile, idx) => {
+                const used = rwSelectedIndices.includes(idx);
+                return `
+                    <button type="button" ${used || rwSolvedCurrent ? "disabled" : ""} onclick="addTile(${idx})"
+                        class="tile-btn ${used ? 'tile-used' : ''} px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-100">
+                        ${tile.text}
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function addTile(tileIdx) {
+            if (rwSolvedCurrent || rwSelectedIndices.includes(tileIdx)) return;
+            rwSelectedIndices.push(tileIdx);
+            renderRewriteTiles();
+        }
+
+        function removeTile(pos) {
+            if (rwSolvedCurrent) return;
+            rwSelectedIndices.splice(pos, 1);
+            renderRewriteTiles();
+        }
+
+        function clearCurrentRewrite() {
+            if (rwSolvedCurrent) return;
+            rwSelectedIndices = [];
+            document.getElementById("rw-feedback").classList.add("hidden");
+            renderRewriteTiles();
+        }
+
+        function checkCurrentRewrite() {
+            const item = REWRITE_DATA[rwIndex];
+            const built = rwSelectedIndices.map(idx => rwShuffledTiles[idx].text).join(" ").trim();
+            const fb = document.getElementById("rw-feedback");
+            fb.classList.remove("hidden");
+
+            if (built === item.expected) {
+                rwSolvedCurrent = true;
+                rwClearedCount++;
+                document.getElementById("rw-cleared").textContent = rwClearedCount;
+                fb.className = "rounded-2xl p-4 border border-emerald-500/60 bg-emerald-950/45 text-xs sm:text-sm text-emerald-100 leading-relaxed fade-in";
+                fb.innerHTML = `<div class="font-bold text-emerald-300 mb-1">✨ ถูกต้องเป๊ะ!</div>${item.exp}`;
+                document.getElementById("rw-check-btn").classList.add("hidden");
+                document.getElementById("rw-next-btn").classList.remove("hidden");
+                renderRewriteTiles();
+            } else {
+                fb.className = "rounded-2xl p-4 border border-rose-500/60 bg-rose-950/45 text-xs sm:text-sm text-rose-100 leading-relaxed fade-in";
+                fb.innerHTML = `<div class="font-bold text-rose-300 mb-1">❌ ลำดับยังไม่ถูกต้องนะ</div>ลองเช็กโครงสร้าง <b>Object + (modal) + be/have been + V.3</b> แล้วแตะเรียงใหม่ได้เลย`;
+            }
+        }
+
+        function nextRewrite() {
+            rwIndex++;
+            if (rwIndex < REWRITE_DATA.length) {
+                loadRewriteQuestion();
+            } else {
+                finishMission();
+            }
+        }
+
+        // ================= FINISH & PASSCODE =================
+        async function finishMission() {
+            document.getElementById("screen-stage4").classList.add("hidden");
+            document.getElementById("screen-complete").classList.remove("hidden");
+            document.getElementById("step-pill-4").className = "py-2 px-1 rounded-xl bg-emerald-900/70 text-emerald-200 border border-emerald-400/50";
+
+            // Formula matching Code_Admin_Unit6.js: M14 -> (sidNum * 97 + 2345).toString(16).toUpperCase()
+            const sidNum = parseInt(currentSid, 10) || 0;
+            const cipherHex = (sidNum * 97 + 2345).toString(16).toUpperCase();
+            finalGeneratedCode = `U62-${cipherHex}`;
+
+            document.getElementById("final-passcode").textContent = finalGeneratedCode;
+
+            const saveEl = document.getElementById("save-log-status");
+            saveEl.textContent = "⏳ กำลังบันทึกประวัติการผ่านภารกิจ M14 ลง Google Sheets...";
+            saveEl.className = "text-xs font-mono text-cyan-300";
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        action: "recordActivity",
+                        studentId: currentSid,
+                        activityType: "WORKSHEET_M14",
+                        itemId: "M14",
+                        xp: 0,
+                        details: "ผ่านแบบฝึกหัด M14: Art Debate & Passive Voice (Vocab 8/8, Listening 8/8, Rewrite 4/4) สมบูรณ์"
+                    })
+                });
+                const data = await res.json();
+                if (data.status === "success") {
+                    saveEl.textContent = "✅ บันทึกประวัติลงระบบเรียบร้อยแล้ว นำรหัสไปกรอกรับ XP ได้ทันที!";
+                    saveEl.className = "text-xs font-mono text-emerald-400";
+                } else {
+                    saveEl.textContent = "⚠️ บันทึก Log ไม่สมบูรณ์ กรุณาแคปหน้าจอนี้ไว้ให้ครูด้วยนะ";
+                    saveEl.className = "text-xs font-mono text-amber-300";
+                }
+            } catch (e) {
+                saveEl.textContent = "⚠️ เชื่อมต่อบันทึก Log ขัดข้อง กรุณาแคปหน้าจอนี้ไว้ให้ครูด้วยนะ";
+                saveEl.className = "text-xs font-mono text-rose-400";
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function copyFinalPasscode() {
+            if (!finalGeneratedCode) return;
+            navigator.clipboard.writeText(finalGeneratedCode).then(() => {
+                showToast(`คัดลอกรหัส ${finalGeneratedCode} แล้ว! นำไปวางในหน้า Dashboard ได้เลย`, "success");
+            }).catch(() => {
+                prompt("คัดลอกรหัสลับด้านล่าง:", finalGeneratedCode);
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>M15: Polite Criticism (Unit 6.3) | PARALLEL DIMENSION</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Orbitron:wght@500;700;900&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                        scifi: ['Orbitron', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    },
+                    colors: {
+                        cosmic: { 950: '#070510', 900: '#0d091d', 800: '#150f2e', 700: '#211844' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070510;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(245, 158, 11, 0.14) 0%, transparent 42%),
+                radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.16) 0%, transparent 45%),
+                radial-gradient(circle at 50% 88%, rgba(236, 72, 153, 0.12) 0%, transparent 45%);
+            background-attachment: fixed;
+            color: #f1f5f9;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: linear-gradient(145deg, rgba(21, 15, 46, 0.9), rgba(13, 9, 29, 0.96));
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), inset 0 0 18px rgba(245, 158, 11, 0.06);
+            backdrop-filter: blur(12px);
+        }
+        .btn-portal {
+            background: linear-gradient(90deg, #d97706 0%, #db2777 55%, #9333ea 100%);
+            background-size: 200% auto;
+            color: #ffffff;
+            box-shadow: 0 0 18px rgba(217, 119, 6, 0.4);
+            transition: all 0.25s ease;
+        }
+        .btn-portal:hover:not(:disabled) {
+            background-position: right center;
+            transform: translateY(-2px);
+            box-shadow: 0 0 24px rgba(236, 72, 153, 0.65);
+        }
+        .btn-portal:disabled {
+            background: #1e293b;
+            color: #64748b;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+        .code-display {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: slashed-zero;
+            letter-spacing: 0.1em;
+        }
+        .choice-btn {
+            background: rgba(15, 23, 42, 0.75);
+            border: 1.5px solid rgba(148, 163, 184, 0.28);
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+        .choice-btn:hover:not(:disabled) {
+            border-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.12);
+        }
+        .choice-selected {
+            background: rgba(245, 158, 11, 0.22) !important;
+            border-color: #fbbf24 !important;
+            color: #fef3c7 !important;
+        }
+        .choice-correct {
+            background: rgba(16, 185, 129, 0.2) !important;
+            border-color: #34d399 !important;
+            color: #ecfdf5 !important;
+        }
+        .choice-wrong {
+            background: rgba(244, 63, 94, 0.2) !important;
+            border-color: #f43f5e !important;
+            color: #fff1f2 !important;
+        }
+        .tile-btn {
+            background: rgba(30, 41, 59, 0.9);
+            border: 1.5px solid rgba(148, 163, 184, 0.35);
+            transition: all 0.15s ease;
+        }
+        .tile-btn:hover:not(:disabled) {
+            border-color: #fbbf24;
+            background: rgba(245, 158, 11, 0.18);
+            transform: translateY(-1px);
+        }
+        .tile-used {
+            opacity: 0.28;
+            pointer-events: none;
+        }
+        .tile-answer {
+            background: rgba(217, 119, 6, 0.26);
+            border: 1.5px solid rgba(251, 191, 36, 0.65);
+            color: #fef3c7;
+        }
+        .tile-answer:hover {
+            background: rgba(244, 63, 94, 0.28);
+            border-color: #fb7185;
+        }
+        .bubble-jada {
+            background: linear-gradient(135deg, rgba(219, 39, 119, 0.18), rgba(147, 51, 234, 0.16));
+            border: 1px solid rgba(244, 114, 182, 0.45);
+        }
+        .bubble-dan {
+            background: linear-gradient(135deg, rgba(14, 116, 144, 0.2), rgba(30, 41, 59, 0.7));
+            border: 1px solid rgba(56, 189, 248, 0.4);
+        }
+        .fade-in { animation: fadeIn 0.35s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="p-4 sm:p-6 lg:p-8 selection:bg-amber-500 selection:text-white">
+
+    <!-- TOAST -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <div class="max-w-4xl mx-auto space-y-6">
+
+        <!-- TOP BAR -->
+        <header class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-600/70 to-pink-600/60 border border-amber-300/50 flex items-center justify-center text-2xl shadow-[0_0_20px_rgba(245,158,11,0.38)] flex-shrink-0">
+                    🎤
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="px-2.5 py-0.5 rounded-full bg-amber-950 border border-amber-400/50 text-[10px] font-scifi text-amber-200 tracking-wider">UNIT 6.3 • M15</span>
+                        <span id="header-sid-badge" class="code-display px-2.5 py-0.5 rounded-full bg-purple-950 border border-purple-400/40 text-[10px] text-purple-200">ID: GUEST</span>
+                    </div>
+                    <h1 class="font-scifi text-xl sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-pink-200 to-purple-200 mt-1">
+                        POLITE CRITICISM
+                    </h1>
+                    <p class="text-xs text-slate-300">Unit 6: It's a Masterpiece! • Speaking & Expressions (หน้า 76–77) • รางวัล +150 XP</p>
+                </div>
+            </div>
+            <button onclick="window.location.href='index.html'" class="px-4 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 transition whitespace-nowrap">
+                ⬅️ กลับ Dashboard
+            </button>
+        </header>
+
+        <!-- STEP PROGRESS BAR -->
+        <div id="step-bar" class="glass-card rounded-2xl p-3 sm:p-4 hidden">
+            <div class="grid grid-cols-4 gap-2 text-center text-[11px] sm:text-xs font-bold">
+                <div id="step-pill-1" class="py-2 px-1 rounded-xl bg-amber-600/85 text-white border border-amber-300/50">1. Vocab (8)</div>
+                <div id="step-pill-2" class="py-2 px-1 rounded-xl bg-cosmic-950 text-slate-500 border border-slate-800">2. Dialogue (11)</div>
+                <div id="step-pill-3" class="py-2 px-1 rounded-xl bg-cosmic-950 text-slate-500 border border-slate-800">3. Soft Phrases</div>
+                <div id="step-pill-4" class="py-2 px-1 rounded-xl bg-cosmic-950 text-slate-500 border border-slate-800">4. Rewrite (4)</div>
+            </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- SCREEN 0: STUDENT LOGIN / START                         -->
+        <!-- ======================================================= -->
+        <section id="screen-start" class="glass-card rounded-3xl p-6 sm:p-8 text-center space-y-6 fade-in">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-amber-950/80 border border-amber-400/50 text-4xl shadow-[0_0_25px_rgba(245,158,11,0.35)]">
+                🎶
+            </div>
+            <div class="space-y-2 max-w-xl mx-auto">
+                <h2 class="font-scifi text-2xl sm:text-3xl font-black text-white">MISSION M15: GIVE POLITE CRITICISM</h2>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    ฝึกศิลปะการ <b>"ติชมอย่างสร้างสรรค์และสุภาพ"</b> ผ่านบทสนทนาระหว่าง <b>Jada</b> และ <b>Dan</b>
+                    พร้อมเรียนรู้สำนวนเปลี่ยนคำวิจารณ์แรงๆ (Strong) ให้ละมุนและรักษาน้ำใจ (Soft) เคลียร์ครบ 4 ด่านเพื่อรับ <b>รหัสลับประจำตัว (U63)</b> ปลดล็อก <b>+150 XP</b>!
+                </p>
+            </div>
+
+            <div class="bg-cosmic-950/80 border border-amber-500/30 rounded-2xl p-4 max-w-lg mx-auto text-left text-xs text-slate-300 space-y-1.5">
+                <p class="font-bold text-amber-300">📋 ภารกิจที่ต้องผ่าน (อิงหนังสือ New Frontier 6 หน้า 76–77):</p>
+                <p>• <b>ด่านที่ 1:</b> คำศัพท์ 8 คำ (Track 6-05) + จับคู่คำศัพท์กับความหมายให้ครบ 8/8</p>
+                <p>• <b>ด่านที่ 2:</b> ฟังบทสนทนา Jada & Dan (Track 6-06) เติมคำ 7 ช่อง + True/False 4 ข้อ</p>
+                <p>• <b>ด่านที่ 3:</b> เรียนรู้สำนวน Strong vs. Soft Criticism & แบบฝึกหัดเลือกใช้สำนวน 4 ข้อ</p>
+                <p>• <b>ด่านที่ 4:</b> ประกอบประโยค Rewrite เปลี่ยนคำวิจารณ์ให้ซอฟต์ลงครบ 4 ข้อ (หน้า 77)</p>
+            </div>
+
+            <div class="max-w-sm mx-auto space-y-3">
+                <label class="block text-xs font-medium text-amber-200">ยืนยันรหัสนักเรียน 5 หลัก (Student ID)</label>
+                <input type="text" id="sid-input" placeholder="เช่น 11763"
+                    class="code-display w-full px-4 py-3.5 rounded-xl bg-cosmic-950 border-2 border-amber-500/40 text-center text-amber-300 text-lg focus:outline-none focus:border-amber-400">
+                <p id="start-error" class="hidden text-xs text-rose-400"></p>
+                <button id="start-btn" onclick="verifyAndStart()" class="btn-portal w-full py-3.5 rounded-xl font-bold text-sm">
+                    🚀 ยืนยันตัวตน และเริ่มภารกิจ M15
+                </button>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- STAGE 1: VOCABULARY FLASHCARDS + MATCHING (PAGE 76)     -->
+        <!-- ======================================================= -->
+        <section id="screen-stage1" class="hidden space-y-6 fade-in">
+            <!-- Flashcard Reference Grid -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+                <div class="border-b border-amber-500/20 pb-3">
+                    <h2 class="font-bold text-lg text-amber-200">🎧 Stage 1A: ฟังและทบทวนคำศัพท์ (Track 6-05 • หน้า 76)</h2>
+                    <p class="text-xs text-slate-400">คลิกที่การ์ดเพื่อฟังเสียงออกเสียงและจำความหมาย (หมายเลข # คือลำดับเฉลย Track 6-05 ในหนังสือ)</p>
+                </div>
+                <div id="vocab-cards-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+            </div>
+
+            <!-- Ex. 2: Match definitions -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+                <div class="border-b border-amber-500/20 pb-3">
+                    <h2 class="font-bold text-lg text-white">🧩 Stage 1B: Match the words with the definitions (หน้า 76)</h2>
+                    <p class="text-xs text-slate-400">เลือกความหมายภาษาอังกฤษ (a–h) ให้ตรงกับคำศัพท์ทั้ง 8 คำ แล้วกดตรวจคำตอบ</p>
+                </div>
+                <div id="vocab-match-list" class="space-y-3"></div>
+                <div id="stage1-feedback" class="hidden p-3.5 rounded-xl text-xs sm:text-sm font-medium text-center"></div>
+                <div class="flex justify-end pt-2">
+                    <button onclick="checkStage1()" class="btn-portal px-7 py-3 rounded-xl font-bold text-sm">✅ ตรวจคำตอบด่านที่ 1</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- STAGE 2: AUTHENTIC CONVERSATION (EX. 3 & EX. 4, P.76-77)-->
+        <!-- ======================================================= -->
+        <section id="screen-stage2" class="hidden space-y-6 fade-in">
+            <!-- Chat Dialogue Ex. 3 -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-amber-500/20 pb-3">
+                    <div>
+                        <span class="text-[11px] font-scifi text-amber-300">TRACK 6-06 • AUTHENTIC CONVERSATION (หน้า 76)</span>
+                        <h2 class="font-bold text-lg sm:text-xl text-white">💬 Stage 2A (Ex. 3): ฟังบทสนทนาแล้วเติมคำ (7 ช่อง)</h2>
+                    </div>
+                    <button id="btn-play-conv" onclick="togglePlayConversation()" class="btn-portal px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">
+                        🔊 กดฟังบทสนทนา Jada & Dan
+                    </button>
+                </div>
+
+                <!-- Chat Bubbles -->
+                <div class="space-y-3.5 text-xs sm:text-sm leading-8">
+                    <!-- Jada 1 -->
+                    <div class="flex justify-start">
+                        <div class="bubble-jada rounded-2xl rounded-tl-sm p-4 max-w-[90%] sm:max-w-[80%]">
+                            <div class="text-[11px] font-bold text-pink-300 mb-1">🎤 Jada</div>
+                            <p class="text-slate-100">So, did you like my recording?</p>
+                        </div>
+                    </div>
+
+                    <!-- Dan 1 (Blanks 1, 2, 3) -->
+                    <div class="flex justify-end">
+                        <div class="bubble-dan rounded-2xl rounded-tr-sm p-4 max-w-[95%] sm:max-w-[85%]">
+                            <div class="text-[11px] font-bold text-cyan-300 mb-1 text-right">🎧 Dan</div>
+                            <p class="text-slate-100">
+                                To be honest, I thought it was
+                                <span class="inline-flex items-center"><b class="text-amber-300 mr-1">1.</b><select id="csel-1" class="conv-sel px-2.5 py-0.5 rounded-lg bg-cosmic-950 border border-amber-500/50 text-amber-200 font-bold text-xs sm:text-sm"></select></span>.
+                                The
+                                <span class="inline-flex items-center"><b class="text-amber-300 mr-1">2.</b><select id="csel-2" class="conv-sel px-2.5 py-0.5 rounded-lg bg-cosmic-950 border border-amber-500/50 text-amber-200 font-bold text-xs sm:text-sm"></select></span>
+                                was odd, and the
+                                <span class="inline-flex items-center"><b class="text-amber-300 mr-1">3.</b><select id="csel-3" class="conv-sel px-2.5 py-0.5 rounded-lg bg-cosmic-950 border border-amber-500/50 text-amber-200 font-bold text-xs sm:text-sm"></select></span>
+                                didn't make any sense.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Jada 2 (Blanks 4, 5) -->
+                    <div class="flex justify-start">
+                        <div class="bubble-jada rounded-2xl rounded-tl-sm p-4 max-w-[95%] sm:max-w-[85%]">
+                            <div class="text-[11px] font-bold text-pink-300 mb-1">🎤 Jada</div>
+                            <p class="text-slate-100">
+                                That kind of hurts my
+                                <span class="inline-flex items-center"><b class="text-amber-300 mr-1">4.</b><select id="csel-4" class="conv-sel px-2.5 py-0.5 rounded-lg bg-cosmic-950 border border-amber-500/50 text-amber-200 font-bold text-xs sm:text-sm"></select></span>,
+                                Dan. It's
+                                <span class="inline-flex items-center"><b class="text-amber-300 mr-1">5.</b><select id="csel-5" class="conv-sel px-2.5 py-0.5 rounded-lg bg-cosmic-950 border border-amber-500/50 text-amber-200 font-bold text-xs sm:text-sm"></select></span>
+                                music; it's supposed to be unique.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Dan 2 -->
+                    <div class="flex justify-end">
+                        <div class="bubble-dan rounded-2xl rounded-tr-sm p-4 max-w-[90%] sm:max-w-[80%]">
+                            <div class="text-[11px] font-bold text-cyan-300 mb-1 text-right">🎧 Dan</div>
+                            <p class="text-slate-100">Sorry, I didn't mean to be rude. That sort of music isn't really something I know much about.</p>
+                        </div>
+                    </div>
+
+                    <!-- Jada 3 -->
+                    <div class="flex justify-start">
+                        <div class="bubble-jada rounded-2xl rounded-tl-sm p-4 max-w-[90%] sm:max-w-[80%]">
+                            <div class="text-[11px] font-bold text-pink-300 mb-1">🎤 Jada</div>
+                            <p class="text-slate-100">No, I think you might be right. Maybe the song could use some work.</p>
+                        </div>
+                    </div>
+
+                    <!-- Dan 3 (Blanks 6, 7) -->
+                    <div class="flex justify-end">
+                        <div class="bubble-dan rounded-2xl rounded-tr-sm p-4 max-w-[95%] sm:max-w-[85%]">
+                            <div class="text-[11px] font-bold text-cyan-300 mb-1 text-right">🎧 Dan</div>
+                            <p class="text-slate-100">
+                                If it helps, I thought your
+                                <span class="inline-flex items-center"><b class="text-amber-300 mr-1">6.</b><select id="csel-6" class="conv-sel px-2.5 py-0.5 rounded-lg bg-cosmic-950 border border-amber-500/50 text-amber-200 font-bold text-xs sm:text-sm"></select></span>
+                                was pretty good. And maybe I just didn't understand the
+                                <span class="inline-flex items-center"><b class="text-amber-300 mr-1">7.</b><select id="csel-7" class="conv-sel px-2.5 py-0.5 rounded-lg bg-cosmic-950 border border-amber-500/50 text-amber-200 font-bold text-xs sm:text-sm"></select></span>
+                                of the story the song was trying to tell.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ex. 4: True or False (4 items) -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+                <div class="border-b border-amber-500/20 pb-3">
+                    <h3 class="font-bold text-base sm:text-lg text-white">📌 Stage 2B (Ex. 4 • หน้า 77): Listen again. Choose True or False (4 ข้อ)</h3>
+                </div>
+                <div id="ex4-container" class="space-y-3"></div>
+
+                <div id="stage2-feedback" class="hidden p-3.5 rounded-xl text-xs sm:text-sm font-medium text-center"></div>
+
+                <div class="flex justify-between items-center pt-2">
+                    <button onclick="goToStage(1)" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">⬅️ ย้อนกลับ</button>
+                    <button onclick="checkStage2()" class="btn-portal px-7 py-3 rounded-xl font-bold text-sm">✅ ตรวจคำตอบด่านที่ 2 (11 ข้อ)</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- STAGE 3: EXPRESSIONS — STRONG VS SOFT (EX. 5, PAGE 77)  -->
+        <!-- ======================================================= -->
+        <section id="screen-stage3" class="hidden space-y-6 fade-in">
+            <!-- Expressions Reference Table (Ex. 5) -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+                <div class="border-b border-amber-500/20 pb-3">
+                    <span class="text-[11px] font-scifi text-amber-300">EXPRESSIONS • EX. 5 (หน้า 77)</span>
+                    <h2 class="font-bold text-lg sm:text-xl text-white">💡 Phrases for Giving Constructive Criticism</h2>
+                    <p class="text-xs text-slate-300 mt-1">เปรียบเทียบวิธีพูดวิจารณ์แบบตรงแรงเกินไป (<b>Strong</b>) กับวิธีพูดแบบสุภาพและสร้างสรรค์ (<b>Soft</b>) เพื่อรักษาน้ำใจผู้ฟัง</p>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="border-b border-amber-500/30">
+                                <th class="py-2.5 px-3 text-rose-300">🔥 Strong (แรง / ตรงเกินไป)</th>
+                                <th class="py-2.5 px-3 text-emerald-300">🌿 Soft (สุภาพ / สร้างสรรค์)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-purple-500/15">
+                            <tr>
+                                <td class="py-2.5 px-3 text-slate-300">I hate this kind of music.</td>
+                                <td class="py-2.5 px-3 text-emerald-200 font-medium">This kind of music <b>isn't really my cup of tea</b>. <span class="text-[11px] text-slate-400">(ไม่ใช่แนวของฉันเท่าไหร่)</span></td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 px-3 text-slate-300">You are wrong because...</td>
+                                <td class="py-2.5 px-3 text-emerald-200 font-medium"><b>That's an interesting point, but...</b> <span class="text-[11px] text-slate-400">(เป็นประเด็นที่น่าสนใจนะ แต่...)</span></td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 px-3 text-slate-300">The colors are too bright.</td>
+                                <td class="py-2.5 px-3 text-emerald-200 font-medium"><b>Isn't it a little bright?</b> <span class="text-[11px] text-slate-400">(ใช้คำถามเชิงแนะนำแทนการตำหนิ)</span></td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 px-3 text-slate-300">Your song is too long.</td>
+                                <td class="py-2.5 px-3 text-emerald-200 font-medium"><b>If you made it a bit shorter, it would be even better!</b> <span class="text-[11px] text-slate-400">(เสนอทางปรับปรุง)</span></td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 px-3 text-slate-300">Your design is outdated and unfashionable.</td>
+                                <td class="py-2.5 px-3 text-emerald-200 font-medium"><b>It's good, but how could you make it more contemporary?</b> <span class="text-[11px] text-slate-400">(ชมก่อนแล้วถามชวนคิด)</span></td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 px-3 text-slate-300">The style of your painting is really bizarre.</td>
+                                <td class="py-2.5 px-3 text-emerald-200 font-medium">The style is <b>very unique</b>. <span class="text-[11px] text-slate-400">(เปลี่ยนคำว่าแปลกเป็นมีเอกลักษณ์)</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Polite Upgrade Mini-Quiz (4 items) -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+                <div class="border-b border-amber-500/20 pb-3">
+                    <h3 class="font-bold text-base sm:text-lg text-white">🌿 Stage 3: ทดสอบเลือกคำติชมแบบสุภาพ (4 ข้อ)</h3>
+                    <p class="text-xs text-slate-400">เลือกสำนวนแบบ Soft ที่เหมาะสมกับสถานการณ์มากที่สุดให้ครบทั้ง 4 ข้อ</p>
+                </div>
+                <div id="soft-check-list" class="space-y-4"></div>
+                <div id="stage3-feedback" class="hidden p-3.5 rounded-xl text-xs sm:text-sm font-medium text-center"></div>
+                <div class="flex justify-between items-center pt-2">
+                    <button onclick="goToStage(2)" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">⬅️ ย้อนกลับ</button>
+                    <button onclick="checkStage3()" class="btn-portal px-7 py-3 rounded-xl font-bold text-sm">✅ ตรวจคำตอบด่านที่ 3</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- STAGE 4: REWRITE CRITICISMS BUILDER (EX. 6, PAGE 77)    -->
+        <!-- ======================================================= -->
+        <section id="screen-stage4" class="hidden space-y-6 fade-in">
+            <div class="glass-card rounded-3xl p-5 sm:p-7 space-y-5">
+                <div class="flex items-center justify-between border-b border-amber-500/25 pb-3">
+                    <div>
+                        <span class="text-[11px] font-scifi text-amber-300">STAGE 4 • EX. 6 REWRITE CRITICISMS (หน้า 77)</span>
+                        <h2 id="rw-counter" class="font-bold text-lg text-white">Criticism 1 / 4</h2>
+                    </div>
+                    <div class="text-xs font-scifi text-amber-300">CLEARED: <b id="rw-cleared">0</b> / 4</div>
+                </div>
+
+                <!-- Strong Criticism Prompt -->
+                <div class="bg-cosmic-950/90 border border-rose-500/35 rounded-2xl p-5 space-y-2">
+                    <div class="text-[11px] font-scifi text-rose-300">🔥 STRONG CRITICISM (ประโยคต้นฉบับในหนังสือ):</div>
+                    <p id="rw-strong-sentence" class="text-base sm:text-lg font-bold text-white"></p>
+                    <p id="rw-hint" class="text-xs text-amber-300"></p>
+                </div>
+
+                <!-- Answer Assembly Zone -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-emerald-300">🌿 แตะกลุ่มคำด้านล่างมาเรียงเป็นคำติชมแบบสุภาพ (แตะคำในกล่องเพื่อนำออก):</span>
+                        <button onclick="clearCurrentRewrite()" class="text-xs text-rose-300 hover:text-rose-200 underline">ล้างคำตอบ</button>
+                    </div>
+                    <div id="rw-answer-zone" class="min-h-[72px] p-3.5 rounded-2xl bg-black/60 border-2 border-dashed border-amber-500/40 flex flex-wrap gap-2 items-center">
+                        <span class="text-xs text-slate-500">แตะกลุ่มคำด้านล่างเพื่อเริ่มประกอบประโยค...</span>
+                    </div>
+                </div>
+
+                <!-- Word Bank Tiles -->
+                <div id="rw-bank-zone" class="flex flex-wrap gap-2 pt-1"></div>
+
+                <!-- Feedback -->
+                <div id="rw-feedback" class="hidden rounded-2xl p-4 border text-xs sm:text-sm leading-relaxed fade-in"></div>
+
+                <!-- Controls -->
+                <div class="flex justify-between items-center pt-2">
+                    <button onclick="goToStage(3)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">⬅️ กลับไปดูตารางสำนวน</button>
+                    <div class="flex gap-2">
+                        <button id="rw-check-btn" onclick="checkCurrentRewrite()" class="btn-portal px-7 py-3 rounded-xl font-bold text-sm">✅ ตรวจประโยคนี้</button>
+                        <button id="rw-next-btn" onclick="nextRewrite()" class="hidden btn-portal px-7 py-3 rounded-xl font-bold text-sm">ข้อถัดไป ➡️</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- SCREEN COMPLETE: PASSCODE (FONT-MONO + COPY BUTTON)     -->
+        <!-- ======================================================= -->
+        <section id="screen-complete" class="hidden glass-card rounded-3xl p-6 sm:p-8 text-center space-y-6 fade-in">
+            <div class="text-6xl">🏆</div>
+            <div class="space-y-1.5">
+                <h2 class="font-scifi text-2xl sm:text-3xl font-black text-emerald-400">MISSION M15 CLEARED!</h2>
+                <p class="text-sm text-slate-300">สุดยอดมาก! คุณผ่านภารกิจ Unit 6.3 (Polite Criticism) ครบทุกด่านแล้ว</p>
+            </div>
+
+            <!-- Passcode Box (Shown Immediately!) -->
+            <div class="max-w-md mx-auto bg-emerald-950/50 border-2 border-emerald-400/60 rounded-2xl p-5 space-y-3 shadow-[0_0_25px_rgba(16,185,129,0.2)]">
+                <p class="text-xs text-emerald-200 font-medium">🔑 รหัสลับเฉพาะตัวสำหรับนำไปกรอกรับ +150 XP (ด่าน M15)</p>
+                <div id="final-passcode" class="code-display text-3xl sm:text-4xl font-extrabold text-amber-300 bg-black/70 py-3 px-4 rounded-xl border border-amber-400/40 select-all">
+                    U63-XXXXX
+                </div>
+                <button onclick="copyFinalPasscode()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition shadow-lg">
+                    📋 คัดลอกรหัสลับ (Copy Passcode)
+                </button>
+                <p class="text-[11px] text-slate-300">หมายเหตุ: เลขศูนย์ (<span class="code-display text-amber-300">0</span>) จะมีขีดเฉียงตรงกลาง แตกต่างจากตัวอักษร <span class="code-display text-amber-300">D</span> อย่างชัดเจน</p>
+            </div>
+
+            <!-- Textbook Summary Cheat Card for Ex. 6 -->
+            <div class="max-w-xl mx-auto bg-cosmic-950/80 border border-amber-500/30 rounded-2xl p-4 text-left text-xs space-y-1.5">
+                <p class="font-bold text-amber-300">📝 สรุปประโยคคำติชมแบบสุภาพ (Ex. 6 หน้า 77) สำหรับจดลงหนังสือ:</p>
+                <p class="text-slate-200">1. Is that a new dress? It's very unique.</p>
+                <p class="text-slate-200">2. This is your essay? If you make it a bit longer, you'll get a better grade on it.</p>
+                <p class="text-slate-200">3. Your picture is very unique, but abstract paintings aren't my cup of tea.</p>
+                <p class="text-slate-200">4. That's an interesting point, but I think the best artists are living in Mexico these days.</p>
+            </div>
+
+            <div id="save-log-status" class="text-xs font-mono text-cyan-300"></div>
+
+            <div class="pt-2">
+                <button onclick="window.location.href='index.html'" class="px-8 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-bold text-white transition">
+                    🏠 กลับสู่หน้า Dashboard เพื่อกรอกรหัสรับ XP
+                </button>
+            </div>
+        </section>
+
+        <footer class="text-center text-[11px] text-slate-500 pt-2 pb-6">
+            PARALLEL DIMENSION • English Department, Khaochakan Wittayakhom School
+        </footer>
+    </div>
+
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbyCUcYJFaTdqjR17Mopw4tcqKJdR99eGVvqIsP4eIOcQeKItN6uqriJo_Un8YbAmUnn/exec";
+        let currentSid = "";
+        let currentStudentName = "";
+        let finalGeneratedCode = "";
+        let isPlayingConv = false;
+
+        // ================= DATA FROM NEW FRONTIER 6 (PAGES 76–77) =================
+        const VOCAB_DATA = [
+            { num: 1, trackOrder: 3, word: "bizarre", thai: "แปลกประหลาด / พิลึก", defKey: "b" },
+            { num: 2, trackOrder: 7, word: "rhythm", thai: "จังหวะ (ดนตรี/เสียง)", defKey: "e" },
+            { num: 3, trackOrder: 2, word: "feelings", thai: "ความรู้สึก / อารมณ์", defKey: "d" },
+            { num: 4, trackOrder: 1, word: "unfashionable", thai: "เชย / ล้าสมัย", defKey: "f" },
+            { num: 5, trackOrder: 4, word: "contemporary", thai: "ร่วมสมัย / ทันสมัย", defKey: "g" },
+            { num: 6, trackOrder: 5, word: "context", thai: "บริบท / ฉากหลังของเรื่อง", defKey: "h" },
+            { num: 7, trackOrder: 6, word: "tone", thai: "น้ำเสียง / โทนเสียง", defKey: "a" },
+            { num: 8, trackOrder: 8, word: "lyrics", thai: "เนื้อร้องของเพลง", defKey: "c" }
+        ];
+
+        const DEFINITIONS_LIST = [
+            { key: "a", text: "a. the quality, sound, and strength when someone speaks" },
+            { key: "b", text: "b. confusing or strange" },
+            { key: "c", text: "c. the words of a song" },
+            { key: "d", text: "d. one's beliefs or emotions" },
+            { key: "e", text: "e. a repeated pattern of sound" },
+            { key: "f", text: "f. outdated; not stylish" },
+            { key: "g", text: "g. modern; related to the present" },
+            { key: "h", text: "h. the setting or background of something" }
+        ];
+
+        const CONV_ANSWERS = {
+            1: "bizarre",
+            2: "rhythm",
+            3: "lyrics",
+            4: "feelings",
+            5: "contemporary",
+            6: "tone",
+            7: "context"
+        };
+
+        const EX4_DATA = [
+            { id: "ex4_1", text: "1. Dan was impressed by Jada's song.", ans: "false", exp: "False — Dan ไม่ได้ประทับใจ เขามองว่าเพลงมันแปลก (bizarre) และจังหวะ/เนื้อร้องไม่เข้ากัน" },
+            { id: "ex4_2", text: "2. Jada seemed offended about what Dan said to her at first.", ans: "true", exp: "True — ตอนแรก Jada รู้สึกเสียใจ/ขุ่นเคือง โดยพูดว่า 'That kind of hurts my feelings, Dan.'" },
+            { id: "ex4_3", text: "3. Jada is considering Dan's feedback.", ans: "true", exp: "True — Jada รับฟังและพูดว่า 'No, I think you might be right. Maybe the song could use some work.'" },
+            { id: "ex4_4", text: "4. Dan thought the song told a boring story.", ans: "false", exp: "False — Dan ไม่ได้บอกว่าเรื่องน่าเบื่อ แต่เขาบอกว่าอาจแค่ไม่เข้าใจบริบท (context) ของเรื่องที่เพลงจะสื่อ" }
+        ];
+
+        const SOFT_CHECK_DATA = [
+            {
+                id: "sc_1",
+                q: "1. Your friend asks if you like heavy metal music, but you really dislike it. What is the most polite response?",
+                choices: [
+                    "I hate this kind of music.",
+                    "This kind of music isn't really my cup of tea.",
+                    "Your music taste is totally bizarre.",
+                    "Stop playing this awful noise."
+                ],
+                ans: "This kind of music isn't really my cup of tea.",
+                exp: "สำนวน <b>isn't really my cup of tea</b> ใช้บอกว่า 'ไม่ใช่แนวที่ฉันชอบเท่าไหร่' อย่างสุภาพแทนคำว่า I hate..."
+            },
+            {
+                id: "sc_2",
+                q: "2. You disagree with your classmate's opinion during an art discussion. How should you start?",
+                choices: [
+                    "No, you are completely wrong!",
+                    "That doesn't make any sense.",
+                    "That's an interesting point, but...",
+                    "Your opinion is outdated."
+                ],
+                ans: "That's an interesting point, but...",
+                exp: "ขึ้นต้นด้วย <b>That's an interesting point, but...</b> เป็นการยอมรับมุมมองอีกฝ่ายก่อนเสนอความเห็นต่าง"
+            },
+            {
+                id: "sc_3",
+                q: "3. Your friend's poster design looks outdated. How can you give constructive criticism?",
+                choices: [
+                    "Your design is outdated and unfashionable.",
+                    "It's good, but how could you make it more contemporary?",
+                    "Nobody likes old styles anymore.",
+                    "Throw this design in the bin."
+                ],
+                ans: "It's good, but how could you make it more contemporary?",
+                exp: "ชมจุดดีก่อน (<b>It's good</b>) แล้วใช้คำถามชวนปรับปรุงให้ดูทันสมัยขึ้น (<b>how could you make it more contemporary?</b>)"
+            },
+            {
+                id: "sc_4",
+                q: "4. The colors in your friend's painting are way too bright. Which phrasing is the softest?",
+                choices: [
+                    "The colors are way too bright and ugly.",
+                    "You used the wrong colors.",
+                    "Why did you paint it like that?",
+                    "Isn't it a little bright?"
+                ],
+                ans: "Isn't it a little bright?",
+                exp: "ใช้คำถามเบาๆ พร้อมคำว่า <i>a little</i> (<b>Isn't it a little bright?</b>) ช่วยลดความแข็งกระด้างของคำวิจารณ์"
+            }
+        ];
+
+        const REWRITE_DATA = [
+            {
+                num: 1,
+                strong: "Is that a new dress? It looks very strange. Your style is totally bizarre!",
+                hint: "💡 คำใบ้: เปลี่ยน 'very strange / totally bizarre' เป็นคำชมเชิงบวก 'very unique'",
+                tiles: ["Is that a new dress?", "It's", "very", "unique."],
+                expected: "Is that a new dress? It's very unique.",
+                exp: "แทนที่จะบอกว่าชุดแปลก (strange/bizarre) ให้ใช้คำว่า <b>It's very unique.</b> เพื่อสื่อว่ามีเอกลักษณ์ไม่เหมือนใครครับ"
+            },
+            {
+                num: 2,
+                strong: "This is your essay? It's way too short. You'll probably get an F if you turn this in.",
+                hint: "💡 คำใบ้: ใช้ประโยคเงื่อนไขแนะนำให้เขียนยาวขึ้นอีกนิดเพื่อจะได้เกรดดีขึ้น (If you make it...)",
+                tiles: ["This is your essay?", "If you make it", "a bit longer,", "you'll get", "a better grade on it."],
+                expected: "This is your essay? If you make it a bit longer, you'll get a better grade on it.",
+                exp: "ใช้โครงสร้างข้อเสนอแนะเชิงบวก: <b>If you make it a bit longer, you'll get a better grade on it.</b> แทนการขู่ว่าจะได้ F ครับ"
+            },
+            {
+                num: 3,
+                strong: "Your picture is weird. Its colors are all mixed oddly. I hate abstract paintings.",
+                hint: "💡 คำใบ้: ชมว่ามีเอกลักษณ์ (very unique) แล้วต่อด้วยสำนวน 'aren't my cup of tea'",
+                tiles: ["Your picture is", "very unique,", "but abstract paintings", "aren't", "my cup of tea."],
+                expected: "Your picture is very unique, but abstract paintings aren't my cup of tea.",
+                exp: "เปลี่ยนคำว่า weird เป็น <b>very unique</b> และเปลี่ยน I hate... เป็น <b>aren't my cup of tea</b> (ไม่ใช่แนวของฉันเท่าไหร่)"
+            },
+            {
+                num: 4,
+                strong: "No, you're wrong. The best artists these days are living in Mexico.",
+                hint: "💡 คำใบ้: เปลี่ยน 'No, you're wrong.' เป็น 'That's an interesting point, but I think...'",
+                tiles: ["That's an interesting point,", "but I think", "the best artists", "are living in Mexico", "these days."],
+                expected: "That's an interesting point, but I think the best artists are living in Mexico these days.",
+                exp: "ขึ้นต้นอย่างสุภาพด้วย <b>That's an interesting point, but I think...</b> เพื่อแสดงความเห็นต่างแบบรักษาน้ำใจครับ"
+            }
+        ];
+
+        // State
+        let ex4Answers = {};
+        let scAnswers = {};
+        let rwIndex = 0;
+        let rwClearedCount = 0;
+        let rwShuffledTiles = [];
+        let rwSelectedIndices = [];
+        let rwSolvedCurrent = false;
+
+        // ================= INIT =================
+        document.addEventListener("DOMContentLoaded", () => {
+            const params = new URLSearchParams(window.location.search);
+            let sid = params.get("sid");
+            if (!sid || sid === "GUEST") {
+                try {
+                    const sess = JSON.parse(localStorage.getItem("pd_portal_session"));
+                    if (sess && sess.user && sess.user.studentId) {
+                        sid = sess.user.studentId;
+                        currentStudentName = sess.user.name || "";
+                    }
+                } catch (e) {}
+            }
+            if (sid && sid !== "GUEST") {
+                document.getElementById("sid-input").value = sid;
+                document.getElementById("header-sid-badge").textContent = currentStudentName ? `ID: ${sid} (${currentStudentName})` : `ID: ${sid}`;
+            }
+
+            buildStage1UI();
+            buildStage2UI();
+            buildStage3UI();
+        });
+
+        function showToast(msg, type = "info") {
+            const c = document.getElementById("toast-container");
+            const el = document.createElement("div");
+            const colors = {
+                success: "border-emerald-400 bg-cosmic-900/95 text-emerald-100",
+                error: "border-rose-400 bg-rose-950/95 text-rose-100",
+                info: "border-amber-400 bg-cosmic-900/95 text-amber-100"
+            };
+            el.className = `pointer-events-auto px-4 py-3 rounded-2xl border-l-4 shadow-xl backdrop-blur-md text-xs sm:text-sm font-medium ${colors[type] || colors.info}`;
+            el.textContent = msg;
+            c.appendChild(el);
+            setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 300); }, 3200);
+        }
+
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = "en-US";
+            u.rate = 0.92;
+            window.speechSynthesis.speak(u);
+        }
+
+        function togglePlayConversation() {
+            const btn = document.getElementById("btn-play-conv");
+            if (!('speechSynthesis' in window)) {
+                showToast("เบราว์เซอร์นี้ไม่รองรับเสียงสังเคราะห์", "error");
+                return;
+            }
+            if (isPlayingConv) {
+                window.speechSynthesis.cancel();
+                isPlayingConv = false;
+                btn.textContent = "🔊 กดฟังบทสนทนา Jada & Dan";
+                return;
+            }
+
+            const lines = [
+                { pitch: 1.18, text: "So, did you like my recording?" },
+                { pitch: 0.85, text: "To be honest, I thought it was bizarre. The rhythm was odd, and the lyrics didn't make any sense." },
+                { pitch: 1.18, text: "That kind of hurts my feelings, Dan. It's contemporary music; it's supposed to be unique." },
+                { pitch: 0.85, text: "Sorry, I didn't mean to be rude. That sort of music isn't really something I know much about." },
+                { pitch: 1.18, text: "No, I think you might be right. Maybe the song could use some work." },
+                { pitch: 0.85, text: "If it helps, I thought your tone was pretty good. And maybe I just didn't understand the context of the story the song was trying to tell." }
+            ];
+
+            window.speechSynthesis.cancel();
+            isPlayingConv = true;
+            btn.textContent = "⏹️ หยุดเสียงบทสนทนา";
+
+            lines.forEach((line, idx) => {
+                const u = new SpeechSynthesisUtterance(line.text);
+                u.lang = "en-US";
+                u.rate = 0.9;
+                u.pitch = line.pitch;
+                if (idx === lines.length - 1) {
+                    u.onend = () => {
+                        isPlayingConv = false;
+                        btn.textContent = "🔊 กดฟังบทสนทนา Jada & Dan";
+                    };
+                }
+                window.speechSynthesis.speak(u);
+            });
+        }
+
+        async function verifyAndStart() {
+            const sid = document.getElementById("sid-input").value.trim();
+            const err = document.getElementById("start-error");
+            const btn = document.getElementById("start-btn");
+            err.classList.add("hidden");
+
+            if (!sid) {
+                err.textContent = "⚠️ กรุณากรอกรหัสนักเรียนก่อนเริ่มภารกิจ";
+                err.classList.remove("hidden");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = "กำลังตรวจสอบรหัสนักเรียน...";
+            try {
+                const res = await fetch(API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({ action: "verifyStudent", studentId: sid })
+                });
+                const data = await res.json();
+                if (data.status === "success") {
+                    currentSid = sid;
+                    currentStudentName = data.name;
+                    document.getElementById("header-sid-badge").textContent = `ID: ${sid} (${data.name})`;
+                    document.getElementById("screen-start").classList.add("hidden");
+                    document.getElementById("step-bar").classList.remove("hidden");
+                    goToStage(1);
+                    showToast(`ยินดีต้อนรับ ${data.name} สู่ Unit 6.3!`, "success");
+                } else {
+                    err.textContent = data.message || "❌ ไม่พบรหัสนักเรียนนี้ในระบบ";
+                    err.classList.remove("hidden");
+                }
+            } catch (e) {
+                currentSid = sid;
+                document.getElementById("header-sid-badge").textContent = `ID: ${sid}`;
+                document.getElementById("screen-start").classList.add("hidden");
+                document.getElementById("step-bar").classList.remove("hidden");
+                goToStage(1);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "🚀 ยืนยันตัวตน และเริ่มภารกิจ M15";
+            }
+        }
+
+        function goToStage(num) {
+            if (isPlayingConv && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                isPlayingConv = false;
+                const b = document.getElementById("btn-play-conv");
+                if (b) b.textContent = "🔊 กดฟังบทสนทนา Jada & Dan";
+            }
+            [1, 2, 3, 4].forEach(n => {
+                document.getElementById(`screen-stage${n}`).classList.add("hidden");
+                const pill = document.getElementById(`step-pill-${n}`);
+                if (n < num) {
+                    pill.className = "py-2 px-1 rounded-xl bg-emerald-900/70 text-emerald-200 border border-emerald-400/50";
+                } else if (n === num) {
+                    pill.className = "py-2 px-1 rounded-xl bg-amber-600/85 text-white border border-amber-300/60 shadow";
+                } else {
+                    pill.className = "py-2 px-1 rounded-xl bg-cosmic-950 text-slate-500 border border-slate-800";
+                }
+            });
+            document.getElementById("screen-complete").classList.add("hidden");
+            document.getElementById(`screen-stage${num}`).classList.remove("hidden");
+            if (num === 4) {
+                rwIndex = 0;
+                rwClearedCount = 0;
+                loadRewriteQuestion();
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // ================= STAGE 1 =================
+        function buildStage1UI() {
+            const grid = document.getElementById("vocab-cards-grid");
+            grid.innerHTML = VOCAB_DATA.map(v => `
+                <button onclick="speakText('${v.word}')"
+                    class="p-3.5 rounded-2xl bg-cosmic-950/90 hover:bg-amber-950/40 border border-purple-500/30 hover:border-amber-400 text-left transition flex flex-col justify-between gap-2 group">
+                    <div class="flex items-center justify-between w-full">
+                        <span class="px-2 py-0.5 rounded bg-amber-900/70 text-[10px] font-scifi text-amber-200">#${v.trackOrder}</span>
+                        <span class="text-base group-hover:scale-110 transition">🔊</span>
+                    </div>
+                    <div>
+                        <div class="font-bold text-white text-sm">${v.word}</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">${v.thai}</div>
+                    </div>
+                </button>
+            `).join("");
+
+            const matchList = document.getElementById("vocab-match-list");
+            const optsHtml = `<option value="">-- เลือกความหมาย (a–h) --</option>` +
+                DEFINITIONS_LIST.map(d => `<option value="${d.key}">${d.text}</option>`).join("");
+
+            matchList.innerHTML = VOCAB_DATA.map(v => `
+                <div id="vrow-${v.num}" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-2xl bg-cosmic-950/80 border border-slate-700/80">
+                    <div class="flex items-center gap-2.5 min-w-[175px]">
+                        <span class="w-6 h-6 rounded-full bg-amber-900/80 text-amber-200 text-xs font-bold flex items-center justify-center">${v.num}</span>
+                        <span class="font-bold text-white text-sm">${v.word}</span>
+                        <button type="button" onclick="speakText('${v.word}')" class="text-xs text-cyan-400 hover:text-cyan-200">🔊</button>
+                    </div>
+                    <select id="vsel-${v.num}" class="flex-grow bg-cosmic-900 border border-purple-500/40 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-amber-400">
+                        ${optsHtml}
+                    </select>
+                </div>
+            `).join("");
+        }
+
+        function checkStage1() {
+            let correct = 0;
+            VOCAB_DATA.forEach(v => {
+                const sel = document.getElementById(`vsel-${v.num}`);
+                const row = document.getElementById(`vrow-${v.num}`);
+                if (sel.value === v.defKey) {
+                    correct++;
+                    row.className = "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-2xl bg-emerald-950/40 border border-emerald-500/60";
+                } else {
+                    row.className = "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-2xl bg-rose-950/40 border border-rose-500/60";
+                }
+            });
+
+            const fb = document.getElementById("stage1-feedback");
+            fb.classList.remove("hidden");
+            if (correct === VOCAB_DATA.length) {
+                fb.className = "p-3.5 rounded-xl bg-emerald-950/70 border border-emerald-400 text-emerald-200 text-sm font-bold text-center";
+                fb.textContent = "🎉 ถูกต้องครบทั้ง 8/8 คำ! กำลังเข้าสู่บทสนทนา Jada & Dan...";
+                setTimeout(() => goToStage(2), 900);
+            } else {
+                fb.className = "p-3.5 rounded-xl bg-rose-950/70 border border-rose-400 text-rose-200 text-sm font-bold text-center";
+                fb.textContent = `ได้ ${correct}/8 คำ — แก้ข้อกรอบสีแดงให้ถูกครบ 8/8 เพื่อไปด่านถัดไปนะครับ`;
+            }
+        }
+
+        // ================= STAGE 2 =================
+        function buildStage2UI() {
+            const wordsSorted = VOCAB_DATA.map(v => v.word).sort();
+            const optsHtml = `<option value="">-- คำศัพท์ --</option>` +
+                wordsSorted.map(w => `<option value="${w}">${w}</option>`).join("");
+
+            for (let i = 1; i <= 7; i++) {
+                document.getElementById(`csel-${i}`).innerHTML = optsHtml;
+            }
+
+            const ex4Box = document.getElementById("ex4-container");
+            ex4Box.innerHTML = EX4_DATA.map(q => `
+                <div id="box-${q.id}" class="p-3.5 rounded-2xl bg-cosmic-950/85 border border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-1">
+                        <p class="text-xs sm:text-sm text-slate-100">${q.text}</p>
+                        <p id="exp-${q.id}" class="hidden text-xs"></p>
+                    </div>
+                    <div class="flex gap-2 flex-shrink-0">
+                        <button type="button" id="btn-${q.id}-true" onclick="pickEx4('${q.id}', 'true')" class="choice-btn px-4 py-2 rounded-xl text-xs font-bold text-sky-300">TRUE</button>
+                        <button type="button" id="btn-${q.id}-false" onclick="pickEx4('${q.id}', 'false')" class="choice-btn px-4 py-2 rounded-xl text-xs font-bold text-rose-300">FALSE</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function pickEx4(qid, val) {
+            ex4Answers[qid] = val;
+            ["true", "false"].forEach(v => {
+                const b = document.getElementById(`btn-${qid}-${v}`);
+                b.classList.remove("choice-selected", "choice-correct", "choice-wrong");
+                if (v === val) b.classList.add("choice-selected");
+            });
+        }
+
+        function checkStage2() {
+            let correct = 0;
+
+            for (let i = 1; i <= 7; i++) {
+                const sel = document.getElementById(`csel-${i}`);
+                if (sel.value === CONV_ANSWERS[i]) {
+                    correct++;
+                    sel.className = "conv-sel px-2.5 py-0.5 rounded-lg bg-emerald-950 border-2 border-emerald-400 text-emerald-200 font-bold text-xs sm:text-sm";
+                } else {
+                    sel.className = "conv-sel px-2.5 py-0.5 rounded-lg bg-rose-950 border-2 border-rose-400 text-rose-200 font-bold text-xs sm:text-sm";
+                }
+            }
+
+            EX4_DATA.forEach(q => {
+                const picked = ex4Answers[q.id];
+                const box = document.getElementById(`box-${q.id}`);
+                const exp = document.getElementById(`exp-${q.id}`);
+                exp.classList.remove("hidden");
+                if (picked === q.ans) {
+                    correct++;
+                    box.className = "p-3.5 rounded-2xl bg-emerald-950/35 border border-emerald-500/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+                    exp.className = "text-xs text-emerald-300";
+                    exp.textContent = "✅ " + q.exp;
+                } else {
+                    box.className = "p-3.5 rounded-2xl bg-rose-950/35 border border-rose-500/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+                    exp.className = "text-xs text-rose-300";
+                    exp.textContent = "❌ ยังไม่ถูกนะ ลองอ่านบทสนทนาข้างบนแล้วเลือกใหม่";
+                }
+            });
+
+            const fb = document.getElementById("stage2-feedback");
+            fb.classList.remove("hidden");
+            if (correct === 11) {
+                fb.className = "p-3.5 rounded-xl bg-emerald-950/70 border border-emerald-400 text-emerald-200 text-sm font-bold text-center";
+                fb.textContent = "🎉 ผ่านครบ 11/11 ข้อ! กำลังพาไปเรียนรู้สำนวนติชมแบบสุภาพ (Soft Criticism)...";
+                setTimeout(() => goToStage(3), 1000);
+            } else {
+                fb.className = "p-3.5 rounded-xl bg-rose-950/70 border border-rose-400 text-rose-200 text-sm font-bold text-center";
+                fb.textContent = `ได้ ${correct}/11 ข้อ — ลองแก้ช่อง/ข้อที่ขึ้นกรอบสีแดงให้ครบก่อนนะครับ`;
+            }
+        }
+
+        // ================= STAGE 3: SOFT PHRASES CHECK =================
+        function buildStage3UI() {
+            const box = document.getElementById("soft-check-list");
+            box.innerHTML = SOFT_CHECK_DATA.map(q => `
+                <div id="sbox-${q.id}" class="p-4 rounded-2xl bg-cosmic-950/85 border border-slate-700/80 space-y-2.5">
+                    <p class="text-sm font-bold text-white leading-relaxed">${q.q}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${q.choices.map((ch, idx) => `
+                            <button type="button" id="sbtn-${q.id}-${idx}" onclick="pickSoft('${q.id}', ${idx})"
+                                class="choice-btn p-3 rounded-xl text-xs sm:text-sm text-slate-200">
+                                ${ch}
+                            </button>
+                        `).join("")}
+                    </div>
+                    <p id="sexp-${q.id}" class="hidden text-xs pt-1"></p>
+                </div>
+            `).join("");
+        }
+
+        function pickSoft(qid, idx) {
+            const q = SOFT_CHECK_DATA.find(x => x.id === qid);
+            scAnswers[qid] = q.choices[idx];
+            q.choices.forEach((_, i) => {
+                const b = document.getElementById(`sbtn-${qid}-${i}`);
+                b.classList.remove("choice-selected", "choice-correct", "choice-wrong");
+                if (i === idx) b.classList.add("choice-selected");
+            });
+        }
+
+        function checkStage3() {
+            let correct = 0;
+            SOFT_CHECK_DATA.forEach(q => {
+                const picked = scAnswers[q.id];
+                const box = document.getElementById(`sbox-${q.id}`);
+                const exp = document.getElementById(`sexp-${q.id}`);
+                exp.classList.remove("hidden");
+                if (picked === q.ans) {
+                    correct++;
+                    box.className = "p-4 rounded-2xl bg-emerald-950/35 border border-emerald-500/60 space-y-2.5";
+                    exp.className = "text-xs pt-1 text-emerald-300";
+                    exp.innerHTML = "✅ " + q.exp;
+                } else {
+                    box.className = "p-4 rounded-2xl bg-rose-950/35 border border-rose-500/60 space-y-2.5";
+                    exp.className = "text-xs pt-1 text-rose-300";
+                    exp.textContent = "❌ ประโยคนี้ยังตรง/แรงเกินไป ลองดูตารางฝั่ง Soft ด้านบนแล้วเลือกใหม่นะครับ";
+                }
+            });
+
+            const fb = document.getElementById("stage3-feedback");
+            fb.classList.remove("hidden");
+            if (correct === SOFT_CHECK_DATA.length) {
+                fb.className = "p-3.5 rounded-xl bg-emerald-950/70 border border-emerald-400 text-emerald-200 text-sm font-bold text-center";
+                fb.textContent = "🌿 สุภาพและแม่นยำ 4/4! พร้อมลุยด่านสุดท้าย Rewrite 4 ประโยคแล้ว";
+                setTimeout(() => goToStage(4), 900);
+            } else {
+                fb.className = "p-3.5 rounded-xl bg-rose-950/70 border border-rose-400 text-rose-200 text-sm font-bold text-center";
+                fb.textContent = `ได้ ${correct}/4 ข้อ — แก้ข้อกรอบสีแดงให้ครบก่อนไปด่านสุดท้ายนะครับ`;
+            }
+        }
+
+        // ================= STAGE 4: REWRITE BUILDER =================
+        function shuffleTiles(arr) {
+            const copy = arr.map((text, idx) => ({ text, origIdx: idx }));
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            if (copy.every((item, idx) => item.origIdx === idx) && copy.length > 1) {
+                [copy[0], copy[1]] = [copy[1], copy[0]];
+            }
+            return copy;
+        }
+
+        function loadRewriteQuestion() {
+            const item = REWRITE_DATA[rwIndex];
+            rwShuffledTiles = shuffleTiles(item.tiles);
+            rwSelectedIndices = [];
+            rwSolvedCurrent = false;
+
+            document.getElementById("rw-counter").textContent = `Criticism ${rwIndex + 1} / ${REWRITE_DATA.length}`;
+            document.getElementById("rw-cleared").textContent = rwClearedCount;
+            document.getElementById("rw-strong-sentence").textContent = `${item.num}. ${item.strong}`;
+            document.getElementById("rw-hint").textContent = item.hint;
+            document.getElementById("rw-feedback").classList.add("hidden");
+            document.getElementById("rw-check-btn").classList.remove("hidden");
+            document.getElementById("rw-next-btn").classList.add("hidden");
+            document.getElementById("rw-next-btn").textContent = (rwIndex === REWRITE_DATA.length - 1) ? "รับรหัสลับปลดล็อกมิติ 🏁" : "ข้อถัดไป ➡️";
+
+            renderRewriteTiles();
+        }
+
+        function renderRewriteTiles() {
+            const ansZone = document.getElementById("rw-answer-zone");
+            const bankZone = document.getElementById("rw-bank-zone");
+
+            if (rwSelectedIndices.length === 0) {
+                ansZone.innerHTML = `<span class="text-xs text-slate-500">แตะกลุ่มคำด้านล่างเพื่อเริ่มประกอบประโยค...</span>`;
+            } else {
+                ansZone.innerHTML = rwSelectedIndices.map((tileIdx, pos) => `
+                    <button type="button" ${rwSolvedCurrent ? "disabled" : ""} onclick="removeTile(${pos})"
+                        class="tile-answer px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+                        ${rwShuffledTiles[tileIdx].text}
+                    </button>
+                `).join("");
+            }
+
+            bankZone.innerHTML = rwShuffledTiles.map((tile, idx) => {
+                const used = rwSelectedIndices.includes(idx);
+                return `
+                    <button type="button" ${used || rwSolvedCurrent ? "disabled" : ""} onclick="addTile(${idx})"
+                        class="tile-btn ${used ? 'tile-used' : ''} px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-100">
+                        ${tile.text}
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function addTile(tileIdx) {
+            if (rwSolvedCurrent || rwSelectedIndices.includes(tileIdx)) return;
+            rwSelectedIndices.push(tileIdx);
+            renderRewriteTiles();
+        }
+
+        function removeTile(pos) {
+            if (rwSolvedCurrent) return;
+            rwSelectedIndices.splice(pos, 1);
+            renderRewriteTiles();
+        }
+
+        function clearCurrentRewrite() {
+            if (rwSolvedCurrent) return;
+            rwSelectedIndices = [];
+            document.getElementById("rw-feedback").classList.add("hidden");
+            renderRewriteTiles();
+        }
+
+        function checkCurrentRewrite() {
+            const item = REWRITE_DATA[rwIndex];
+            const built = rwSelectedIndices.map(idx => rwShuffledTiles[idx].text).join(" ").trim();
+            const fb = document.getElementById("rw-feedback");
+            fb.classList.remove("hidden");
+
+            if (built === item.expected) {
+                rwSolvedCurrent = true;
+                rwClearedCount++;
+                document.getElementById("rw-cleared").textContent = rwClearedCount;
+                fb.className = "rounded-2xl p-4 border border-emerald-500/60 bg-emerald-950/45 text-xs sm:text-sm text-emerald-100 leading-relaxed fade-in";
+                fb.innerHTML = `<div class="font-bold text-emerald-300 mb-1">✨ ยอดเยี่ยม! เปลี่ยนเป็นคำติชมที่สุภาพได้ลงตัวมาก</div>${item.exp}`;
+                document.getElementById("rw-check-btn").classList.add("hidden");
+                document.getElementById("rw-next-btn").classList.remove("hidden");
+                renderRewriteTiles();
+            } else {
+                fb.className = "rounded-2xl p-4 border border-rose-500/60 bg-rose-950/45 text-xs sm:text-sm text-rose-100 leading-relaxed fade-in";
+                fb.innerHTML = `<div class="font-bold text-rose-300 mb-1">❌ ลำดับประโยคยังไม่ตรงนะ</div>ลองอ่านคำใบ้สีเหลืองด้านบน แล้วแตะจัดเรียงกลุ่มคำใหม่อีกครั้งได้เลย`;
+            }
+        }
+
+        function nextRewrite() {
+            rwIndex++;
+            if (rwIndex < REWRITE_DATA.length) {
+                loadRewriteQuestion();
+            } else {
+                finishMission();
+            }
+        }
+
+        // ================= FINISH & PASSCODE =================
+        async function finishMission() {
+            document.getElementById("screen-stage4").classList.add("hidden");
+            document.getElementById("screen-complete").classList.remove("hidden");
+            document.getElementById("step-pill-4").className = "py-2 px-1 rounded-xl bg-emerald-900/70 text-emerald-200 border border-emerald-400/50";
+
+            // Formula matching Code_Admin_Unit6.js: M15 -> (sidNum * 101 + 3456).toString(16).toUpperCase()
+            const sidNum = parseInt(currentSid, 10) || 0;
+            const cipherHex = (sidNum * 101 + 3456).toString(16).toUpperCase();
+            finalGeneratedCode = `U63-${cipherHex}`;
+
+            document.getElementById("final-passcode").textContent = finalGeneratedCode;
+
+            const saveEl = document.getElementById("save-log-status");
+            saveEl.textContent = "⏳ กำลังบันทึกประวัติการผ่านภารกิจ M15 ลง Google Sheets...";
+            saveEl.className = "text-xs font-mono text-cyan-300";
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        action: "recordActivity",
+                        studentId: currentSid,
+                        activityType: "WORKSHEET_M15",
+                        itemId: "M15",
+                        xp: 0,
+                        details: "ผ่านแบบฝึกหัด M15: Polite Criticism (Vocab 8/8, Dialogue 11/11, Rewrite 4/4) สมบูรณ์"
+                    })
+                });
+                const data = await res.json();
+                if (data.status === "success") {
+                    saveEl.textContent = "✅ บันทึกประวัติลงระบบเรียบร้อยแล้ว นำรหัสไปกรอกรับ +150 XP ได้ทันที!";
+                    saveEl.className = "text-xs font-mono text-emerald-400";
+                } else {
+                    saveEl.textContent = "⚠️ บันทึก Log ไม่สมบูรณ์ กรุณาแคปหน้าจอนี้ไว้ให้ครูด้วยนะ";
+                    saveEl.className = "text-xs font-mono text-amber-300";
+                }
+            } catch (e) {
+                saveEl.textContent = "⚠️ เชื่อมต่อบันทึก Log ขัดข้อง กรุณาแคปหน้าจอนี้ไว้ให้ครูด้วยนะ";
+                saveEl.className = "text-xs font-mono text-rose-400";
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function copyFinalPasscode() {
+            if (!finalGeneratedCode) return;
+            navigator.clipboard.writeText(finalGeneratedCode).then(() => {
+                showToast(`คัดลอกรหัส ${finalGeneratedCode} แล้ว! นำไปวางในหน้า Dashboard ได้เลย`, "success");
+            }).catch(() => {
+                prompt("คัดลอกรหัสลับด้านล่าง:", finalGeneratedCode);
+            });
+        }
+    </script>
+</body>
+</html>

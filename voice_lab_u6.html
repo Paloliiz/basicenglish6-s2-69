@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Voice Lab U6: The Phantom Curator | PARALLEL DIMENSION</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Orbitron:wght@500;700;900&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                        scifi: ['Orbitron', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    },
+                    colors: {
+                        cosmic: { 950: '#070510', 900: '#0d091d', 800: '#150f2e', 700: '#211844' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070510;
+            background-image:
+                radial-gradient(circle at 18% 15%, rgba(236, 72, 153, 0.2) 0%, transparent 45%),
+                radial-gradient(circle at 82% 20%, rgba(168, 85, 247, 0.2) 0%, transparent 45%),
+                radial-gradient(circle at 50% 88%, rgba(245, 158, 11, 0.12) 0%, transparent 45%);
+            background-attachment: fixed;
+            color: #f1f5f9;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .glass-panel {
+            background: linear-gradient(145deg, rgba(21, 15, 46, 0.92), rgba(11, 7, 25, 0.96));
+            border: 1px solid rgba(236, 72, 153, 0.4);
+            box-shadow: 0 10px 36px rgba(0, 0, 0, 0.55), inset 0 0 22px rgba(236, 72, 153, 0.08);
+            backdrop-filter: blur(12px);
+        }
+        .btn-strike {
+            background: linear-gradient(90deg, #db2777 0%, #9333ea 50%, #f59e0b 100%);
+            background-size: 200% auto;
+            color: #ffffff;
+            box-shadow: 0 0 20px rgba(236, 72, 153, 0.45);
+            transition: all 0.25s ease;
+        }
+        .btn-strike:hover:not(:disabled) {
+            background-position: right center;
+            transform: translateY(-2px);
+            box-shadow: 0 0 26px rgba(245, 158, 11, 0.6);
+        }
+        .btn-strike:disabled {
+            background: #1e293b;
+            color: #64748b;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+        .code-display {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: slashed-zero;
+            letter-spacing: 0.1em;
+        }
+        .choice-btn {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1.5px solid rgba(148, 163, 184, 0.3);
+            transition: all 0.18s ease;
+        }
+        .choice-btn:hover:not(:disabled) {
+            border-color: #f472b6;
+            background: rgba(236, 72, 153, 0.16);
+            transform: translateY(-2px);
+        }
+        .choice-correct {
+            background: rgba(16, 185, 129, 0.24) !important;
+            border-color: #34d399 !important;
+            color: #ecfdf5 !important;
+            box-shadow: 0 0 18px rgba(52, 211, 153, 0.35);
+        }
+        .choice-wrong {
+            background: rgba(244, 63, 94, 0.24) !important;
+            border-color: #f43f5e !important;
+            color: #fff1f2 !important;
+            box-shadow: 0 0 18px rgba(244, 63, 94, 0.35);
+        }
+        @keyframes bossFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
+        .boss-float { animation: bossFloat 3.2s ease-in-out infinite; }
+        @keyframes hitShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px) rotate(-2deg); }
+            40% { transform: translateX(8px) rotate(2deg); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+        .shake { animation: hitShake 0.4s ease; }
+        .fade-in { animation: fadeIn 0.35s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="p-4 sm:p-6 lg:p-8 flex flex-col items-center justify-center selection:bg-pink-500 selection:text-white">
+
+    <!-- TOAST -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <div class="max-w-3xl w-full space-y-5">
+
+        <!-- TOP BAR -->
+        <header class="glass-panel rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-600/80 to-amber-500/60 border border-pink-300/60 flex items-center justify-center text-2xl shadow-[0_0_18px_rgba(236,72,153,0.45)] flex-shrink-0">
+                    🎭
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="px-2 py-0.5 rounded-full bg-pink-950 border border-pink-400/50 text-[10px] font-scifi text-pink-200">BOSS RAID • V_U6</span>
+                        <span id="header-sid-badge" class="code-display px-2 py-0.5 rounded-full bg-purple-950 border border-purple-400/40 text-[10px] text-purple-200">ID: GUEST</span>
+                    </div>
+                    <h1 class="font-scifi text-lg sm:text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-amber-200 to-purple-200">
+                        THE PHANTOM CURATOR
+                    </h1>
+                </div>
+            </div>
+            <button onclick="window.location.href='index.html'" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 transition whitespace-nowrap">
+                ⬅️ Dashboard
+            </button>
+        </header>
+
+        <!-- ======================================================= -->
+        <!-- SCREEN 1: BOSS LOBBY                                    -->
+        <!-- ======================================================= -->
+        <section id="screen-lobby" class="glass-panel rounded-3xl p-6 sm:p-8 text-center space-y-6 fade-in">
+            <div class="relative inline-block">
+                <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-fuchsia-900/80 via-cosmic-900 to-amber-900/60 border-2 border-pink-400/70 flex items-center justify-center text-6xl shadow-[0_0_35px_rgba(236,72,153,0.45)] boss-float mx-auto">
+                    🎭
+                </div>
+                <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-rose-950 border border-rose-400 text-[10px] font-scifi font-bold text-rose-200 whitespace-nowrap">
+                    BOSS LV.6 • 15 HP
+                </span>
+            </div>
+
+            <div class="space-y-2 max-w-xl mx-auto">
+                <h2 class="font-scifi text-2xl sm:text-3xl font-black text-white">VOICE LAB U6: VOCAB STRIKE</h2>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    <b>The Phantom Curator</b> ขโมยคำศัพท์ศิลปะทั้ง <b>32 คำ</b> จากหอศิลป์ Unit 6 ไปซ่อนไว้!
+                    โจมตีบอสให้สำเร็จครบ <b>15 ด่าน</b> ก่อนพลังเกราะของคุณจะหมด (5 หัวใจ) เพื่อรับรหัสลับ <b>V06</b> ปลดล็อก <b>+200 XP</b> และกรอบโปรไฟล์บอส!
+                </p>
+            </div>
+
+            <div class="bg-cosmic-950/85 border border-pink-500/30 rounded-2xl p-4 max-w-lg mx-auto text-left text-xs text-slate-300 space-y-1.5">
+                <p class="font-bold text-amber-300">⚔️ กติกาการปราบบอส:</p>
+                <p>• สุ่มคำศัพท์จากบท <b>Unit 6.1–6.4</b> (คลัง 32 คำ) มาท้าดวล <b>15 ข้อ</b></p>
+                <p>• ตอบถูก = โจมตีบอส <b>-1 HP</b> พร้อมสะสม Combo และมีเสียงอ่านคำศัพท์ประกอบ</p>
+                <p>• ตอบผิด = โดนบอสสวนกลับ <b>-1 ❤️</b> (มีทั้งหมด 5 หัวใจ หากหมดต้องเริ่มท้าดวลใหม่)</p>
+                <p>• ชนะบอสแล้วรับ <b>รหัสลับ V06</b> ทันทีพร้อมปุ่มคัดลอก ไม่ต้องรอนาน!</p>
+            </div>
+
+            <div class="max-w-sm mx-auto space-y-3">
+                <label class="block text-xs font-medium text-pink-200">ยืนยันรหัสนักเรียน 5 หลัก (Student ID)</label>
+                <input type="text" id="sid-input" placeholder="เช่น 11763"
+                    class="code-display w-full px-4 py-3.5 rounded-xl bg-cosmic-950 border-2 border-pink-500/45 text-center text-amber-300 text-lg focus:outline-none focus:border-pink-400">
+                <p id="lobby-error" class="hidden text-xs text-rose-400"></p>
+                <button id="btn-start-boss" onclick="verifyAndStartBattle()" class="btn-strike w-full py-3.5 rounded-xl font-bold text-sm">
+                    ⚔️ เริ่มปราบ THE PHANTOM CURATOR (15 ด่าน)
+                </button>
+                <button type="button" onclick="openStudyModal()" class="w-full py-2.5 rounded-xl bg-cosmic-950/90 hover:bg-purple-950/70 border border-purple-500/40 text-xs font-bold text-purple-200 transition">
+                    📚 ทบทวนคลังคำศัพท์ Unit 6 ทั้งหมด (32 คำ)
+                </button>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- SCREEN 2: BATTLE ARENA                                  -->
+        <!-- ======================================================= -->
+        <section id="screen-battle" class="hidden space-y-5 fade-in">
+            <!-- Boss & Player HUD -->
+            <div class="glass-panel rounded-3xl p-5 space-y-4">
+                <div class="flex items-center justify-between gap-4">
+                    <!-- Boss Box -->
+                    <div class="flex items-center gap-3.5 flex-grow">
+                        <div id="boss-avatar" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-fuchsia-950 to-amber-950 border-2 border-pink-400/70 flex items-center justify-center text-4xl shadow-[0_0_20px_rgba(236,72,153,0.4)] flex-shrink-0">
+                            🎭
+                        </div>
+                        <div class="flex-grow space-y-1.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-scifi font-bold text-pink-300">THE PHANTOM CURATOR</span>
+                                <span class="font-scifi font-bold text-amber-300"><span id="boss-hp-text">15</span> / 15 HP</span>
+                            </div>
+                            <div class="w-full h-3.5 bg-cosmic-950 rounded-full overflow-hidden border border-pink-500/40 p-0.5">
+                                <div id="boss-hp-bar" class="h-full rounded-full bg-gradient-to-r from-rose-500 via-pink-500 to-amber-400 transition-all duration-300" style="width: 100%"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-[11px] text-slate-400">
+                                <span id="stage-label" class="font-scifi text-cyan-300">STRIKE 1 / 15</span>
+                                <span id="combo-badge" class="font-scifi text-amber-300 font-bold">COMBO x0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Player Hearts -->
+                <div class="flex items-center justify-between pt-3 border-t border-purple-500/20 text-xs">
+                    <span class="text-slate-300 font-medium">เกราะพลังงานของคุณ:</span>
+                    <div id="player-hearts" class="text-lg tracking-widest">❤️❤️❤️❤️❤️</div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div id="battle-card" class="glass-panel rounded-3xl p-5 sm:p-7 space-y-5">
+                <div class="flex items-center justify-between gap-2">
+                    <span id="q-mode-tag" class="px-3 py-1 rounded-lg bg-purple-900/80 border border-purple-400/40 text-[11px] font-bold text-purple-200">
+                        🎯 แปลความหมาย → เลือกคำศัพท์ภาษาอังกฤษ
+                    </span>
+                    <button type="button" id="btn-replay-audio" onclick="replayCurrentWord()" class="px-3.5 py-1.5 rounded-xl bg-cyan-900/70 hover:bg-cyan-800 border border-cyan-400/50 text-xs font-bold text-cyan-100 transition">
+                        🔊 ฟังเสียงคำศัพท์
+                    </button>
+                </div>
+
+                <div class="bg-cosmic-950/90 border border-pink-500/30 rounded-2xl p-6 text-center space-y-2">
+                    <p id="q-prompt-main" class="text-xl sm:text-2xl font-bold text-white leading-snug"></p>
+                    <p id="q-prompt-sub" class="text-xs sm:text-sm text-amber-300/90"></p>
+                </div>
+
+                <div id="battle-choices" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+                <div id="battle-feedback" class="hidden rounded-2xl p-3.5 text-xs sm:text-sm font-bold text-center fade-in"></div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- SCREEN 3: VICTORY OR DEFEAT                             -->
+        <!-- ======================================================= -->
+        <section id="screen-result" class="hidden glass-panel rounded-3xl p-6 sm:p-8 text-center space-y-6 fade-in">
+            <div id="res-icon" class="text-6xl">🏆</div>
+            <div class="space-y-1.5">
+                <h2 id="res-title" class="font-scifi text-2xl sm:text-3xl font-black text-emerald-400">BOSS DEFEATED!</h2>
+                <p id="res-desc" class="text-sm text-slate-300">คุณปราบ The Phantom Curator และกู้คืนคำศัพท์ Unit 6 ได้สำเร็จ!</p>
+            </div>
+
+            <!-- Victory Passcode Box (Shown Immediately!) -->
+            <div id="victory-passcode-box" class="max-w-md mx-auto bg-emerald-950/50 border-2 border-emerald-400/60 rounded-2xl p-5 space-y-3 shadow-[0_0_25px_rgba(16,185,129,0.22)]">
+                <p class="text-xs text-emerald-200 font-medium">🔑 รหัสลับปราบบอส Unit 6 (นำไปกรอกรับ +200 XP ในหน้า Dashboard)</p>
+                <div id="final-passcode" class="code-display text-3xl sm:text-4xl font-extrabold text-amber-300 bg-black/75 py-3 px-4 rounded-xl border border-amber-400/40 select-all">
+                    V06-XXXXX
+                </div>
+                <button onclick="copyFinalPasscode()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition shadow-lg">
+                    📋 คัดลอกรหัสลับ (Copy Passcode)
+                </button>
+                <p class="text-[11px] text-slate-300">หมายเหตุ: เลขศูนย์ (<span class="code-display text-amber-300">0</span>) จะมีขีดเฉียงตรงกลาง แตกต่างจากตัวอักษร <span class="code-display text-amber-300">D</span> อย่างชัดเจน</p>
+            </div>
+
+            <!-- Defeat Retry Box -->
+            <div id="defeat-retry-box" class="hidden max-w-md mx-auto bg-rose-950/50 border border-rose-500/50 rounded-2xl p-5 space-y-3">
+                <p class="text-sm text-rose-200">เกราะพลังงานหมดก่อนปราบบอสได้! ลองเปิดทบทวนคลังคำศัพท์ 32 คำแล้วเข้ามาท้าดวลใหม่ได้เลย</p>
+                <button onclick="restartBattle()" class="btn-strike w-full py-3 rounded-xl font-bold text-sm">🔄 ท้าดวลบอสใหม่อีกครั้ง</button>
+            </div>
+
+            <div id="save-log-status" class="text-xs font-mono text-cyan-300"></div>
+
+            <div class="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+                <button onclick="openStudyModal()" class="px-6 py-3 rounded-xl bg-purple-950 hover:bg-purple-900 border border-purple-500/40 text-xs sm:text-sm font-bold text-purple-200 transition">
+                    📚 ดูคลังคำศัพท์ 32 คำ
+                </button>
+                <button onclick="window.location.href='index.html'" class="px-8 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-bold text-white transition">
+                    🏠 กลับสู่หน้า Dashboard
+                </button>
+            </div>
+        </section>
+
+        <footer class="text-center text-[11px] text-slate-500 pb-4">
+            PARALLEL DIMENSION • English Department, Khaochakan Wittayakhom School
+        </footer>
+    </div>
+
+    <!-- ================= STUDY DECK MODAL (32 WORDS) ================= -->
+    <div id="study-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+        <div class="glass-panel rounded-3xl max-w-4xl w-full p-5 sm:p-7 max-h-[88vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-pink-500/30 pb-3 mb-4">
+                <div>
+                    <h3 class="font-scifi text-lg sm:text-xl font-bold text-pink-200">📚 UNIT 6 VOCABULARY DECK (32 WORDS)</h3>
+                    <p class="text-xs text-slate-400">คลิกที่คำศัพท์เพื่อฟังการออกเสียงก่อนเข้าปราบบอส</p>
+                </div>
+                <button onclick="closeStudyModal()" class="w-9 h-9 rounded-full bg-purple-950 border border-purple-500/40 text-white font-bold">✕</button>
+            </div>
+            <div id="study-deck-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 overflow-y-auto pr-1"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbyCUcYJFaTdqjR17Mopw4tcqKJdR99eGVvqIsP4eIOcQeKItN6uqriJo_Un8YbAmUnn/exec";
+
+        // ================= ALL 32 VOCABULARY WORDS FROM UNIT 6 =================
+        const UNIT6_VOCAB = [
+            // Unit 6.1 (Pages 72-73)
+            { u: "6.1", word: "visual", thai: "เกี่ยวกับการมองเห็น / ทัศนศิลป์", hint: "related to seeing or sight" },
+            { u: "6.1", word: "mass media", thai: "สื่อมวลชน (ทีวี วิทยุ หนังสือพิมพ์)", hint: "newspapers, magazines, TV, and radio that reach many people" },
+            { u: "6.1", word: "scene", thai: "วงการ / แวดวงศิลปะหรือวิถีชีวิต", hint: "everything connected with a type of art or way of life" },
+            { u: "6.1", word: "classic", thai: "คลาสสิก / เก่าแก่และทรงคุณค่า", hint: "old but high-quality and well-known" },
+            { u: "6.1", word: "controversial", thai: "เป็นที่ถกเถียง / ก่อให้เกิดข้อโต้แย้ง", hint: "likely to cause disagreement and discussion" },
+            { u: "6.1", word: "critic", thai: "นักวิจารณ์ (ศิลปะ ดนตรี วรรณกรรม)", hint: "someone who reviews art, music, or literature" },
+            { u: "6.1", word: "portrait", thai: "ภาพเหมือนบุคคล", hint: "a painting or drawing of a person" },
+            { u: "6.1", word: "striking", thai: "สะดุดตา / โดดเด่นอย่างมาก", hint: "attracting attention because it is very attractive or unusual" },
+            // Unit 6.2 (Pages 74-75)
+            { u: "6.2", word: "observation", thai: "การสังเกต / ข้อสังเกต", hint: "a remark or comment based on watching carefully" },
+            { u: "6.2", word: "novelist", thai: "นักเขียนนวนิยาย", hint: "a person who writes novels and stories" },
+            { u: "6.2", word: "script", thai: "บทละคร / บทภาพยนตร์", hint: "the written text of a play or movie" },
+            { u: "6.2", word: "commercial", thai: "เชิงพาณิชย์ / ทำขึ้นเพื่อการค้า", hint: "designed mainly to make money or sell to a large audience" },
+            { u: "6.2", word: "abstract", thai: "นามธรรม (งานศิลปะที่ไม่ได้วาดตามจริง)", hint: "art using shapes and colors rather than realistic objects" },
+            { u: "6.2", word: "release", thai: "การปล่อยออกฉาย / เปิดตัวผลงาน", hint: "making a movie, album, or book available to the public" },
+            { u: "6.2", word: "violent", thai: "รุนแรง / โหดร้าย", hint: "involving physical force intended to hurt or damage" },
+            { u: "6.2", word: "dialogue", thai: "บทสนทนา (ในหนังหรือละคร)", hint: "conversation between characters in a book, play, or movie" },
+            // Unit 6.3 (Pages 76-77)
+            { u: "6.3", word: "bizarre", thai: "แปลกประหลาด / พิลึก", hint: "confusing or very strange" },
+            { u: "6.3", word: "rhythm", thai: "จังหวะ (รูปแบบเสียงที่ซ้ำกัน)", hint: "a repeated pattern of sound in music" },
+            { u: "6.3", word: "feelings", thai: "ความรู้สึก / อารมณ์", hint: "one's beliefs or emotions" },
+            { u: "6.3", word: "unfashionable", thai: "เชย / ล้าสมัย", hint: "outdated; not stylish" },
+            { u: "6.3", word: "contemporary", thai: "ร่วมสมัย / ทันสมัย", hint: "modern; related to the present" },
+            { u: "6.3", word: "context", thai: "บริบท / ฉากหลังของเรื่อง", hint: "the setting or background of something" },
+            { u: "6.3", word: "tone", thai: "น้ำเสียง / โทนเสียง", hint: "the quality, sound, and strength when someone speaks or sings" },
+            { u: "6.3", word: "lyrics", thai: "เนื้อร้องของเพลง", hint: "the words of a song" },
+            // Unit 6.4 (Pages 78-79)
+            { u: "6.4", word: "glance", thai: "การมองผ่านๆ / เหลือบมอง", hint: "a quick or brief look at something" },
+            { u: "6.4", word: "compromise", thai: "ประนีประนอม / ยอมลดทอนจุดยืน", hint: "to accept less than your ideal vision to reach an agreement" },
+            { u: "6.4", word: "absorbed", thai: "จดจ่อ / หมกมุ่นอยู่กับบางสิ่ง", hint: "completely focused on something and not noticing anything else" },
+            { u: "6.4", word: "solo", thai: "เดี่ยว / แสดงคนเดียว", hint: "performed by one artist alone rather than a band" },
+            { u: "6.4", word: "soul", thai: "จิตวิญญาณ / อารมณ์ลึกซึ้ง", hint: "deep emotional energy and passion in music or art" },
+            { u: "6.4", word: "terrifying", thai: "น่าสะพรึงกลัว / น่ากลัวมาก", hint: "causing extreme fear" },
+            { u: "6.4", word: "colorful", thai: "มีสีสันสดใส", hint: "full of bright and varied colors" },
+            { u: "6.4", word: "tale", thai: "นิทาน / เรื่องเล่า", hint: "an imaginative story, often about adventure or fantasy" }
+        ];
+
+        const TOTAL_ROUNDS = 15;
+        const MAX_HEARTS = 5;
+
+        let currentSid = "";
+        let currentStudentName = "";
+        let battleQueue = [];
+        let roundIdx = 0;
+        let bossHp = TOTAL_ROUNDS;
+        let playerHearts = MAX_HEARTS;
+        let combo = 0;
+        let maxCombo = 0;
+        let locked = false;
+        let finalCode = "";
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const params = new URLSearchParams(window.location.search);
+            let sid = params.get("sid");
+            if (!sid || sid === "GUEST") {
+                try {
+                    const sess = JSON.parse(localStorage.getItem("pd_portal_session"));
+                    if (sess && sess.user && sess.user.studentId) {
+                        sid = sess.user.studentId;
+                        currentStudentName = sess.user.name || "";
+                    }
+                } catch (e) {}
+            }
+            if (sid && sid !== "GUEST") {
+                document.getElementById("sid-input").value = sid;
+                document.getElementById("header-sid-badge").textContent = currentStudentName ? `ID: ${sid} (${currentStudentName})` : `ID: ${sid}`;
+            }
+            buildStudyDeck();
+        });
+
+        function showToast(msg, type = "info") {
+            const c = document.getElementById("toast-container");
+            const el = document.createElement("div");
+            const colors = {
+                success: "border-emerald-400 bg-cosmic-900/95 text-emerald-100",
+                error: "border-rose-400 bg-rose-950/95 text-rose-100",
+                info: "border-pink-400 bg-cosmic-900/95 text-pink-100"
+            };
+            el.className = `pointer-events-auto px-4 py-3 rounded-2xl border-l-4 shadow-xl backdrop-blur-md text-xs sm:text-sm font-medium ${colors[type] || colors.info}`;
+            el.textContent = msg;
+            c.appendChild(el);
+            setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 300); }, 3000);
+        }
+
+        function speakWord(text) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = "en-US";
+            u.rate = 0.9;
+            window.speechSynthesis.speak(u);
+        }
+
+        function buildStudyDeck() {
+            const grid = document.getElementById("study-deck-grid");
+            grid.innerHTML = UNIT6_VOCAB.map(v => `
+                <button type="button" onclick="speakWord('${v.word}')"
+                    class="p-3 rounded-xl bg-cosmic-950/90 hover:bg-pink-950/40 border border-purple-500/30 hover:border-pink-400 text-left transition flex items-start justify-between gap-2">
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="px-1.5 py-0.5 rounded bg-purple-900/80 text-[9px] font-scifi text-purple-200">${v.u}</span>
+                            <span class="font-bold text-white text-sm">${v.word}</span>
+                        </div>
+                        <div class="text-xs text-amber-200 mt-1">${v.thai}</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">${v.hint}</div>
+                    </div>
+                    <span class="text-sm flex-shrink-0">🔊</span>
+                </button>
+            `).join("");
+        }
+
+        function openStudyModal() {
+            document.getElementById("study-modal").classList.remove("hidden");
+            document.getElementById("study-modal").classList.add("flex");
+        }
+        function closeStudyModal() {
+            document.getElementById("study-modal").classList.add("hidden");
+            document.getElementById("study-modal").classList.remove("flex");
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        async function verifyAndStartBattle() {
+            const sid = document.getElementById("sid-input").value.trim();
+            const err = document.getElementById("lobby-error");
+            const btn = document.getElementById("btn-start-boss");
+            err.classList.add("hidden");
+
+            if (!sid) {
+                err.textContent = "⚠️ กรุณากรอกรหัสนักเรียนก่อนเข้าปราบบอส";
+                err.classList.remove("hidden");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = "กำลังตรวจสอบรหัสนักเรียน...";
+            try {
+                const res = await fetch(API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({ action: "verifyStudent", studentId: sid })
+                });
+                const data = await res.json();
+                if (data.status === "success") {
+                    currentSid = sid;
+                    currentStudentName = data.name;
+                    document.getElementById("header-sid-badge").textContent = `ID: ${sid} (${data.name})`;
+                    startBattle();
+                } else {
+                    err.textContent = data.message || "❌ ไม่พบรหัสนักเรียนนี้ในระบบ";
+                    err.classList.remove("hidden");
+                }
+            } catch (e) {
+                currentSid = sid;
+                document.getElementById("header-sid-badge").textContent = `ID: ${sid}`;
+                startBattle();
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "⚔️ เริ่มปราบ THE PHANTOM CURATOR (15 ด่าน)";
+            }
+        }
+
+        function startBattle() {
+            battleQueue = shuffle(UNIT6_VOCAB).slice(0, TOTAL_ROUNDS).map((item, idx) => ({
+                ...item,
+                // Alternate modes: Listening/EN->TH and Meaning/TH->EN
+                mode: idx % 2 === 0 ? "EN_TO_TH" : "TH_TO_EN"
+            }));
+            roundIdx = 0;
+            bossHp = TOTAL_ROUNDS;
+            playerHearts = MAX_HEARTS;
+            combo = 0;
+            maxCombo = 0;
+            locked = false;
+
+            document.getElementById("screen-lobby").classList.add("hidden");
+            document.getElementById("screen-result").classList.add("hidden");
+            document.getElementById("screen-battle").classList.remove("hidden");
+            updateHud();
+            loadRound();
+        }
+
+        function restartBattle() {
+            startBattle();
+        }
+
+        function updateHud() {
+            document.getElementById("boss-hp-text").textContent = bossHp;
+            document.getElementById("boss-hp-bar").style.width = `${Math.max(0, Math.round((bossHp / TOTAL_ROUNDS) * 100))}%`;
+            document.getElementById("stage-label").textContent = `STRIKE ${Math.min(roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+            document.getElementById("combo-badge").textContent = `COMBO x${combo}`;
+            document.getElementById("player-hearts").textContent = "❤️".repeat(Math.max(0, playerHearts)) + "🖤".repeat(Math.max(0, MAX_HEARTS - playerHearts));
+        }
+
+        function loadRound() {
+            locked = false;
+            const current = battleQueue[roundIdx];
+            const distractors = shuffle(UNIT6_VOCAB.filter(v => v.word !== current.word)).slice(0, 3);
+            const options = shuffle([current, ...distractors]);
+
+            const modeTag = document.getElementById("q-mode-tag");
+            const replayBtn = document.getElementById("btn-replay-audio");
+            const mainEl = document.getElementById("q-prompt-main");
+            const subEl = document.getElementById("q-prompt-sub");
+            const fb = document.getElementById("battle-feedback");
+            fb.classList.add("hidden");
+
+            if (current.mode === "EN_TO_TH") {
+                modeTag.textContent = `🔊 ฟังเสียง & แปลคำศัพท์ (Unit ${current.u})`;
+                replayBtn.classList.remove("hidden");
+                mainEl.textContent = current.word;
+                subEl.textContent = `Hint: ${current.hint}`;
+                speakWord(current.word);
+            } else {
+                modeTag.textContent = `🎯 อ่านความหมาย → เลือกคำศัพท์อังกฤษ (Unit ${current.u})`;
+                replayBtn.classList.add("hidden");
+                mainEl.textContent = current.thai;
+                subEl.textContent = `Definition: ${current.hint}`;
+            }
+
+            const choicesEl = document.getElementById("battle-choices");
+            choicesEl.innerHTML = "";
+            options.forEach(opt => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "choice-btn w-full p-4 rounded-2xl text-sm sm:text-base font-bold text-slate-100 text-center";
+                btn.textContent = current.mode === "EN_TO_TH" ? opt.thai : opt.word;
+                btn.onclick = () => handleAnswer(opt.word === current.word, btn, current);
+                choicesEl.appendChild(btn);
+            });
+        }
+
+        function replayCurrentWord() {
+            const current = battleQueue[roundIdx];
+            if (current) speakWord(current.word);
+        }
+
+        function handleAnswer(isCorrect, clickedBtn, current) {
+            if (locked) return;
+            locked = true;
+
+            const allBtns = document.querySelectorAll("#battle-choices button");
+            allBtns.forEach(b => {
+                b.disabled = true;
+                const matchText = current.mode === "EN_TO_TH" ? current.thai : current.word;
+                if (b.textContent === matchText) b.classList.add("choice-correct");
+            });
+
+            const fb = document.getElementById("battle-feedback");
+            fb.classList.remove("hidden");
+
+            if (isCorrect) {
+                bossHp--;
+                combo++;
+                if (combo > maxCombo) maxCombo = combo;
+                const avatar = document.getElementById("boss-avatar");
+                avatar.classList.remove("shake");
+                void avatar.offsetWidth;
+                avatar.classList.add("shake");
+
+                fb.className = "rounded-2xl p-3.5 bg-emerald-950/60 border border-emerald-400/60 text-emerald-200 text-xs sm:text-sm font-bold text-center fade-in";
+                fb.textContent = `⚡ CRITICAL HIT! "${current.word}" = ${current.thai} (Boss -1 HP)`;
+                speakWord(current.word);
+                updateHud();
+
+                setTimeout(() => {
+                    roundIdx++;
+                    if (bossHp <= 0 || roundIdx >= TOTAL_ROUNDS) {
+                        endBattle(true);
+                    } else {
+                        updateHud();
+                        loadRound();
+                    }
+                }, 950);
+            } else {
+                clickedBtn.classList.add("choice-wrong");
+                playerHearts--;
+                combo = 0;
+                const card = document.getElementById("battle-card");
+                card.classList.remove("shake");
+                void card.offsetWidth;
+                card.classList.add("shake");
+
+                fb.className = "rounded-2xl p-3.5 bg-rose-950/60 border border-rose-400/60 text-rose-200 text-xs sm:text-sm font-bold text-center fade-in";
+                fb.textContent = `💥 โดนสวนกลับ! คำที่ถูกต้องคือ "${current.word}" (${current.thai})`;
+                updateHud();
+
+                setTimeout(() => {
+                    if (playerHearts <= 0) {
+                        endBattle(false);
+                    } else {
+                        // Put missed word back at the end so student still defeats 15 HP
+                        battleQueue.push(current);
+                        roundIdx++;
+                        updateHud();
+                        loadRound();
+                    }
+                }, 1350);
+            }
+        }
+
+        async function endBattle(isVictory) {
+            document.getElementById("screen-battle").classList.add("hidden");
+            document.getElementById("screen-result").classList.remove("hidden");
+
+            const vBox = document.getElementById("victory-passcode-box");
+            const dBox = document.getElementById("defeat-retry-box");
+            const saveEl = document.getElementById("save-log-status");
+
+            if (!isVictory) {
+                document.getElementById("res-icon").textContent = "💀";
+                document.getElementById("res-title").textContent = "DEFEATED BY THE CURATOR";
+                document.getElementById("res-title").className = "font-scifi text-2xl sm:text-3xl font-black text-rose-400";
+                document.getElementById("res-desc").textContent = `เกราะพลังงานหมด (บอสเหลือ ${bossHp} HP) — ลองใหม่อีกครั้งนะ!`;
+                vBox.classList.add("hidden");
+                dBox.classList.remove("hidden");
+                saveEl.textContent = "";
+                return;
+            }
+
+            // Formula matching Code_Admin_Unit6.js: V_U6 -> (sidNum * 107 + 5678).toString(16).toUpperCase()
+            const sidNum = parseInt(currentSid, 10) || 0;
+            const cipherHex = (sidNum * 107 + 5678).toString(16).toUpperCase();
+            finalCode = `V06-${cipherHex}`;
+
+            document.getElementById("res-icon").textContent = "🏆";
+            document.getElementById("res-title").textContent = "BOSS DEFEATED!";
+            document.getElementById("res-title").className = "font-scifi text-2xl sm:text-3xl font-black text-emerald-400";
+            document.getElementById("res-desc").textContent = `สุดยอด! คุณปราบ The Phantom Curator ครบ 15 ด่าน (Max Combo x${maxCombo})`;
+            document.getElementById("final-passcode").textContent = finalCode;
+
+            vBox.classList.remove("hidden");
+            dBox.classList.add("hidden");
+
+            // Display code immediately, log to Google Sheets in background
+            saveEl.textContent = "⏳ กำลังบันทึกประวัติการปราบบอส V_U6 ลง Google Sheets...";
+            saveEl.className = "text-xs font-mono text-cyan-300";
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        action: "recordActivity",
+                        studentId: currentSid,
+                        activityType: "VOICE_LAB_U6",
+                        itemId: "V_U6",
+                        xp: 200,
+                        details: "ปราบ The Phantom Curator สำเร็จ (Vocab Strike - 15 ด่าน)"
+                    })
+                });
+                const data = await res.json();
+                if (data.status === "success") {
+                    saveEl.textContent = "✅ บันทึกประวัติลงระบบเรียบร้อยแล้ว นำรหัสไปกรอกรับ +200 XP ได้ทันที!";
+                    saveEl.className = "text-xs font-mono text-emerald-400";
+                } else {
+                    saveEl.textContent = "⚠️ บันทึก Log ไม่สมบูรณ์ กรุณาแคปหน้าจอนี้ไว้ให้ครูด้วยนะ";
+                    saveEl.className = "text-xs font-mono text-amber-300";
+                }
+            } catch (e) {
+                saveEl.textContent = "⚠️ เชื่อมต่อบันทึก Log ขัดข้อง กรุณาแคปหน้าจอนี้ไว้ให้ครูด้วยนะ";
+                saveEl.className = "text-xs font-mono text-rose-400";
+            }
+        }
+
+        function copyFinalPasscode() {
+            if (!finalCode) return;
+            navigator.clipboard.writeText(finalCode).then(() => {
+                showToast(`คัดลอกรหัส ${finalCode} แล้ว! นำไปวางในหน้า Dashboard ได้เลย`, "success");
+            }).catch(() => {
+                prompt("คัดลอกรหัสลับด้านล่าง:", finalCode);
+            });
+        }
+    </script>
+</body>
+</html>
