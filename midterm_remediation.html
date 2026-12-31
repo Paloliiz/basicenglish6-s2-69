@@ -1231,6 +1231,18 @@
                 studentInfo = data.student;
                 document.getElementById("header-sid-badge").textContent = `ID: ${studentInfo.studentId} (${studentInfo.name})`;
 
+                if (data.midtermPublished === false) {
+                    box.classList.remove("hidden");
+                    box.className = "rounded-2xl p-4 sm:p-5 border border-amber-400/60 bg-amber-950/45 text-amber-100 text-sm space-y-1.5 fade-in";
+                    box.innerHTML = `
+                        <div class="font-bold text-amber-300 text-base">🔒 ระบบประกาศผลและสอบซ่อมกลางภาคยังไม่เปิดให้บริการ</div>
+                        <p class="text-xs sm:text-sm">ขณะนี้ครูผู้สอนปิดการประกาศผลสอบกลางภาคชั่วคราว กรุณารอประกาศเปิดระบบจากครูนะครับ</p>
+                    `;
+                    btnStart.disabled = true;
+                    btnStart.textContent = "🔒 ระบบสอบซ่อมปิดอยู่ชั่วคราว";
+                    return;
+                }
+
                 const mScore = studentInfo.midtermScore;
                 const mMax = studentInfo.midtermMax || 20;
                 const rStatus = (studentInfo.remediationStatus || "").trim();

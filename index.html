@@ -613,7 +613,7 @@
     <script>
         const API_URL = "https://script.google.com/macros/s/AKfycbyCUcYJFaTdqjR17Mopw4tcqKJdR99eGVvqIsP4eIOcQeKItN6uqriJo_Un8YbAmUnn/exec";
         // 🔄 Cache-Busting Version: หากมีการแก้ไขไฟล์ด่านย่อยในอนาคต เปลี่ยนเลขเวอร์ชันตรงนี้เพื่อบังคับเบราว์เซอร์เด็กโหลดไฟล์ใหม่
-        const APP_VERSION = "20261231c";
+        const APP_VERSION = "20261231d";
 
         const SKIN_CATALOG = {
             "Skin01": { id: "Skin01", name: "Skin 01: Rookie", subtitle: "ชุดนักเรียนเขาฉกรรจ์วิทยาคม", unlockHint: "ปลดล็อกตั้งแต่เริ่มต้น", svg: `<img src="skin01.png" alt="Rookie" class="w-full h-full object-cover">` },
@@ -696,6 +696,7 @@
             activeModalMissionId: null,
             customAvatarUrl: localStorage.getItem("pd_custom_avatar") || "",
             currentFrameId: localStorage.getItem("pd_current_frame") || "Frame00",
+            midtermPublished: true,
             user: null,
             missions: []
         };
@@ -922,6 +923,7 @@
                 const res = await callPortalApi({ action: "login", studentId: sid, pin: pin });
                 if (res.status === "success") {
                     appState.studentPin = pin;
+                    appState.midtermPublished = res.midtermPublished !== false;
                     appState.user = res.user; appState.missions = res.missions || [];
                     if (appState.customAvatarUrl && !appState.user.unlockedSkins.includes("Skin99")) {
                         appState.user.unlockedSkins.push("Skin99"); 
@@ -953,6 +955,7 @@
                 const res = await callPortalApi({ action: "login", studentId: appState.user.studentId, pin: appState.studentPin });
                 if (res.status === "success") {
                     const prevXp = Number(appState.user.totalXp) || 0;
+                    appState.midtermPublished = res.midtermPublished !== false;
                     appState.user = res.user; appState.missions = res.missions || [];
                     if (appState.customAvatarUrl && !appState.user.unlockedSkins.includes("Skin99")) {
                         appState.user.unlockedSkins.push("Skin99");
@@ -989,8 +992,8 @@
             const hasScore = u.midtermScore !== null && u.midtermScore !== undefined && u.midtermScore !== "";
             const rStatus = (u.remediationStatus || "").trim();
 
-            // ซ่อนถ้ายังไม่มีข้อมูลผลสอบ (เช่น บัญชี Admin)
-            if (!hasScore && !rStatus) {
+            // ซ่อนถ้าครูยังไม่เปิดประกาศผล หรือยังไม่มีข้อมูลผลสอบ (เช่น บัญชี Admin)
+            if (appState.midtermPublished === false || (!hasScore && !rStatus)) {
                 banner.classList.add("hidden");
                 return;
             }
