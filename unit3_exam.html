@@ -133,7 +133,7 @@
 
         // Anti-Cheat: Disable Right Click & Copy
         document.addEventListener('contextmenu', e => e.preventDefault());
-        document.addEventListener('copy', e => e.preventDefault());
+        document.addEventListener('copy', e => { if (isExamActive) e.preventDefault(); });
         document.addEventListener('keydown', e => {
             if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key === 'I')) e.preventDefault();
         });
@@ -392,5 +392,6 @@
             }
         }
     </script>
+    <script src="passcode_helper.js?v=20261230"></script>
 </body>
 </html>

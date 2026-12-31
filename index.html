@@ -7,7 +7,7 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Prompt & Orbitron -->
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Orbitron:wght@500;700;900&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <script>
         tailwind.config = {
@@ -17,6 +17,7 @@
                     fontFamily: {
                         sans: ['Prompt', 'sans-serif'],
                         scifi: ['Orbitron', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
                     },
                     colors: {
                         cosmic: {
@@ -134,6 +135,11 @@
         }
         
         @keyframes spinSlow { 100% { transform: rotate(360deg); } }
+        .code-input-mono {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+            font-variant-numeric: slashed-zero !important;
+            letter-spacing: 0.12em !important;
+        }
     </style>
 </head>
 <body class="selection:bg-purple-500 selection:text-white pb-20 lg:pb-0">
@@ -529,16 +535,25 @@
             
             <form onsubmit="submitMissionPasscode(event)" class="space-y-4 mt-5">
                 <div>
-                    <label class="block text-xs font-medium text-purple-200 mb-2">🔑 กรอกรหัสลับที่ได้จากใบงาน / เว็บภารกิจย่อย</label>
-                    <div class="relative">
-                        <input type="password" id="modal-passcode-input" required placeholder="***-*****"
-                            class="w-full px-12 py-3.5 rounded-xl bg-cosmic-950 border-2 border-purple-500/50 text-center font-scifi text-base sm:text-lg tracking-widest text-white uppercase focus:outline-none focus:border-fuchsia-400">
-                        <button type="button" onclick="togglePasswordVisibility('modal-passcode-input', 'eye-icon-mission')" class="absolute inset-y-0 right-0 pr-4 flex items-center text-purple-400 hover:text-purple-200 transition">
-                            <span id="eye-icon-mission" class="text-xl">👁️</span>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <label class="block text-xs font-medium text-purple-200">🔑 กรอกหรือวางรหัสลับที่ได้จากภารกิจ</label>
+                        <button type="button" onclick="pastePasscodeFromClipboard()" class="px-2.5 py-1 rounded-lg bg-cyan-900/70 hover:bg-cyan-800 border border-cyan-400/50 text-[11px] font-bold text-cyan-100 transition flex items-center gap-1">
+                            <span>📋</span><span>วางรหัส (Paste)</span>
                         </button>
                     </div>
+                    <div class="relative">
+                        <input type="text" id="modal-passcode-input" required placeholder="***-*****" autocomplete="off" spellcheck="false" oninput="validatePasscodeLive()"
+                            class="code-input-mono w-full pl-4 pr-12 py-3.5 rounded-xl bg-cosmic-950 border-2 border-purple-500/50 text-center text-lg sm:text-xl font-bold text-amber-300 uppercase focus:outline-none focus:border-fuchsia-400">
+                        <button type="button" onclick="togglePasswordVisibility('modal-passcode-input', 'eye-icon-mission')" title="ซ่อน/แสดงรหัส" class="absolute inset-y-0 right-0 pr-4 flex items-center text-purple-400 hover:text-purple-200 transition">
+                            <span id="eye-icon-mission" class="text-xl">🙈</span>
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1.5 text-center">
+                        เลขศูนย์ (<span class="code-input-mono text-amber-300 font-bold">0</span>) มีขีดเฉียง แตกต่างจากตัว <span class="code-input-mono text-amber-300 font-bold">D</span> ชัดเจน
+                    </p>
                 </div>
-                <div id="modal-error-msg" class="hidden p-3 rounded-xl bg-rose-950/90 border border-rose-500/50 text-xs text-rose-200 text-center"></div>
+                <div id="modal-warning-msg" class="hidden p-3 rounded-xl bg-amber-950/85 border border-amber-400/60 text-xs text-amber-100 leading-relaxed text-center"></div>
+                <div id="modal-error-msg" class="hidden p-3 rounded-xl bg-rose-950/90 border border-rose-500/50 text-xs text-rose-200 leading-relaxed text-center"></div>
                 <button type="submit" id="modal-submit-btn" class="w-full btn-portal py-3 rounded-xl font-semibold text-sm">
                     ⚡ ยืนยันรหัสปลดล็อกมิติ
                 </button>
@@ -595,7 +610,7 @@
     <script>
         const API_URL = "https://script.google.com/macros/s/AKfycbyCUcYJFaTdqjR17Mopw4tcqKJdR99eGVvqIsP4eIOcQeKItN6uqriJo_Un8YbAmUnn/exec";
         // 🔄 Cache-Busting Version: หากมีการแก้ไขไฟล์ด่านย่อยในอนาคต เปลี่ยนเลขเวอร์ชันตรงนี้เพื่อบังคับเบราว์เซอร์เด็กโหลดไฟล์ใหม่
-        const APP_VERSION = "20261216";
+        const APP_VERSION = "20261230";
 
         const SKIN_CATALOG = {
             "Skin01": { id: "Skin01", name: "Skin 01: Rookie", subtitle: "ชุดนักเรียนเขาฉกรรจ์วิทยาคม", unlockHint: "ปลดล็อกตั้งแต่เริ่มต้น", svg: `<img src="skin01.png" alt="Rookie" class="w-full h-full object-cover">` },
@@ -804,6 +819,8 @@
             }
         }
 
+        let lastAutoSyncTime = 0;
+
         window.addEventListener("DOMContentLoaded", () => {
             const savedSession = localStorage.getItem("pd_portal_session");
             if (savedSession) {
@@ -814,11 +831,23 @@
                     appState.currentFrameId = localStorage.getItem("pd_current_frame") || "Frame00";
                     document.getElementById("login-screen").classList.add("hidden");
                     renderAllModules();
+                    // 🔄 Auto-Sync เบื้องหลังตอนเปิดหน้าเว็บ เพื่อให้ข้อมูล XP/การอนุมัติจากครูอัปเดตทันที
+                    refreshStudentData(true);
                 } catch (e) {
                     localStorage.removeItem("pd_portal_session");
                 }
             }
             updateSlide();
+        });
+
+        // 🔄 Auto-Sync เบื้องหลังเมื่อนักเรียนสลับกลับมาจากหน้าภารกิจ/ห้องสอบ (จำกัดไม่ถี่กว่าทุก 20 วินาที)
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden && appState.user && appState.user.studentId && appState.studentPin) {
+                const now = Date.now();
+                if (now - lastAutoSyncTime > 20000) {
+                    refreshStudentData(true);
+                }
+            }
         });
 
         function togglePasswordVisibility(inputId, iconId) {
@@ -908,19 +937,28 @@
             location.reload();
         }
 
-        async function refreshStudentData() {
-            showToast("กำลังซิงค์...", "info");
+        async function refreshStudentData(silent = false) {
+            if (!appState.user || !appState.user.studentId || !appState.studentPin) return;
+            lastAutoSyncTime = Date.now();
+            if (!silent) showToast("กำลังซิงค์...", "info");
             try {
                 const res = await callPortalApi({ action: "login", studentId: appState.user.studentId, pin: appState.studentPin });
                 if (res.status === "success") {
+                    const prevXp = Number(appState.user.totalXp) || 0;
                     appState.user = res.user; appState.missions = res.missions || [];
                     if (appState.customAvatarUrl && !appState.user.unlockedSkins.includes("Skin99")) {
                         appState.user.unlockedSkins.push("Skin99");
                     }
                     saveSession(); renderAllModules();
-                    showToast("ซิงค์สำเร็จ!", "success");
+                    if (!silent) {
+                        showToast("ซิงค์สำเร็จ!", "success");
+                    } else if ((Number(res.user.totalXp) || 0) > prevXp) {
+                        showToast("✨ อัปเดตคะแนน XP และสถานะภารกิจล่าสุดแล้ว!", "success");
+                    }
                 }
-            } catch(e) { showToast("ซิงค์ล้มเหลว", "error"); }
+            } catch(e) {
+                if (!silent) showToast("ซิงค์ล้มเหลว", "error");
+            }
         }
 
         function saveSession() {
@@ -1120,7 +1158,7 @@
                     } else {
                         btnHtml = `
                             <button onclick="openMissionModal('${m.missionId}')" class="btn-portal px-4 py-2 rounded-xl text-xs font-semibold w-full sm:w-auto">
-                                🔑 ส่งรหัสลับ
+                                🔑 ส่งรหัสรับ XP
                             </button>
                         `;
                     }
@@ -1183,32 +1221,34 @@
                     
                     let rewardBadge = "";
                     if (m.missionId === "EXAM_U3" || m.missionId === "EXAM_U4" || m.missionId === "EXAM_U5") {
-                         rewardBadge = `<span class="px-2 py-0.5 rounded bg-blue-900/80 border border-blue-400/50 text-[10px] text-blue-200 ml-2">🖼️ กรอบพิเศษ!</span>`;
+                         rewardBadge = `<span class="px-2 py-0.5 rounded bg-blue-900/80 border border-blue-400/50 text-[10px] text-blue-200 whitespace-nowrap">🖼️ กรอบพิเศษ!</span>`;
                     }
                     
                     let btnHtml = "";
                     if (isCompleted) {
-                        btnHtml = `<span class="text-emerald-400 text-xs font-bold">สอบผ่านแล้ว ✓</span>`;
+                        btnHtml = `<span class="inline-block px-3 py-1.5 rounded-xl bg-emerald-950/70 border border-emerald-500/40 text-emerald-400 text-xs font-bold whitespace-nowrap">สอบผ่านแล้ว ✓</span>`;
                     } else if (isLocked) {
-                        btnHtml = `<span class="text-slate-500 text-[11px]">ต้องผ่านภารกิจย่อยก่อน</span>`;
+                        btnHtml = `<span class="text-slate-500 text-[11px] whitespace-nowrap">ต้องผ่านภารกิจย่อยก่อน</span>`;
                     } else {
-                        btnHtml = `<button onclick="openMissionModal('${m.missionId}')" class="btn-portal px-6 py-2 rounded-xl text-xs font-semibold">🔑 ส่งรหัสลับ XP</button>`;
+                        btnHtml = `<button onclick="openMissionModal('${m.missionId}')" class="btn-portal w-full sm:w-auto px-6 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap">🔑 ส่งรหัสรับ XP</button>`;
                     }
                     
                     return `
-                        <article class="col-span-1 sm:col-span-2 xl:col-span-3 ${isLocked ? 'locked-card opacity-60' : 'cosmic-card cosmic-card-active'} rounded-2xl overflow-hidden flex flex-row items-center p-4 border-rose-500/50">
-                            <div class="w-16 h-16 bg-rose-950 rounded-xl border border-rose-500/50 flex items-center justify-center relative flex-shrink-0 mr-4">
-                                <span class="text-2xl">${isLocked ? '🔒' : '⚠️'}</span>
-                            </div>
-                            <div class="flex-grow">
-                                <div class="flex items-center gap-2 mb-1 flex-wrap">
-                                    <span class="px-2 py-0.5 rounded bg-rose-900 border border-rose-400/40 text-[10px] text-rose-200">${m.missionId}</span>
-                                    <h4 class="font-bold text-rose-300 text-sm">${m.title}</h4>
-                                    ${rewardBadge}
+                        <article class="col-span-1 sm:col-span-2 xl:col-span-3 ${isLocked ? 'locked-card opacity-60' : 'cosmic-card cosmic-card-active'} rounded-2xl overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 p-4 border-rose-500/50">
+                            <div class="flex items-start sm:items-center gap-3.5 min-w-0 flex-grow">
+                                <div class="w-14 h-14 sm:w-16 sm:h-16 bg-rose-950 rounded-xl border border-rose-500/50 flex items-center justify-center relative flex-shrink-0">
+                                    <span class="text-2xl">${isLocked ? '🔒' : '⚠️'}</span>
                                 </div>
-                                <p class="text-xs text-slate-300">${preset.subtitle}</p>
+                                <div class="min-w-0 flex-grow">
+                                    <div class="flex items-center gap-2 mb-1 flex-wrap">
+                                        <span class="px-2 py-0.5 rounded bg-rose-900 border border-rose-400/40 text-[10px] text-rose-200 whitespace-nowrap">${m.missionId}</span>
+                                        <h4 class="font-bold text-rose-300 text-sm">${m.title}</h4>
+                                        ${rewardBadge}
+                                    </div>
+                                    <p class="text-xs text-slate-300 leading-relaxed">${preset.subtitle}</p>
+                                </div>
                             </div>
-                            <div class="flex-shrink-0 ml-4">
+                            <div class="flex-shrink-0 w-full sm:w-auto sm:ml-2 flex sm:justify-end">
                                 ${btnHtml}
                             </div>
                         </article>
@@ -1391,19 +1431,119 @@
             setTimeout(() => { toast.classList.add("translate-x-full", "opacity-0"); setTimeout(() => toast.remove(), 300); }, 3800);
         }
 
+        // 🛡️ ตารางจับคู่คำนำหน้ารหัส (Prefix) สำหรับระบบเตือนกรอกผิดด่าน (รองรับ Unit 3–6)
+        const PREFIX_TO_MISSION = {
+            "U31": { id: "M01", label: "M01 (Unit 3.1: Fitness Plan)" },
+            "U32": { id: "M02", label: "M02 (Unit 3.2: Medical Advice)" },
+            "U33": { id: "M03", label: "M03 (Unit 3.3: Medical Breakthroughs)" },
+            "U34": { id: "M04", label: "M04 (Unit 3.4: Health & Writing)" },
+            "V03": { id: "V_U3", label: "V_U3 (บอสคำศัพท์ Unit 3)" },
+            "EX3": { id: "EXAM_U3", label: "EXAM_U3 (สอบเก็บคะแนน Unit 3)" },
+            "U41": { id: "M05", label: "M05 (Unit 4.1: Money Talks)" },
+            "U42": { id: "M06", label: "M06 (Unit 4.2: Spending Habits)" },
+            "U43": { id: "M07", label: "M07 (Unit 4.3: Market Trends)" },
+            "U44": { id: "M08", label: "M08 (Unit 4.4: Financial Problem)" },
+            "V04": { id: "V_U4", label: "V_U4 (บอสคำศัพท์ Unit 4)" },
+            "FUT": { id: "RAID_U4", label: "RAID_U4 (Team Raid: Future Snapshot)" },
+            "EX4": { id: "EXAM_U4", label: "EXAM_U4 (สอบเก็บคะแนน Unit 4)" },
+            "U51": { id: "M09", label: "M09 (Unit 5.1: Cultures Around the World)" },
+            "U52": { id: "M10", label: "M10 (Unit 5.2: Different Cultural Values)" },
+            "U53": { id: "M11", label: "M11 (Unit 5.3: Differences Between Culture)" },
+            "U54": { id: "M12", label: "M12 (Unit 5.4: Guide on the Dos and Don'ts)" },
+            "V05": { id: "V_U5", label: "V_U5 (บอสคำศัพท์ Unit 5)" },
+            "EX5": { id: "EXAM_U5", label: "EXAM_U5 (สอบเก็บคะแนน Unit 5)" },
+            "U61": { id: "M13", label: "M13 (Unit 6.1: Creative Destruction)" },
+            "U62": { id: "M14", label: "M14 (Unit 6.2: Art Debate & Passive Voice)" },
+            "U63": { id: "M15", label: "M15 (Unit 6.3: Polite Criticism)" },
+            "U64": { id: "M16", label: "M16 (Unit 6.4: Art Critique & Writing)" },
+            "V06": { id: "V_U6", label: "V_U6 (บอสคำศัพท์ Unit 6)" },
+            "EX6": { id: "EXAM_U6", label: "EXAM_U6 (สอบเก็บคะแนน Unit 6)" }
+        };
+
+        function getWrongMissionWarning(code, targetMissionId) {
+            const clean = (code || "").replace(/\s+/g, "").toUpperCase();
+            if (!clean) return null;
+            const prefixMatch = clean.match(/^([A-Z0-9]{3})-/);
+            if (!prefixMatch) return null;
+            const prefix = prefixMatch[1];
+            const owner = PREFIX_TO_MISSION[prefix];
+            if (owner && owner.id !== targetMissionId) {
+                return `⚠️ กรอกผิดด่าน! รหัสที่ขึ้นต้นด้วย <b>${prefix}-</b> เป็นของด่าน <b>${owner.label}</b> ไม่ใช่ของด่าน <b>${targetMissionId}</b> ครับ กรุณากดปิดแล้วไปกดส่งให้ตรงช่องด่านนะ`;
+            }
+            return null;
+        }
+
+        function fixLetterOToZero() {
+            const inp = document.getElementById("modal-passcode-input");
+            if (!inp) return;
+            inp.value = inp.value.replace(/[oO]/g, "0");
+            validatePasscodeLive();
+            showToast("เปลี่ยนตัว O เป็นเลขศูนย์ (0) ให้แล้วครับ", "info");
+        }
+
+        function validatePasscodeLive() {
+            const inp = document.getElementById("modal-passcode-input");
+            const warn = document.getElementById("modal-warning-msg");
+            const err = document.getElementById("modal-error-msg");
+            if (!inp || !warn) return;
+
+            const raw = inp.value.replace(/\s+/g, "").toUpperCase();
+            err.classList.add("hidden");
+
+            const wrongMsg = getWrongMissionWarning(raw, appState.activeModalMissionId);
+            if (wrongMsg) {
+                warn.innerHTML = wrongMsg;
+                warn.classList.remove("hidden");
+                return;
+            }
+
+            if (raw.includes("O")) {
+                warn.innerHTML = `💡 ตรวจพบตัวอักษร <b>O</b> — รหัสลับของระบบใช้ <b>เลขศูนย์ (0)</b> ไม่ใช่ตัว O นะครับ <button type="button" onclick="fixLetterOToZero()" class="ml-1.5 px-2 py-0.5 rounded bg-amber-500 text-black font-bold hover:bg-amber-400 transition">แก้เป็น 0 อัตโนมัติ</button>`;
+                warn.classList.remove("hidden");
+                return;
+            }
+
+            warn.classList.add("hidden");
+        }
+
+        async function pastePasscodeFromClipboard() {
+            const inp = document.getElementById("modal-passcode-input");
+            if (!inp) return;
+            try {
+                if (!navigator.clipboard || typeof navigator.clipboard.readText !== "function") {
+                    throw new Error("clipboard_unsupported");
+                }
+                const text = await navigator.clipboard.readText();
+                const cleaned = (text || "").replace(/\s+/g, "").toUpperCase();
+                if (!cleaned) {
+                    showToast("ยังไม่มีรหัสที่คัดลอกไว้ในคลิปบอร์ดครับ", "error");
+                    inp.focus();
+                    return;
+                }
+                inp.value = cleaned;
+                validatePasscodeLive();
+                showToast(`📋 วางรหัส ${cleaned} เรียบร้อยแล้ว!`, "success");
+            } catch (e) {
+                inp.focus();
+                showToast("แตะค้างที่ช่องกรอกแล้วกด 'วาง (Paste)' ได้เลยครับ", "info");
+            }
+        }
+
         function openMissionModal(mId) {
             appState.activeModalMissionId = mId;
             document.getElementById("modal-mission-id").textContent = mId;
-            document.getElementById("modal-mission-title").textContent = appState.missions.find(m=>m.missionId===mId)?.title;
+            document.getElementById("modal-mission-title").textContent = appState.missions.find(m=>m.missionId===mId)?.title || mId;
             
             const passInput = document.getElementById("modal-passcode-input");
             passInput.value = "";
-            passInput.type = "password";
-            document.getElementById("eye-icon-mission").innerHTML = "👁️";
+            passInput.type = "text";
+            document.getElementById("eye-icon-mission").innerHTML = "🙈";
             
+            document.getElementById("modal-warning-msg").classList.add("hidden");
             document.getElementById("modal-error-msg").classList.add("hidden");
             const modal = document.getElementById("mission-modal");
             modal.classList.remove("hidden"); modal.classList.add("flex");
+            setTimeout(() => passInput.focus(), 80);
         }
         
         function closeMissionModal() {
@@ -1414,12 +1554,32 @@
         // 🔒 ส่งรหัสไปตรวจสอบที่ Server-Side (Google Apps Script) ทั้งหมด ไม่เก็บสูตรไว้บนหน้าเว็บ
         async function submitMissionPasscode(e) {
             e.preventDefault();
-            const codeInput = document.getElementById("modal-passcode-input").value.trim().toUpperCase();
+            const passInput = document.getElementById("modal-passcode-input");
+            const codeInput = passInput.value.replace(/\s+/g, "").toUpperCase();
+            passInput.value = codeInput;
+
             const btn = document.getElementById("modal-submit-btn");
             const err = document.getElementById("modal-error-msg");
-            err.classList.add("hidden"); btn.disabled = true; btn.innerHTML = "กำลังตรวจสอบกับฐานข้อมูล...";
-            
+            err.classList.add("hidden");
+
             const mId = appState.activeModalMissionId;
+
+            // 🛡️ ดักเตือนกรอกผิดด่านก่อนยิงเข้าเซิร์ฟเวอร์
+            const wrongMsg = getWrongMissionWarning(codeInput, mId);
+            if (wrongMsg) {
+                err.innerHTML = wrongMsg;
+                err.classList.remove("hidden");
+                return;
+            }
+
+            // 🛡️ ดักเตือนกรณีพิมพ์ตัว O แทนเลข 0
+            if (codeInput.includes("O")) {
+                err.innerHTML = `⚠️ พบตัวอักษร <b>O</b> ในรหัส — รหัสลับใช้ <b>เลขศูนย์ (0)</b> ไม่ใช่ตัว O ครับ <button type="button" onclick="fixLetterOToZero()" class="ml-1.5 px-2 py-0.5 rounded bg-amber-500 text-black font-bold">แก้เป็น 0</button>`;
+                err.classList.remove("hidden");
+                return;
+            }
+
+            btn.disabled = true; btn.innerHTML = "กำลังตรวจสอบกับฐานข้อมูล...";
             
             try {
                 const res = await callPortalApi({ action: "submitMission", studentId: appState.user.studentId, missionId: mId, passcode: codeInput });
@@ -1427,10 +1587,11 @@
                     appState.user.totalXp = res.totalXp;
                     if(res.currentSkin) appState.user.currentSkin = res.currentSkin;
                     if(res.unlockedSkins) appState.user.unlockedSkins = res.unlockedSkins;
+                    if(res.offlineTasks) appState.user.offlineTasks = res.offlineTasks;
                     appState.missions = res.missions;
                     saveSession(); renderAllModules(); closeMissionModal();
                     
-                    if (mId === "V_U3" || mId === "V_U4" || mId === "V_U5" || mId.includes("EXAM")) {
+                    if (mId === "V_U3" || mId === "V_U4" || mId === "V_U5" || mId === "V_U6" || mId.includes("EXAM")) {
                          showToast("🎉 ยินดีด้วย! คุณได้รับกรอบโปรไฟล์ใหม่ ไปดูที่ตู้เสื้อผ้าได้เลย!", "success");
                     } else {
                          showToast(res.message, "success");
