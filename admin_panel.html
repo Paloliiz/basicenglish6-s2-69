@@ -242,6 +242,24 @@
                     </div>
                 </div>
 
+                <!-- Midterm Score & Remediation Card -->
+                <div id="stu-midterm-card" class="glass-card rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-cyan-500/35">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-cyan-950 border border-cyan-400/50 flex items-center justify-center text-2xl flex-shrink-0">📊</div>
+                        <div>
+                            <div class="text-[10px] font-scifi text-cyan-300">MIDTERM EXAM RESULT (อ33102)</div>
+                            <div class="flex items-center gap-2.5 flex-wrap mt-0.5">
+                                <span class="text-sm text-slate-300">คะแนนกลางภาค: <b id="stu-midterm-score" class="font-scifi text-lg text-amber-300">-</b></span>
+                                <span id="stu-midterm-badge" class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">-</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="adminSetMidtermRemed('ซ่อมผ่านแล้ว (ครูอนุมัติ)')" class="px-3.5 py-2 rounded-xl bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-400/50 text-xs font-bold text-emerald-100 transition">✅ ติ๊กซ่อมผ่านแล้ว</button>
+                        <button onclick="adminSetMidtermRemed('รอสอบซ่อม')" class="px-3.5 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-xs font-bold text-rose-200 transition">🔄 รีเซ็ตเป็นรอสอบซ่อม</button>
+                    </div>
+                </div>
+
                 <!-- Missions & Passcodes Table -->
                 <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -443,6 +461,7 @@
                     <button onclick="loadLiveLogs('VOICE')" id="lfilt-VOICE" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-cosmic-950 text-emerald-300 border border-emerald-500/40">🎙️ บอสคำศัพท์</button>
                     <button onclick="loadLiveLogs('MISSION')" id="lfilt-MISSION" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-cosmic-950 text-amber-300 border border-amber-500/40">⚡ กดรับ XP</button>
                     <button onclick="loadLiveLogs('REVIEW')" id="lfilt-REVIEW" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-cosmic-950 text-orange-300 border border-orange-500/40">🔥 ติวกลางภาค</button>
+                    <button onclick="loadLiveLogs('REMED')" id="lfilt-REMED" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-cosmic-950 text-cyan-300 border border-cyan-500/40">📝 สอบซ่อมกลางภาค</button>
                 </div>
                 <button onclick="loadLiveLogs(currentLogsFilter)" class="px-4 py-2 rounded-xl bg-cyan-900/70 hover:bg-cyan-800 border border-cyan-400/40 text-xs font-bold text-cyan-100 transition">
                     🔄 โหลดล่าสุด (60 แถว)
@@ -710,6 +729,25 @@
             document.getElementById("stu-level").textContent = lv;
             document.getElementById("stu-xp").textContent = s.totalXp;
 
+            const ms = s.midtermScore;
+            const mm = s.midtermMax || 20;
+            const rs = (s.remediationStatus || "").trim();
+            document.getElementById("stu-midterm-score").textContent = (ms !== null && ms !== undefined) ? `${ms} / ${mm}` : "ยังไม่ลงคะแนน";
+            const mb = document.getElementById("stu-midterm-badge");
+            if (rs.indexOf("ซ่อมผ่านแล้ว") !== -1) {
+                mb.className = "px-2.5 py-0.5 rounded-lg text-xs font-bold bg-cyan-950 border border-cyan-400/50 text-cyan-200";
+                mb.textContent = "✅ " + rs;
+            } else if (ms !== null && ms >= 10 && rs.indexOf("ขาดสอบ") === -1) {
+                mb.className = "px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-950 border border-emerald-400/50 text-emerald-300";
+                mb.textContent = "🏆 ผ่านเกณฑ์";
+            } else if (rs) {
+                mb.className = "px-2.5 py-0.5 rounded-lg text-xs font-bold bg-rose-950 border border-rose-500/50 text-rose-300";
+                mb.textContent = "⚠️ " + rs;
+            } else {
+                mb.className = "px-2.5 py-0.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-400";
+                mb.textContent = "-";
+            }
+
             renderInspectorMissionsTable();
             renderInspectorOfflineTasks();
             renderInspectorLogs();
@@ -820,6 +858,31 @@
                     await inspectStudentByQuery(s.studentId);
                 } else {
                     showToast(res.message || "อนุมัติไม่สำเร็จ", "error");
+                }
+            } catch (ex) {
+                showToast("เกิดข้อผิดพลาดในการเชื่อมต่อ", "error");
+            }
+        }
+
+        async function adminSetMidtermRemed(newStatus) {
+            if (!inspectedData || !inspectedData.student) return;
+            const s = inspectedData.student;
+            if (!confirm(`ยืนยันเปลี่ยนสถานะสอบซ่อมกลางภาคของ ${s.name} (${s.studentId})\nเป็น "${newStatus}" ใช่หรือไม่?`)) return;
+
+            showToast("กำลังอัปเดตสถานะกลางภาค...", "info");
+            try {
+                const res = await callApi({
+                    action: "adminUpdateMidtermStatus",
+                    adminId: adminCreds.adminId,
+                    adminPin: adminCreds.adminPin,
+                    studentId: s.studentId,
+                    remediationStatus: newStatus
+                });
+                if (res.status === "success") {
+                    showToast(res.message, "success");
+                    await inspectStudentByQuery(s.studentId);
+                } else {
+                    showToast(res.message || "อัปเดตไม่สำเร็จ", "error");
                 }
             } catch (ex) {
                 showToast("เกิดข้อผิดพลาดในการเชื่อมต่อ", "error");
@@ -940,16 +1003,18 @@
             const sumBar = document.getElementById("class-summary-bar");
 
             const avgXp = students.length ? Math.round(students.reduce((a, b) => a + b.totalXp, 0) / students.length) : 0;
+            const passedMid = students.filter(s => s.midtermScore !== null && s.midtermScore >= 10 && !(s.remediationStatus || "").includes("ขาดสอบ")).length;
+            const remedDone = students.filter(s => (s.remediationStatus || "").includes("ซ่อมผ่านแล้ว")).length;
             const passedU3 = students.filter(s => s.claimed.includes("EXAM_U3")).length;
             const passedU4 = students.filter(s => s.claimed.includes("EXAM_U4")).length;
             const passedU5 = students.filter(s => s.claimed.includes("EXAM_U5")).length;
 
             sumBar.innerHTML = `
                 <span class="px-3 py-1.5 rounded-xl bg-cosmic-950 border border-purple-500/30 text-slate-200">นักเรียน: <b class="text-cyan-300">${students.length}</b> คน</span>
+                <span class="px-3 py-1.5 rounded-xl bg-cosmic-950 border border-emerald-500/40 text-slate-200">กลางภาคผ่าน: <b class="text-emerald-300">${passedMid}/${students.length}</b></span>
+                <span class="px-3 py-1.5 rounded-xl bg-cosmic-950 border border-cyan-500/40 text-slate-200">ซ่อมผ่านแล้ว: <b class="text-cyan-300">${remedDone}</b> คน</span>
                 <span class="px-3 py-1.5 rounded-xl bg-cosmic-950 border border-purple-500/30 text-slate-200">XP เฉลี่ย: <b class="text-amber-300">${avgXp}</b></span>
-                <span class="px-3 py-1.5 rounded-xl bg-cosmic-950 border border-emerald-500/30 text-slate-200">เคลียร์ EXAM_U3: <b class="text-emerald-300">${passedU3}/${students.length}</b></span>
-                <span class="px-3 py-1.5 rounded-xl bg-cosmic-950 border border-emerald-500/30 text-slate-200">เคลียร์ EXAM_U4: <b class="text-emerald-300">${passedU4}/${students.length}</b></span>
-                <span class="px-3 py-1.5 rounded-xl bg-cosmic-950 border border-emerald-500/30 text-slate-200">เคลียร์ EXAM_U5: <b class="text-emerald-300">${passedU5}/${students.length}</b></span>
+                <span class="px-3 py-1.5 rounded-xl bg-cosmic-950 border border-slate-700 text-slate-300">U3:${passedU3} | U4:${passedU4} | U5:${passedU5}</span>
             `;
             sumBar.classList.remove("hidden");
 
@@ -957,24 +1022,37 @@
                 <tr class="border-b border-purple-500/30 text-purple-200">
                     <th class="py-2.5 px-2.5">รหัส</th>
                     <th class="py-2.5 px-2.5 min-w-[160px]">ชื่อ-สกุล</th>
+                    <th class="py-2.5 px-2 text-center whitespace-nowrap">กลางภาค</th>
+                    <th class="py-2.5 px-2 text-center whitespace-nowrap">สถานะซ่อม</th>
                     <th class="py-2.5 px-2 text-center">XP</th>
                     ${activeMissions.map(m => `<th class="py-2.5 px-1.5 text-center code-pill text-[10px]">${escapeHtml(m)}</th>`).join("")}
                 </tr>
             `;
 
-            tbody.innerHTML = students.map(s => `
+            tbody.innerHTML = students.map(s => {
+                const ms = s.midtermScore;
+                const rs = (s.remediationStatus || "").trim();
+                const isPass = ms !== null && ms >= 10 && !rs.includes("ขาดสอบ");
+                const isRem = rs.includes("ซ่อมผ่านแล้ว");
+                const midCls = isPass ? "text-emerald-300 font-bold" : "text-rose-300 font-bold";
+                const remBadge = isRem
+                    ? `<span class="px-1.5 py-0.5 rounded bg-cyan-950 border border-cyan-400/50 text-cyan-200 text-[10px] whitespace-nowrap">${escapeHtml(rs)}</span>`
+                    : (isPass ? `<span class="text-emerald-400 text-[10px]">ผ่าน ✓</span>` : `<span class="text-rose-400 text-[10px] whitespace-nowrap">${escapeHtml(rs || "รอซ่อม")}</span>`);
+                return `
                 <tr class="hover:bg-purple-950/35 transition">
                     <td class="py-2 px-2.5">
                         <button onclick="inspectStudentByQuery('${s.studentId}')" class="code-pill text-cyan-300 hover:underline font-bold">${s.studentId}</button>
                     </td>
                     <td class="py-2 px-2.5 text-slate-200 whitespace-nowrap">${escapeHtml(s.name)} <span class="text-[10px] text-slate-500">(${s.className})</span></td>
+                    <td class="py-2 px-2 text-center font-scifi ${midCls}">${ms !== null && ms !== undefined ? ms : "-"}</td>
+                    <td class="py-2 px-2 text-center">${remBadge}</td>
                     <td class="py-2 px-2 text-center font-scifi font-bold text-amber-300">${s.totalXp}</td>
                     ${activeMissions.map(m => {
                         const done = s.claimed.includes(m);
                         return `<td class="py-2 px-1.5 text-center">${done ? '<span class="text-emerald-400 font-bold">✓</span>' : '<span class="text-slate-700">·</span>'}</td>`;
                     }).join("")}
-                </tr>
-            `).join("");
+                </tr>`;
+            }).join("");
 
             document.getElementById("class-matrix-table").classList.remove("hidden");
             document.getElementById("btn-export-csv").disabled = false;
@@ -983,7 +1061,7 @@
         function exportClassCsv() {
             if (!currentClassData) return;
             const { className, activeMissions, students } = currentClassData;
-            const headers = ["Student_ID", "Name", "Class", "Total_XP", ...activeMissions];
+            const headers = ["Student_ID", "Name", "Class", "Midterm_Score", "Remediation_Status", "Total_XP", ...activeMissions];
             const lines = [headers.join(",")];
 
             students.forEach(s => {
@@ -991,6 +1069,8 @@
                     `"${s.studentId}"`,
                     `"${s.name.replace(/"/g, '""')}"`,
                     `"${s.className}"`,
+                    s.midtermScore !== null && s.midtermScore !== undefined ? s.midtermScore : "",
+                    `"${(s.remediationStatus || "").replace(/"/g, '""')}"`,
                     s.totalXp,
                     ...activeMissions.map(m => s.claimed.includes(m) ? "1" : "0")
                 ];
@@ -1010,7 +1090,7 @@
         // ================= TAB 3: LIVE LOGS FEED =================
         async function loadLiveLogs(filterType) {
             currentLogsFilter = filterType;
-            ["ALL", "EXAM", "VOICE", "MISSION", "REVIEW"].forEach(k => {
+            ["ALL", "EXAM", "VOICE", "MISSION", "REVIEW", "REMED"].forEach(k => {
                 const b = document.getElementById(`lfilt-${k}`);
                 if (!b) return;
                 if (k === filterType) b.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-purple-600 text-white shadow";
@@ -1044,6 +1124,8 @@
                     else if (l.details.includes("(ผ่าน)")) badgeCls = "bg-emerald-950 text-emerald-300 border border-emerald-500/40";
                     else if (l.details.includes("(ไม่ผ่าน)")) badgeCls = "bg-rose-950 text-rose-300 border border-rose-500/40";
                     else if (l.activityType === "MIDTERM_REVIEW") badgeCls = "bg-orange-950 text-orange-300 border border-orange-500/40";
+                    else if (l.activityType === "MIDTERM_REMED") badgeCls = "bg-cyan-950 text-cyan-200 border border-cyan-400/50";
+                    else if (l.activityType === "MIDTERM_REMED_TRY") badgeCls = "bg-rose-950 text-rose-200 border border-rose-400/50";
 
                     return `
                         <tr class="hover:bg-purple-950/25">

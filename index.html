@@ -342,6 +342,9 @@
                 </div>
             </section>
 
+            <!-- 🏆 MIDTERM RESULT & REMEDIATION BANNER -->
+            <section id="midterm-result-banner" class="hidden cosmic-card rounded-3xl p-5 sm:p-6 relative overflow-hidden"></section>
+
             <!-- MODULE: MISSIONS -->
             <section id="module-missions" class="module-section cosmic-card rounded-3xl p-5 sm:p-7 space-y-6">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -610,7 +613,7 @@
     <script>
         const API_URL = "https://script.google.com/macros/s/AKfycbyCUcYJFaTdqjR17Mopw4tcqKJdR99eGVvqIsP4eIOcQeKItN6uqriJo_Un8YbAmUnn/exec";
         // 🔄 Cache-Busting Version: หากมีการแก้ไขไฟล์ด่านย่อยในอนาคต เปลี่ยนเลขเวอร์ชันตรงนี้เพื่อบังคับเบราว์เซอร์เด็กโหลดไฟล์ใหม่
-        const APP_VERSION = "20261231";
+        const APP_VERSION = "20261231b";
 
         const SKIN_CATALOG = {
             "Skin01": { id: "Skin01", name: "Skin 01: Rookie", subtitle: "ชุดนักเรียนเขาฉกรรจ์วิทยาคม", unlockHint: "ปลดล็อกตั้งแต่เริ่มต้น", svg: `<img src="skin01.png" alt="Rookie" class="w-full h-full object-cover">` },
@@ -803,6 +806,11 @@
             window.open(`midterm_review.html?sid=${sid}&v=${APP_VERSION}`, '_blank');
         }
 
+        function openMidtermRemediation() {
+            const sid = appState.user ? appState.user.studentId : "GUEST";
+            window.open(`midterm_remediation.html?sid=${sid}&v=${APP_VERSION}`, '_blank');
+        }
+
         function openExamLobby() {
             const sid = appState.user ? appState.user.studentId : "GUEST";
             window.open(`exam_lobby.html?sid=${sid}&v=${APP_VERSION}`, '_blank');
@@ -966,8 +974,106 @@
         }
 
         function renderAllModules() {
-            renderProfileHeader(); renderMissionsGrid(); renderRightWidgets(); renderWardrobeItems(); renderQuestLog();
+            renderProfileHeader(); renderMidtermResultBanner(); renderMissionsGrid(); renderRightWidgets(); renderWardrobeItems(); renderQuestLog();
             checkUnit3Completion(); 
+        }
+
+        // ==========================================
+        // 🏆 การ์ดประกาศผลสอบกลางภาค + ปุ่มสอบซ่อมออนไลน์ (เกณฑ์ 80%)
+        // ==========================================
+        function renderMidtermResultBanner() {
+            const banner = document.getElementById("midterm-result-banner");
+            if (!banner || !appState.user) return;
+
+            const u = appState.user;
+            const hasScore = u.midtermScore !== null && u.midtermScore !== undefined && u.midtermScore !== "";
+            const rStatus = (u.remediationStatus || "").trim();
+
+            // ซ่อนถ้ายังไม่มีข้อมูลผลสอบ (เช่น บัญชี Admin)
+            if (!hasScore && !rStatus) {
+                banner.classList.add("hidden");
+                return;
+            }
+
+            const scoreNum = hasScore ? Number(u.midtermScore) : 0;
+            const maxNum = Number(u.midtermMax) || 20;
+            const isRemedPassed = rStatus.indexOf("ซ่อมผ่านแล้ว") !== -1;
+            const isAbsent = rStatus.indexOf("ขาดสอบ") !== -1;
+            const isPassedOriginal = hasScore && scoreNum >= 10 && !isAbsent;
+
+            banner.classList.remove("hidden");
+
+            if (isPassedOriginal) {
+                banner.className = "cosmic-card rounded-3xl p-5 sm:p-6 relative overflow-hidden border-emerald-400/60 bg-gradient-to-r from-emerald-950/60 via-cosmic-900/90 to-cosmic-900/95";
+                banner.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 rounded-2xl bg-emerald-900/70 border border-emerald-400/60 flex items-center justify-center text-3xl flex-shrink-0 shadow-[0_0_20px_rgba(16,185,129,0.35)]">🏆</div>
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-900/80 border border-emerald-400/50 text-[10px] font-scifi text-emerald-200">MIDTERM RESULT • อ33102</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">✅ ผ่านเกณฑ์</span>
+                                </div>
+                                <h3 class="text-base sm:text-lg font-bold text-white mt-1">ยินดีด้วย! คุณสอบผ่านเกณฑ์กลางภาคเรียบร้อยแล้ว</h3>
+                                <p class="text-xs text-slate-300">เกณฑ์ผ่านครึ่งหนึ่ง (10/${maxNum} คะแนน • ปัดเศษ 0.5 ขึ้นตามหลักคณิตศาสตร์)</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-center sm:justify-end gap-3 bg-black/45 px-5 py-3 rounded-2xl border border-emerald-400/40 flex-shrink-0">
+                            <div class="text-center">
+                                <div class="text-[10px] font-scifi text-emerald-300">SCORE</div>
+                                <div class="font-scifi text-2xl sm:text-3xl font-black text-amber-300">${scoreNum} <span class="text-sm text-slate-400">/ ${maxNum}</span></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (isRemedPassed) {
+                banner.className = "cosmic-card rounded-3xl p-5 sm:p-6 relative overflow-hidden border-cyan-400/60 bg-gradient-to-r from-cyan-950/60 via-cosmic-900/90 to-emerald-950/50";
+                banner.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 rounded-2xl bg-cyan-900/70 border border-cyan-400/60 flex items-center justify-center text-3xl flex-shrink-0 shadow-[0_0_20px_rgba(56,189,248,0.35)]">🎓</div>
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-cyan-900/80 border border-cyan-400/50 text-[10px] font-scifi text-cyan-200">MIDTERM RESULT • อ33102</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-bold">✅ ${rStatus}</span>
+                                </div>
+                                <h3 class="text-base sm:text-lg font-bold text-white mt-1">สอบซ่อมกลางภาคผ่านเกณฑ์ 80% เรียบร้อยแล้ว!</h3>
+                                <p class="text-xs text-slate-300">คะแนนสอบเดิม: <b>${scoreNum}/${maxNum}</b> → อัปเดตสถานะเป็นผ่านเกณฑ์ซ่อมกลางภาคในระบบแล้ว</p>
+                            </div>
+                        </div>
+                        <div class="px-4 py-2.5 rounded-2xl bg-emerald-950/80 border border-emerald-400/50 text-center flex-shrink-0">
+                            <div class="text-[10px] font-scifi text-emerald-300">STATUS</div>
+                            <div class="text-sm font-bold text-emerald-200 mt-0.5">ผ่านซ่อมแล้ว ✓</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                banner.className = "cosmic-card rounded-3xl p-5 sm:p-6 relative overflow-hidden border-rose-500/65 bg-gradient-to-r from-rose-950/65 via-cosmic-900/90 to-purple-950/60";
+                banner.innerHTML = `
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="flex items-start sm:items-center gap-4">
+                            <div class="w-14 h-14 rounded-2xl bg-rose-900/75 border border-rose-400/60 flex items-center justify-center text-3xl flex-shrink-0 shadow-[0_0_20px_rgba(244,63,94,0.35)]">📢</div>
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-rose-900/80 border border-rose-400/50 text-[10px] font-scifi text-rose-200">MIDTERM RESULT • อ33102</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold">⚠️ ${isAbsent ? "ขาดสอบกลางภาค" : "ยังไม่ผ่านเกณฑ์ (รอสอบซ่อม)"}</span>
+                                </div>
+                                <h3 class="text-base sm:text-lg font-bold text-white">
+                                    ผลสอบกลางภาคของคุณ: <span class="font-scifi text-rose-300">${isAbsent ? "ขาดสอบ (0/20)" : `${scoreNum} / ${maxNum} คะแนน`}</span>
+                                </h3>
+                                <p class="text-xs text-slate-300 leading-relaxed">
+                                    เกณฑ์ผ่านคือ 10/${maxNum} คะแนน — กรุณากดปุ่มสอบซ่อมกลางภาคออนไลน์ด้านข้างให้ได้ <b class="text-emerald-300">80% ขึ้นไป (16/20)</b> พร้อมตอบคำถามวัดความเข้าใจสุดท้ายเพื่อปรับสถานะผ่านครับ
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-2 flex-shrink-0 w-full md:w-auto">
+                            <button onclick="openMidtermRemediation()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-rose-600 via-fuchsia-600 to-purple-600 hover:brightness-110 border border-rose-300/60 text-white font-bold text-xs sm:text-sm shadow-[0_0_20px_rgba(244,63,94,0.45)] transition whitespace-nowrap">
+                                📝 เข้าสอบซ่อมกลางภาคออนไลน์ (80%)
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
         }
 
         // ==========================================

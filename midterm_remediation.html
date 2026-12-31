@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Midterm Online Remediation (80% Pass) | PARALLEL DIMENSION</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Orbitron:wght@500;700;900&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                        scifi: ['Orbitron', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    },
+                    colors: {
+                        cosmic: { 950: '#070510', 900: '#0d091d', 800: '#150f2e', 700: '#211844' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070510;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(244, 63, 94, 0.16) 0%, transparent 45%),
+                radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.18) 0%, transparent 45%),
+                radial-gradient(circle at 50% 88%, rgba(56, 189, 248, 0.12) 0%, transparent 45%);
+            background-attachment: fixed;
+            color: #f1f5f9;
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        input, textarea { user-select: text; -webkit-user-select: text; }
+        .glass-panel {
+            background: linear-gradient(145deg, rgba(21, 15, 46, 0.92), rgba(11, 7, 25, 0.96));
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            box-shadow: 0 10px 36px rgba(0, 0, 0, 0.55), inset 0 0 22px rgba(168, 85, 247, 0.08);
+            backdrop-filter: blur(12px);
+        }
+        .btn-portal {
+            background: linear-gradient(90deg, #e11d48 0%, #9333ea 55%, #0284c7 100%);
+            background-size: 200% auto;
+            color: #ffffff;
+            box-shadow: 0 0 18px rgba(168, 85, 247, 0.45);
+            transition: all 0.25s ease;
+        }
+        .btn-portal:hover:not(:disabled) {
+            background-position: right center;
+            transform: translateY(-2px);
+            box-shadow: 0 0 24px rgba(56, 189, 248, 0.6);
+        }
+        .btn-portal:disabled {
+            background: #1e293b;
+            color: #64748b;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+        .choice-btn {
+            background: rgba(15, 23, 42, 0.78);
+            border: 1.5px solid rgba(148, 163, 184, 0.3);
+            transition: all 0.18s ease;
+            text-align: left;
+        }
+        .choice-btn:hover:not(:disabled) {
+            border-color: #c084fc;
+            background: rgba(168, 85, 247, 0.14);
+        }
+        .choice-btn.selected {
+            background: rgba(168, 85, 247, 0.26);
+            border-color: #e879f9;
+            box-shadow: 0 0 16px rgba(192, 132, 252, 0.4);
+            color: #ffffff;
+        }
+        .choice-correct {
+            background: rgba(16, 185, 129, 0.22) !important;
+            border-color: #34d399 !important;
+            color: #ecfdf5 !important;
+        }
+        .choice-wrong {
+            background: rgba(244, 63, 94, 0.22) !important;
+            border-color: #f43f5e !important;
+            color: #fff1f2 !important;
+        }
+        .code-mono {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: slashed-zero;
+            letter-spacing: 0.08em;
+        }
+        .score-circle {
+            width: 132px;
+            height: 132px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            border: 8px solid #334155;
+        }
+        .score-pass {
+            border-color: #34d399;
+            color: #34d399;
+            box-shadow: 0 0 24px rgba(52, 211, 153, 0.4);
+        }
+        .score-fail {
+            border-color: #f43f5e;
+            color: #f43f5e;
+            box-shadow: 0 0 24px rgba(244, 63, 94, 0.4);
+        }
+        .alert-overlay {
+            background: rgba(0, 0, 0, 0.92);
+            backdrop-filter: blur(6px);
+            z-index: 9999;
+        }
+        .fade-in { animation: fadeIn 0.35s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="p-4 sm:p-6 lg:p-8 flex flex-col items-center justify-center selection:bg-purple-500 selection:text-white">
+
+    <!-- TOAST -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <div class="max-w-3xl w-full space-y-5">
+
+        <!-- TOP BAR -->
+        <header class="glass-panel rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-600/80 to-purple-600/70 border border-rose-300/60 flex items-center justify-center text-2xl shadow-[0_0_18px_rgba(244,63,94,0.4)] flex-shrink-0">
+                    📝
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="px-2 py-0.5 rounded-full bg-rose-950 border border-rose-400/50 text-[10px] font-scifi text-rose-200">MIDTERM REMEDIATION • อ33102</span>
+                        <span id="header-sid-badge" class="code-mono px-2 py-0.5 rounded-full bg-purple-950 border border-purple-400/40 text-[10px] text-purple-200">ID: GUEST</span>
+                    </div>
+                    <h1 class="font-scifi text-base sm:text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-rose-200 via-purple-200 to-cyan-200">
+                        สอบซ่อมกลางภาคออนไลน์ ม.6
+                    </h1>
+                </div>
+            </div>
+            <button onclick="window.location.href='index.html'" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 transition whitespace-nowrap">
+                ⬅️ Dashboard
+            </button>
+        </header>
+
+        <!-- ======================================================= -->
+        <!-- SCREEN 1: VERIFY & LOBBY                                -->
+        <!-- ======================================================= -->
+        <section id="screen-lobby" class="glass-panel rounded-3xl p-6 sm:p-8 space-y-6 fade-in">
+            <div class="text-center space-y-2">
+                <div class="text-5xl">🎯</div>
+                <h2 class="font-scifi text-2xl sm:text-3xl font-black text-white">MIDTERM REMEDIATION</h2>
+                <p class="text-xs sm:text-sm text-slate-300">ภาษาอังกฤษพื้นฐาน (อ33102) • ห้อง ม.6/1 – ม.6/4 • ครอบคลุม Unit 3 – Unit 5</p>
+            </div>
+
+            <!-- Student Lookup Box -->
+            <div class="max-w-md mx-auto space-y-3">
+                <label class="block text-xs font-medium text-purple-200 text-center">กรอกรหัสนักเรียน 5 หลักเพื่อตรวจสอบสิทธิ์สอบซ่อม</label>
+                <div class="flex gap-2">
+                    <input type="text" id="sid-input" placeholder="เช่น 11703"
+                        class="code-mono flex-grow px-4 py-3 rounded-xl bg-cosmic-950 border-2 border-purple-500/50 text-center text-amber-300 text-lg focus:outline-none focus:border-cyan-400">
+                    <button id="btn-check-sid" onclick="checkEligibility()" class="px-5 py-3 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-white text-xs sm:text-sm font-bold whitespace-nowrap transition">
+                        🔍 ตรวจสิทธิ์
+                    </button>
+                </div>
+                <p id="lobby-error" class="hidden text-xs text-rose-400 text-center"></p>
+            </div>
+
+            <!-- Eligibility Result Banner -->
+            <div id="eligibility-box" class="hidden rounded-2xl p-4 sm:p-5 border text-sm space-y-3 fade-in"></div>
+
+            <!-- Rules Box -->
+            <div class="bg-cosmic-950/85 border border-rose-500/35 rounded-2xl p-4 sm:p-5 text-xs sm:text-sm text-slate-300 space-y-2">
+                <p class="font-bold text-rose-300">🚨 กฎกติกาการสอบซ่อมกลางภาคออนไลน์ (อ่านให้ครบก่อนเริ่ม):</p>
+                <p>1. <b>จำนวนข้อสอบ & เวลา:</b> 20 ข้อ (Unit 3–5) เวลา <b>20 นาที</b> สุ่มลำดับข้อและตัวเลือกทุกครั้ง</p>
+                <p>2. <b>เกณฑ์การผ่าน:</b> ต้องได้คะแนน <b class="text-emerald-400">80% ขึ้นไป (16/20 ข้อขึ้นไป)</b> หากไม่ถึงสามารถทบทวนและทำใหม่ได้</p>
+                <p>3. <b>ด่านวัดความเข้าใจสุดท้าย (Final Checkpoint):</b> เมื่อทำข้อสอบถึง 80% แล้ว ระบบจะมี <b>คำถามวัดความเข้าใจเชิงหลักการ 1 ข้อ + เขียนสรุปความเข้าใจสั้นๆ</b> ก่อนยืนยันส่งคะแนนให้ครู</p>
+                <p>4. <b>ระบบป้องกันการโกง:</b> ห้ามสลับแอปหรือพับหน้าจอระหว่างทำข้อสอบ (ครบ 3 Warnings ยุติการสอบทันที)</p>
+            </div>
+
+            <!-- Quick Review Accordion -->
+            <details class="bg-cosmic-950/80 border border-cyan-500/35 rounded-2xl p-4 text-xs sm:text-sm">
+                <summary class="cursor-pointer font-bold text-cyan-300 select-none">📘 คลิกเปิดสรุปทบทวนด่วนก่อนสอบซ่อม (Unit 3 – Unit 5)</summary>
+                <div class="mt-3 pt-3 border-t border-cyan-500/20 space-y-3 text-slate-200 leading-relaxed">
+                    <div>
+                        <p class="font-bold text-emerald-300">Unit 3: Health & Future Forms</p>
+                        <p>• <b>will + V.1</b>: ตัดสินใจทันที / สัญญา (<i>I promise I will call</i>) | <b>be going to + V.1</b>: วางแผนไว้แล้ว / มีหลักฐานชัด (<i>Look at those dark clouds! It is going to rain</i>)</p>
+                        <p>• <b>Present Continuous (is/am/are + V.ing)</b>: นัดหมายแน่นอนมีเวลาชัด (<i>We are meeting at 10 AM</i>)</p>
+                        <p>• <b>Future Perfect (will have + V.3)</b>: ทำเสร็จสมบูรณ์ก่อนเวลาในอนาคต มักมีคำว่า <i>By + เวลา</i> (<i>By next year, scientists will have developed...</i>)</p>
+                    </div>
+                    <div>
+                        <p class="font-bold text-amber-300">Unit 4: Money & Conditionals (If-Clauses)</p>
+                        <p>• <b>Type 1 (เป็นไปได้ในอนาคต):</b> <i>If + Present Simple (V.1), will + V.1</i></p>
+                        <p>• <b>Type 2 (สมมติไม่เป็นจริงในปัจจุบัน):</b> <i>If + Past Simple (V.2 / were), would + V.1</i> (เช่น <i>If I were you, I would save money.</i>)</p>
+                    </div>
+                    <div>
+                        <p class="font-bold text-sky-300">Unit 5: Culture, Comparatives & Bare Infinitives</p>
+                        <p>• <b>Double Comparatives (ยิ่ง...ก็ยิ่ง...):</b> <i>The + ขั้นกว่า, the + ขั้นกว่า</i> (เช่น <i>The longer I watch, the happier I feel.</i>) | ขั้นสุดเน้นย้ำใช้ <b>by far the best</b></p>
+                        <p>• <b>Bare Infinitives (V.1 ไม่เติม to):</b> ใช้หลัง <i>make/let, hear/see, should/must, would rather, why not, don't</i> (เช่น <i>made him apologize, why not visit, would rather watch</i>)</p>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Start Button -->
+            <div class="text-center">
+                <button id="btn-start-exam" onclick="startRemediationExam()" disabled class="btn-portal w-full max-w-md py-3.5 rounded-2xl font-bold text-sm sm:text-base">
+                    🚀 ยอมรับกฎ และเริ่มทำข้อสอบซ่อมกลางภาค (20 ข้อ)
+                </button>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- SCREEN 2: REMEDIATION EXAM (20 QUESTIONS)               -->
+        <!-- ======================================================= -->
+        <section id="screen-exam" class="hidden glass-panel rounded-3xl p-5 sm:p-8 space-y-5 fade-in">
+            <div class="flex items-end justify-between border-b border-purple-500/30 pb-4">
+                <div>
+                    <p id="q-unit-tag" class="text-[11px] font-scifi text-cyan-300">UNIT 3 • HEALTH & FUTURE</p>
+                    <h2 id="q-counter" class="text-lg sm:text-xl font-bold text-white">Question 1 / 20</h2>
+                </div>
+                <div class="text-right">
+                    <div class="text-[10px] text-slate-400 font-scifi">TIME LEFT</div>
+                    <div id="timer-display" class="font-scifi text-xl font-bold text-rose-400">20:00</div>
+                </div>
+            </div>
+
+            <!-- Progress + Warnings -->
+            <div class="space-y-2">
+                <div class="w-full h-2.5 bg-cosmic-950 rounded-full overflow-hidden border border-purple-500/30">
+                    <div id="exam-progress-bar" class="h-full bg-gradient-to-r from-rose-500 via-purple-500 to-cyan-400 transition-all duration-300" style="width: 5%"></div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-slate-400">
+                    <span>เกณฑ์ผ่าน: <b class="text-emerald-400">80% (16/20)</b></span>
+                    <div class="flex items-center gap-1.5">
+                        <span>Warnings:</span>
+                        <span id="strike-1" class="w-2.5 h-2.5 rounded-full bg-slate-700 inline-block"></span>
+                        <span id="strike-2" class="w-2.5 h-2.5 rounded-full bg-slate-700 inline-block"></span>
+                        <span id="strike-3" class="w-2.5 h-2.5 rounded-full bg-slate-700 inline-block"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Box -->
+            <div class="bg-cosmic-950/90 border border-purple-500/35 rounded-2xl p-5 sm:p-6 min-h-[110px] flex items-center">
+                <p id="question-text" class="text-base sm:text-lg text-white leading-relaxed w-full"></p>
+            </div>
+
+            <!-- Choices -->
+            <div id="choices-container" class="space-y-2.5"></div>
+
+            <div class="flex justify-end pt-2">
+                <button id="btn-next" onclick="submitAnswerAndNext()" disabled class="btn-portal px-8 py-3 rounded-xl font-bold text-sm">
+                    ข้อต่อไป ➡️
+                </button>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- SCREEN 3A: FAIL / RETRY SCREEN (< 80%)                  -->
+        <!-- ======================================================= -->
+        <section id="screen-fail" class="hidden glass-panel rounded-3xl p-6 sm:p-8 text-center space-y-5 fade-in">
+            <div id="fail-icon" class="text-6xl">📚</div>
+            <div>
+                <h2 id="fail-title" class="font-scifi text-2xl sm:text-3xl font-black text-rose-400">NOT PASSED YET</h2>
+                <p id="fail-desc" class="text-sm text-slate-300 mt-1">คะแนนยังไม่ถึงเกณฑ์ 80% (16/20) ลองดูจุดที่พลาดแล้วสอบใหม่ได้เลยครับ</p>
+            </div>
+
+            <div class="bg-cosmic-950/85 border border-rose-500/35 rounded-2xl p-5 max-w-md mx-auto space-y-3">
+                <div class="score-circle score-fail">
+                    <span id="fail-score-main" class="text-2xl font-black">0/20</span>
+                    <span id="fail-score-pct" class="text-xs font-scifi">0%</span>
+                </div>
+                <div id="fail-unit-breakdown" class="grid grid-cols-3 gap-2 text-xs pt-2"></div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row justify-center gap-3 max-w-md mx-auto">
+                <button onclick="retryExam()" class="btn-portal flex-1 py-3.5 rounded-xl font-bold text-sm">
+                    🔄 ทบทวนและสอบซ่อมอีกครั้ง
+                </button>
+                <button onclick="window.location.href='index.html'" class="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-bold text-white transition">
+                    🏠 กลับ Dashboard
+                </button>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- SCREEN 3B: FINAL UNDERSTANDING CHECKPOINT (>= 80% PASS) -->
+        <!-- ======================================================= -->
+        <section id="screen-checkpoint" class="hidden glass-panel rounded-3xl p-6 sm:p-8 space-y-6 fade-in border-emerald-400/50">
+            <div class="text-center space-y-2 border-b border-emerald-500/30 pb-5">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-950 border border-emerald-400/60 text-xs font-bold text-emerald-300">
+                    ✅ ผ่านเกณฑ์ข้อสอบ 80% แล้ว! (<span id="cp-score-badge">16/20 • 80%</span>)
+                </div>
+                <h2 class="font-scifi text-xl sm:text-2xl font-black text-white">🧠 ด่านสุดท้าย: วัดความเข้าใจก่อนส่งคะแนน</h2>
+                <p class="text-xs sm:text-sm text-slate-300">
+                    เพื่อยืนยันว่านักเรียนเข้าใจหลักการจริง (ไม่ได้เดา) กรุณาตอบ <b>คำถามเชิงวิเคราะห์ 1 ข้อ</b> และ <b>เขียนสรุปสั้นๆ</b> เพื่อบันทึกผลสอบซ่อมผ่านเข้าระบบให้ครูครับ
+                </p>
+            </div>
+
+            <!-- Part 1: Conceptual Reasoning Question -->
+            <div class="bg-cosmic-950/90 border border-cyan-500/40 rounded-2xl p-5 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="px-2.5 py-1 rounded-lg bg-cyan-950 border border-cyan-400/50 text-[11px] font-bold text-cyan-200">ส่วนที่ 1: คำถามวัดความเข้าใจเชิงหลักการ (ต้องตอบถูก)</span>
+                    <span id="cp-q-status" class="text-xs font-bold text-amber-300">⏳ รอตอบ</span>
+                </div>
+                <p id="cp-question-text" class="text-sm sm:text-base font-bold text-white leading-relaxed"></p>
+                <div id="cp-choices" class="space-y-2.5"></div>
+                <div id="cp-feedback" class="hidden p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed"></div>
+                <div class="flex justify-end">
+                    <button id="btn-cp-retry" onclick="loadNextCheckpointQuestion()" class="hidden px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition">
+                        🔄 ลองคำถามวัดความเข้าใจข้อใหม่
+                    </button>
+                </div>
+            </div>
+
+            <!-- Part 2: Self-Reflection -->
+            <div class="bg-cosmic-950/90 border border-purple-500/40 rounded-2xl p-5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <label for="cp-reflection" class="text-xs sm:text-sm font-bold text-purple-200">
+                        ส่วนที่ 2: สรุปความเข้าใจของตนเอง (ส่งให้ครูอ่านประกอบการอนุมัติ)
+                    </label>
+                    <span id="cp-char-count" class="text-[11px] code-mono text-slate-400">0 / 15+ ตัวอักษร</span>
+                </div>
+                <p class="text-xs text-slate-400">
+                    พิมพ์สั้นๆ 1–2 ประโยค (ภาษาไทยหรืออังกฤษ) ว่าจากการสอบซ่อมครั้งนี้ นักเรียนได้ทบทวนเรื่องอะไร และเข้าใจหลักการจุดไหนเพิ่มขึ้นบ้าง?
+                </p>
+                <textarea id="cp-reflection" rows="3" oninput="updateSubmitReadyState()"
+                    placeholder="เช่น ได้ทบทวนเรื่อง If-Clause Type 2 ว่าต้องใช้ If + V.2 คู่กับ would + V.1 และ Bare Infinitive หลัง made/should ไม่ต้องเติม to ครับ"
+                    class="w-full px-4 py-3 rounded-xl bg-black/70 border border-purple-500/40 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"></textarea>
+            </div>
+
+            <div id="cp-submit-error" class="hidden p-3 rounded-xl bg-rose-950/85 border border-rose-500/50 text-xs text-rose-200 text-center"></div>
+
+            <button id="btn-final-submit" onclick="submitRemediationResult()" disabled class="btn-portal w-full py-4 rounded-2xl font-bold text-sm sm:text-base">
+                ✅ ยืนยันความเข้าใจ และส่งผลสอบซ่อมกลางภาคให้ครู
+            </button>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- SCREEN 4: OFFICIAL SUCCESS RECEIPT                      -->
+        <!-- ======================================================= -->
+        <section id="screen-success" class="hidden glass-panel rounded-3xl p-6 sm:p-8 text-center space-y-6 fade-in border-emerald-400/60">
+            <div class="text-6xl">🎉</div>
+            <div class="space-y-1.5">
+                <h2 class="font-scifi text-2xl sm:text-3xl font-black text-emerald-400">REMEDIATION PASSED!</h2>
+                <p class="text-sm text-slate-200">บันทึกผลการสอบซ่อมกลางภาคผ่านเกณฑ์ 80% เรียบร้อยแล้ว</p>
+            </div>
+
+            <div class="max-w-md mx-auto bg-emerald-950/45 border-2 border-emerald-400/60 rounded-2xl p-5 text-left text-xs sm:text-sm space-y-2 shadow-[0_0_25px_rgba(16,185,129,0.2)]">
+                <div class="flex justify-between"><span class="text-slate-400">นักเรียน:</span><b id="rec-student" class="text-white">-</b></div>
+                <div class="flex justify-between"><span class="text-slate-400">คะแนนสอบซ่อม:</span><b id="rec-score" class="text-emerald-300 font-scifi">-</b></div>
+                <div class="flex justify-between"><span class="text-slate-400">ด่านวัดความเข้าใจ:</span><b class="text-cyan-300">ผ่านการตรวจสอบ ✓</b></div>
+                <div class="flex justify-between"><span class="text-slate-400">สถานะในฐานข้อมูล:</span><b id="rec-status" class="text-amber-300">ซ่อมผ่านแล้ว</b></div>
+                <div class="pt-2 border-t border-emerald-500/25 text-[11px] text-slate-300">
+                    <b>สรุปที่ส่งให้ครู:</b> <span id="rec-reflection" class="italic text-emerald-100">-</span>
+                </div>
+            </div>
+
+            <p class="text-xs text-slate-400">💡 แนะนำแคปหน้าจอใบเสร็จนี้เก็บไว้เป็นหลักฐานด้วยนะครับ และเมื่อกลับไปหน้า Dashboard สถานะกลางภาคจะอัปเดตอัตโนมัติ</p>
+
+            <button onclick="window.location.href='index.html'" class="btn-portal px-8 py-3.5 rounded-2xl font-bold text-sm">
+                🏠 กลับสู่หน้า Dashboard
+            </button>
+        </section>
+
+        <footer class="text-center text-[11px] text-slate-500 pb-4">
+            PARALLEL DIMENSION • English Department, Khaochakan Wittayakhom School
+        </footer>
+    </div>
+
+    <!-- WARNING OVERLAY -->
+    <div id="warning-overlay" class="fixed inset-0 alert-overlay hidden flex-col items-center justify-center text-center p-6">
+        <span class="text-6xl mb-4">🚨</span>
+        <h1 class="font-scifi text-3xl font-black text-rose-500 mb-2">SYSTEM WARNING!</h1>
+        <p class="text-white text-base sm:text-lg mb-2">ตรวจพบการสลับหน้าจอ หรือพับหน้าต่างเบราว์เซอร์ระหว่างสอบซ่อม!</p>
+        <p id="warning-count-text" class="text-rose-400 font-bold mb-8">คุณถูกบันทึกความผิดครั้งที่ 1/3</p>
+        <button onclick="resumeExam()" class="px-8 py-3 rounded-xl font-bold bg-white text-black hover:bg-slate-200">กลับไปทำข้อสอบเดี๋ยวนี้</button>
+    </div>
+
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbyCUcYJFaTdqjR17Mopw4tcqKJdR99eGVvqIsP4eIOcQeKItN6uqriJo_Un8YbAmUnn/exec";
+        const PASS_SCORE = 16; // 80% of 20
+        const EXAM_SECONDS = 1200; // 20 นาที
+
+        // Anti-Cheat during active exam
+        document.addEventListener("contextmenu", e => { if (isExamActive) e.preventDefault(); });
+        document.addEventListener("copy", e => { if (isExamActive) e.preventDefault(); });
+        document.addEventListener("keydown", e => {
+            if (isExamActive && (e.key === "F12" || (e.ctrlKey && e.shiftKey && e.key === "I"))) e.preventDefault();
+        });
+
+        // ================= REMEDIATION QUESTION BANK (20 ITEMS: U3=7, U4=7, U5=6) =================
+        const REMED_BANK = [
+            // Unit 3: Health, Fitness & Future Forms (7 items)
+            { u: "Unit 3", q: "Look at those thick black clouds in the sky! It ________ rain heavily very soon.", c: ["is going to", "will have", "rains", "was going to"], a: "is going to" },
+            { u: "Unit 3", q: "Don't worry about your prescription—I promise I ________ pick it up from the pharmacy for you.", c: ["will", "am going to", "picking", "have picked"], a: "will" },
+            { u: "Unit 3", q: "We ________ the fitness trainer tomorrow at 4:00 PM. We already booked the session.", c: ["are meeting", "meet", "will have met", "met"], a: "are meeting" },
+            { u: "Unit 3", q: "By the end of next year, medical researchers ________ a new pill to treat hearing loss.", c: ["will have developed", "develop", "are developing", "developed"], a: "will have developed" },
+            { u: "Unit 3", q: "Having a balanced diet is ________ if you want to maintain strong muscles and good health.", c: ["crucial", "poisonous", "artificial", "anxious"], a: "crucial" },
+            { u: "Unit 3", q: "The doctor advised him to avoid ________ ingredients and eat more fresh vegetables.", c: ["artificial", "valid", "gradual", "practical"], a: "artificial" },
+            { u: "Unit 3", q: "Many patients feel ________ before surgery, so VR therapy helps them stay calm.", c: ["anxiety", "treatment", "balance", "needle"], a: "anxiety" },
+
+            // Unit 4: Money, Spending & Conditionals (7 items)
+            { u: "Unit 4", q: "If you set aside a percentage of your income now, you ________ enough money to spend later.", c: ["will have", "would have", "had", "having"], a: "will have" },
+            { u: "Unit 4", q: "If she ________ enough money this month, she will open a college savings account.", c: ["saves", "saved", "will save", "would save"], a: "saves" },
+            { u: "Unit 4", q: "If I ________ a millionaire, I would build a free hospital for my hometown.", c: ["were", "am", "will be", "have been"], a: "were" },
+            { u: "Unit 4", q: "What would you do if you ________ your debit card while traveling abroad?", c: ["lost", "lose", "will lose", "losing"], a: "lost" },
+            { u: "Unit 4", q: "You should always ________ your daily spending so you don't run out of money.", c: ["keep track of", "withdraw from", "charge for", "panic about"], a: "keep track of" },
+            { u: "Unit 4", q: "During an economic ________, many businesses struggle and consumers spend less.", c: ["recession", "allowance", "guidance", "obsession"], a: "recession" },
+            { u: "Unit 4", q: "Calculating the ________ helps consumers evaluate whether cheap fast-fashion clothes are truly a good deal.", c: ["cost-per-wear", "interest rate", "debit card", "allowance"], a: "cost-per-wear" },
+
+            // Unit 5: Culture, Comparatives & Bare Infinitives (6 items)
+            { u: "Unit 5", q: "The ________ I learn about different cultures, the more respectful I become.", c: ["more", "most", "much", "many"], a: "more" },
+            { u: "Unit 5", q: "Although the international school was more expensive, it was ________ the best choice for her.", c: ["by far", "more", "most", "very"], a: "by far" },
+            { u: "Unit 5", q: "The teacher made him ________ for making a rude comment about his classmate's accent.", c: ["apologize", "to apologize", "apologizing", "apologized"], a: "apologize" },
+            { u: "Unit 5", q: "If you want to try authentic Japanese food tonight, why not ________ that new ramen shop?", c: ["visit", "to visit", "visiting", "visited"], a: "visit" },
+            { u: "Unit 5", q: "Would you rather ________ a documentary about world traditions or read a travel guide?", c: ["watch", "to watch", "watching", "watched"], a: "watch" },
+            { u: "Unit 5", q: "In several Asian cultures, patting a stranger on the head is considered a serious ________.", c: ["insult", "gesture", "host", "campus"], a: "insult" }
+        ];
+
+        // ================= FINAL UNDERSTANDING CHECKPOINT POOL (6 CONCEPTUAL ITEMS) =================
+        const CHECKPOINT_POOL = [
+            {
+                id: "CP1",
+                q: "ทำไมประโยค \"By next year, scientists will have developed a new vaccine.\" จึงต้องใช้ Future Perfect (will have + V.3) แทนที่จะใช้ will + V.1 เฉยๆ?",
+                choices: [
+                    "เพราะมีคำบอกเวลา 'By next year' ซึ่งเน้นว่าเหตุการณ์จะทำเสร็จสมบูรณ์แล้วก่อนถึงจุดเวลานั้นในอนาคต",
+                    "เพราะเป็นเรื่องที่เพิ่งตัดสินใจทำในทันทีที่พูด",
+                    "เพราะเป็นเหตุการณ์สมมติที่ไม่เป็นจริงในปัจจุบัน",
+                    "เพราะคำว่า scientists เป็นพหูพจน์จึงต้องเติม have เสมอ"
+                ],
+                ans: 0,
+                exp: "ถูกต้อง! คีย์เวิร์ด 'By + เวลาในอนาคต' บอกว่างานจะเสร็จเรียบร้อยแล้วก่อนถึงเวลานั้น จึงใช้ will have + V.3 (Future Perfect)"
+            },
+            {
+                id: "CP2",
+                q: "ประโยค \"If I were a millionaire, I would travel around the world.\" ใช้ If-Clause Type 2 เพราะเหตุใด?",
+                choices: [
+                    "เพราะเป็นเรื่องที่เกิดขึ้นจริงเป็นประจำทุกวันเหมือนกฎธรรมชาติ",
+                    "เพราะเป็นเรื่องสมมติที่ไม่เป็นจริงในปัจจุบัน (ตอนนี้ยังไม่ได้เป็นเศรษฐี) จึงใช้ If + V.2 (were) คู่กับ would + V.1",
+                    "เพราะผู้พูดมีแผนและซื้อตั๋วเครื่องบินไว้แน่นอนแล้ว",
+                    "เพราะเป็นคำสั่งห้ามไม่ให้ทำสิ่งใดสิ่งหนึ่ง"
+                ],
+                ans: 1,
+                exp: "ถูกต้อง! Type 2 Conditional (If + Past Simple, would + V.1) ใช้สมมติเรื่องที่ตรงข้ามกับความจริงในปัจจุบัน และใช้ were กับประธาน I ได้"
+            },
+            {
+                id: "CP3",
+                q: "ทำไมประโยค \"She made him apologize.\" จึงใช้คำว่า apologize เฉยๆ โดยห้ามใส่คำว่า to ข้างหน้า?",
+                choices: [
+                    "เพราะหลังกริยาบังคับ/อนุญาต (make, let) ต้องตามด้วย Bare Infinitive (กริยาช่อง 1 เพียวๆ ไม่มี to)",
+                    "เพราะ apologize เป็นคำนาม ไม่ใช่คำกริยา",
+                    "เพราะประโยคนี้เป็นคำถามจึงตัด to ออก",
+                    "เพราะ made เป็นอดีต กริยาตัวถัดไปต้องตัด to ทุกคำในภาษาอังกฤษ"
+                ],
+                ans: 0,
+                exp: "ถูกต้อง! กริยา make / let / hear / see รวมถึง Modal verbs, why not และ would rather ต้องตามด้วย Bare Infinitive (V.1 ไม่มี to)"
+            },
+            {
+                id: "CP4",
+                q: "ความแตกต่างสำคัญระหว่าง \"It will rain.\" กับ \"Look at those dark clouds! It is going to rain.\" คือข้อใด?",
+                choices: [
+                    "will ใช้เมื่อมีหลักฐานชัดเจน ส่วน going to ใช้เดาแบบไม่มีหลักฐาน",
+                    "be going to ใช้เมื่อมีหลักฐานชัดเจนตรงหน้า (เมฆดำครึ้ม) หรือวางแผนไว้แล้ว ส่วน will ใช้เดาความเห็นส่วนตัวหรือตัดสินใจทันที",
+                    "ทั้งสองแบบมีความหมายต่างกันที่เวลาอดีตกับปัจจุบัน",
+                    "going to ใช้ได้เฉพาะกับเรื่องสภาพอากาศเท่านั้น"
+                ],
+                ans: 1,
+                exp: "ถูกต้อง! เมื่อเห็นหลักฐานชัดเจนตรงหน้า (เช่น เมฆดำ) หรือตั้งใจวางแผนล่วงหน้าไว้แล้ว เราเลือกใช้ be going to + V.1"
+            },
+            {
+                id: "CP5",
+                q: "โครงสร้าง \"The longer I practice, the better I get.\" สื่อความหมายและมีกฎการใช้อย่างไร?",
+                choices: [
+                    "แปลว่า 'ยิ่ง...ก็ยิ่ง...' (Double Comparatives) โดยทั้งสองฝั่งต้องใช้คำคุณศัพท์/กริยาวิเศษณ์ขั้นกว่า (Comparative) หลังคำว่า The",
+                    "แปลว่า 'ที่สุดในโลก' โดยต้องใช้ขั้นสุด (-est / most) ทั้งสองฝั่ง",
+                    "ใช้เล่าเหตุการณ์ที่จบไปแล้วในอดีต",
+                    "ใช้บอกข้อห้ามทางวัฒนธรรม (Don'ts)"
+                ],
+                ans: 0,
+                exp: "ถูกต้อง! โครงสร้าง The + ขั้นกว่า ..., the + ขั้นกว่า ... ใช้บอกความสัมพันธ์แบบ 'ยิ่ง...ก็ยิ่ง...'"
+            },
+            {
+                id: "CP6",
+                q: "ความแตกต่างระหว่าง If-Clause Type 1 (If you save money, you will buy a car.) กับ Type 2 (If I had a million dollars, I would buy a yacht.) คือข้อใด?",
+                choices: [
+                    "Type 1 พูดถึงเงื่อนไขที่เป็นไปได้จริงในอนาคต (V.1 + will) ส่วน Type 2 เป็นเรื่องสมมติที่ไม่เป็นจริงหรือเป็นไปได้ยากมากในปัจจุบัน (V.2 + would)",
+                    "Type 1 ใช้กับเรื่องเงินเท่านั้น ส่วน Type 2 ใช้กับเรื่องสุขภาพเท่านั้น",
+                    "Type 1 ต้องใช้ would เสมอ ส่วน Type 2 ต้องใช้ will เสมอ",
+                    "ทั้งสองแบบไม่มีความแตกต่างกัน สามารถสลับใช้แทนกันได้ทันที"
+                ],
+                ans: 0,
+                exp: "ถูกต้อง! Type 1 = เงื่อนไขที่เป็นไปได้จริงในอนาคต (If + V.1, will + V.1) ส่วน Type 2 = สมมติไม่เป็นจริงในปัจจุบัน (If + V.2, would + V.1)"
+            }
+        ];
+
+        // State
+        let studentInfo = null;
+        let examQuestions = [];
+        let currentQIndex = 0;
+        let score = 0;
+        let unitStats = { "Unit 3": { c: 0, t: 0 }, "Unit 4": { c: 0, t: 0 }, "Unit 5": { c: 0, t: 0 } };
+        let strikes = 0;
+        let isExamActive = false;
+        let timerInterval = null;
+        let timeLeft = EXAM_SECONDS;
+        let selectedAnswerText = "";
+
+        // Checkpoint state
+        let checkpointQueue = [];
+        let currentCheckpoint = null;
+        let checkpointPassed = false;
+
+        function showToast(msg, type = "info") {
+            const c = document.getElementById("toast-container");
+            const el = document.createElement("div");
+            const colors = {
+                success: "border-emerald-400 bg-cosmic-900/95 text-emerald-100",
+                error: "border-rose-400 bg-rose-950/95 text-rose-100",
+                info: "border-cyan-400 bg-cosmic-900/95 text-cyan-100"
+            };
+            el.className = `pointer-events-auto px-4 py-3 rounded-2xl border-l-4 shadow-xl backdrop-blur-md text-xs sm:text-sm font-medium ${colors[type] || colors.info}`;
+            el.textContent = msg;
+            c.appendChild(el);
+            setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 300); }, 3200);
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const params = new URLSearchParams(window.location.search);
+            let sid = params.get("sid");
+            if (!sid || sid === "GUEST") {
+                try {
+                    const sess = JSON.parse(localStorage.getItem("pd_portal_session"));
+                    if (sess && sess.user && sess.user.studentId) {
+                        sid = sess.user.studentId;
+                    }
+                } catch (e) {}
+            }
+            if (sid && sid !== "GUEST") {
+                document.getElementById("sid-input").value = sid;
+                checkEligibility();
+            }
+        });
+
+        async function checkEligibility() {
+            const sid = document.getElementById("sid-input").value.trim();
+            const err = document.getElementById("lobby-error");
+            const box = document.getElementById("eligibility-box");
+            const btnCheck = document.getElementById("btn-check-sid");
+            const btnStart = document.getElementById("btn-start-exam");
+
+            err.classList.add("hidden");
+            box.classList.add("hidden");
+            btnStart.disabled = true;
+
+            if (!sid) {
+                err.textContent = "⚠️ กรุณากรอกรหัสนักเรียน 5 หลักก่อนครับ";
+                err.classList.remove("hidden");
+                return;
+            }
+
+            btnCheck.disabled = true;
+            btnCheck.textContent = "กำลังตรวจสอบ...";
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({ action: "checkMidtermStatus", studentId: sid })
+                });
+                const data = await res.json();
+                if (data.status !== "success") {
+                    err.textContent = data.message || "❌ ไม่พบรหัสนักเรียนนี้ในระบบ";
+                    err.classList.remove("hidden");
+                    return;
+                }
+
+                studentInfo = data.student;
+                document.getElementById("header-sid-badge").textContent = `ID: ${studentInfo.studentId} (${studentInfo.name})`;
+
+                const mScore = studentInfo.midtermScore;
+                const mMax = studentInfo.midtermMax || 20;
+                const rStatus = (studentInfo.remediationStatus || "").trim();
+                const alreadyRemedPassed = rStatus.indexOf("ซ่อมผ่านแล้ว") !== -1;
+                const passedOriginal = (mScore !== null && mScore >= 10 && rStatus.indexOf("ขาดสอบ") === -1);
+
+                box.classList.remove("hidden");
+                if (passedOriginal) {
+                    box.className = "rounded-2xl p-4 sm:p-5 border border-emerald-400/60 bg-emerald-950/45 text-emerald-100 text-sm space-y-1.5 fade-in";
+                    box.innerHTML = `
+                        <div class="font-bold text-emerald-300 text-base">🎉 ${studentInfo.name} (${studentInfo.className}) — ผ่านเกณฑ์กลางภาคแล้ว!</div>
+                        <p class="text-xs sm:text-sm">คะแนนสอบกลางภาคของคุณคือ <b class="text-amber-300">${mScore} / ${mMax} คะแนน</b> (เกณฑ์ผ่าน 10/20) ไม่จำเป็นต้องสอบซ่อมครับ</p>
+                    `;
+                    btnStart.disabled = true;
+                    btnStart.textContent = "✅ คุณผ่านเกณฑ์กลางภาคเรียบร้อยแล้ว";
+                } else if (alreadyRemedPassed) {
+                    box.className = "rounded-2xl p-4 sm:p-5 border border-cyan-400/60 bg-cyan-950/45 text-cyan-100 text-sm space-y-1.5 fade-in";
+                    box.innerHTML = `
+                        <div class="font-bold text-cyan-300 text-base">✅ ${studentInfo.name} (${studentInfo.className}) — สอบซ่อมผ่านเรียบร้อยแล้ว!</div>
+                        <p class="text-xs sm:text-sm">คะแนนเดิม: <b>${mScore !== null ? mScore : 0} / ${mMax}</b> | สถานะปัจจุบัน: <b class="text-emerald-300">${rStatus}</b></p>
+                    `;
+                    btnStart.disabled = true;
+                    btnStart.textContent = "✅ สอบซ่อมกลางภาคผ่านแล้ว";
+                } else {
+                    const isAbsent = rStatus.indexOf("ขาดสอบ") !== -1;
+                    box.className = "rounded-2xl p-4 sm:p-5 border border-rose-400/60 bg-rose-950/45 text-rose-100 text-sm space-y-1.5 fade-in";
+                    box.innerHTML = `
+                        <div class="font-bold text-rose-300 text-base">📌 ${studentInfo.name} (${studentInfo.className}) — มีสิทธิ์สอบซ่อมกลางภาคออนไลน์</div>
+                        <p class="text-xs sm:text-sm">คะแนนกลางภาคเดิม: <b class="text-amber-300">${isAbsent ? "ขาดสอบ (0/20)" : `${mScore !== null ? mScore : "-"} / ${mMax} คะแนน`}</b> • ต้องทำข้อสอบซ่อมให้ได้ <b>80% ขึ้นไป (16/20)</b> และผ่านคำถามวัดความเข้าใจสุดท้าย</p>
+                    `;
+                    btnStart.disabled = false;
+                    btnStart.textContent = "🚀 ยอมรับกฎ และเริ่มทำข้อสอบซ่อมกลางภาค (20 ข้อ)";
+                }
+            } catch (e) {
+                err.textContent = "⚠️ เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
+                err.classList.remove("hidden");
+            } finally {
+                btnCheck.disabled = false;
+                btnCheck.textContent = "🔍 ตรวจสิทธิ์";
+            }
+        }
+
+        // ================= EXAM ENGINE =================
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden && isExamActive) handleStrike();
+        });
+
+        function handleStrike() {
+            strikes++;
+            if (strikes >= 3) {
+                document.getElementById("strike-3").classList.replace("bg-slate-700", "bg-rose-500");
+                finishExam("CHEATED");
+            } else {
+                document.getElementById(`strike-${strikes}`).classList.replace("bg-slate-700", "bg-rose-500");
+                document.getElementById("warning-count-text").textContent = `คุณถูกบันทึกความผิดครั้งที่ ${strikes}/3`;
+                document.getElementById("warning-overlay").classList.remove("hidden");
+                document.getElementById("warning-overlay").classList.add("flex");
+            }
+        }
+
+        function resumeExam() {
+            document.getElementById("warning-overlay").classList.add("hidden");
+            document.getElementById("warning-overlay").classList.remove("flex");
+        }
+
+        function startRemediationExam() {
+            if (!studentInfo) return;
+            examQuestions = shuffle(JSON.parse(JSON.stringify(REMED_BANK))).map(q => ({
+                ...q,
+                c: shuffle(q.c)
+            }));
+            currentQIndex = 0;
+            score = 0;
+            strikes = 0;
+            timeLeft = EXAM_SECONDS;
+            selectedAnswerText = "";
+            unitStats = { "Unit 3": { c: 0, t: 0 }, "Unit 4": { c: 0, t: 0 }, "Unit 5": { c: 0, t: 0 } };
+            [1, 2, 3].forEach(i => {
+                document.getElementById(`strike-${i}`).className = "w-2.5 h-2.5 rounded-full bg-slate-700 inline-block";
+            });
+            document.getElementById("timer-display").className = "font-scifi text-xl font-bold text-rose-400";
+
+            isExamActive = true;
+            document.getElementById("screen-lobby").classList.add("hidden");
+            document.getElementById("screen-fail").classList.add("hidden");
+            document.getElementById("screen-checkpoint").classList.add("hidden");
+            document.getElementById("screen-exam").classList.remove("hidden");
+
+            startTimer();
+            loadQuestion();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function retryExam() {
+            startRemediationExam();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 120) {
+                    document.getElementById("timer-display").classList.add("animate-pulse", "text-red-500");
+                }
+                if (timeLeft <= 0) finishExam("TIMEOUT");
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(Math.max(0, timeLeft) / 60).toString().padStart(2, "0");
+            const s = (Math.max(0, timeLeft) % 60).toString().padStart(2, "0");
+            document.getElementById("timer-display").textContent = `${m}:${s}`;
+        }
+
+        function loadQuestion() {
+            selectedAnswerText = "";
+            document.getElementById("btn-next").disabled = true;
+
+            const q = examQuestions[currentQIndex];
+            document.getElementById("q-unit-tag").textContent = `${q.u.toUpperCase()} • MIDTERM REMEDIATION`;
+            document.getElementById("q-counter").textContent = `Question ${currentQIndex + 1} / ${examQuestions.length}`;
+            document.getElementById("exam-progress-bar").style.width = `${Math.round(((currentQIndex + 1) / examQuestions.length) * 100)}%`;
+            document.getElementById("question-text").innerHTML = q.q;
+
+            const box = document.getElementById("choices-container");
+            box.innerHTML = "";
+            q.c.forEach((choice, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "choice-btn w-full p-4 rounded-xl text-sm sm:text-base text-slate-200 block";
+                btn.innerHTML = `<span class="inline-block w-6 font-bold text-purple-300">${String.fromCharCode(65 + idx)}.</span> ${choice}`;
+                btn.onclick = () => {
+                    document.querySelectorAll("#choices-container .choice-btn").forEach(b => b.classList.remove("selected"));
+                    btn.classList.add("selected");
+                    selectedAnswerText = choice;
+                    document.getElementById("btn-next").disabled = false;
+                };
+                box.appendChild(btn);
+            });
+
+            document.getElementById("btn-next").textContent = (currentQIndex === examQuestions.length - 1) ? "ตรวจคะแนนสอบซ่อม 🏁" : "ข้อต่อไป ➡️";
+        }
+
+        function submitAnswerAndNext() {
+            const q = examQuestions[currentQIndex];
+            unitStats[q.u].t++;
+            if (selectedAnswerText === q.a) {
+                score++;
+                unitStats[q.u].c++;
+            }
+            currentQIndex++;
+            if (currentQIndex < examQuestions.length) {
+                loadQuestion();
+            } else {
+                finishExam("COMPLETED");
+            }
+        }
+
+        function finishExam(reason) {
+            isExamActive = false;
+            clearInterval(timerInterval);
+            document.getElementById("screen-exam").classList.add("hidden");
+            document.getElementById("warning-overlay").classList.add("hidden");
+
+            if (reason === "CHEATED") score = 0;
+            const pct = Math.round((score / examQuestions.length) * 100);
+            const passed = (score >= PASS_SCORE && reason !== "CHEATED");
+
+            if (!passed) {
+                document.getElementById("screen-fail").classList.remove("hidden");
+                document.getElementById("fail-score-main").textContent = `${score}/${examQuestions.length}`;
+                document.getElementById("fail-score-pct").textContent = `${pct}%`;
+
+                if (reason === "CHEATED") {
+                    document.getElementById("fail-icon").textContent = "❌";
+                    document.getElementById("fail-title").textContent = "EXAM TERMINATED";
+                    document.getElementById("fail-desc").textContent = "ยุติการสอบเนื่องจากสลับหน้าจอครบ 3 ครั้ง กรุณาตั้งใจทำใหม่อีกครั้ง";
+                } else if (reason === "TIMEOUT") {
+                    document.getElementById("fail-icon").textContent = "⏳";
+                    document.getElementById("fail-title").textContent = "TIME'S UP";
+                    document.getElementById("fail-desc").textContent = `หมดเวลาทำข้อสอบ ได้ ${score}/20 (${pct}%) ยังไม่ถึงเกณฑ์ 80% (16/20)`;
+                } else {
+                    document.getElementById("fail-icon").textContent = "📚";
+                    document.getElementById("fail-title").textContent = "ยังไม่ถึงเกณฑ์ 80%";
+                    document.getElementById("fail-desc").textContent = `ได้ ${score}/20 (${pct}%) — ต้องได้ 16/20 ขึ้นไป ดูจุดที่ต้องทบทวนด้านล่างแล้วลองใหม่ได้เลย!`;
+                }
+
+                document.getElementById("fail-unit-breakdown").innerHTML = Object.entries(unitStats).map(([u, st]) => {
+                    const ok = st.t > 0 && (st.c / st.t) >= 0.8;
+                    return `
+                        <div class="p-2.5 rounded-xl bg-cosmic-900 border ${ok ? 'border-emerald-500/40 text-emerald-300' : 'border-rose-500/40 text-rose-300'}">
+                            <div class="font-scifi font-bold text-[10px]">${u}</div>
+                            <div class="font-bold text-sm mt-0.5">${st.c}/${st.t}</div>
+                        </div>
+                    `;
+                }).join("");
+
+                // Log attempt quietly in background
+                fetch(API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        action: "recordActivity",
+                        studentId: studentInfo.studentId,
+                        activityType: "MIDTERM_REMED_TRY",
+                        itemId: "MIDTERM_REMED",
+                        xp: 0,
+                        details: `ลองสอบซ่อมกลางภาค | ได้ ${score}/20 (${pct}% - ไม่ถึง 80%) | สาเหตุ: ${reason} | สลับจอ: ${strikes} ครั้ง`
+                    })
+                }).catch(() => {});
+                return;
+            }
+
+            // PASSED >= 80%! Move to Final Understanding Checkpoint
+            document.getElementById("cp-score-badge").textContent = `${score}/20 • ${pct}%`;
+            document.getElementById("screen-checkpoint").classList.remove("hidden");
+            checkpointQueue = shuffle(CHECKPOINT_POOL);
+            checkpointPassed = false;
+            document.getElementById("cp-reflection").value = "";
+            document.getElementById("cp-submit-error").classList.add("hidden");
+            loadNextCheckpointQuestion();
+            updateSubmitReadyState();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // ================= FINAL UNDERSTANDING CHECKPOINT =================
+        function loadNextCheckpointQuestion() {
+            if (checkpointQueue.length === 0) {
+                checkpointQueue = shuffle(CHECKPOINT_POOL);
+            }
+            currentCheckpoint = checkpointQueue.shift();
+            checkpointPassed = false;
+
+            document.getElementById("cp-q-status").textContent = "⏳ รอตอบ";
+            document.getElementById("cp-q-status").className = "text-xs font-bold text-amber-300";
+            document.getElementById("cp-question-text").textContent = currentCheckpoint.q;
+            document.getElementById("cp-feedback").classList.add("hidden");
+            document.getElementById("btn-cp-retry").classList.add("hidden");
+
+            // Shuffle choices while tracking correct index
+            const indexed = currentCheckpoint.choices.map((text, idx) => ({ text, isAns: idx === currentCheckpoint.ans }));
+            const shuffledChoices = shuffle(indexed);
+
+            const box = document.getElementById("cp-choices");
+            box.innerHTML = "";
+            shuffledChoices.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "choice-btn w-full p-3.5 rounded-xl text-xs sm:text-sm text-slate-200 block";
+                btn.innerHTML = `<span class="inline-block w-6 font-bold text-cyan-300">${String.fromCharCode(65 + idx)}.</span> ${opt.text}`;
+                btn.onclick = () => checkCheckpointAnswer(opt.isAns, btn, shuffledChoices);
+                box.appendChild(btn);
+            });
+            updateSubmitReadyState();
+        }
+
+        function checkCheckpointAnswer(isCorrect, clickedBtn, shuffledChoices) {
+            const allBtns = document.querySelectorAll("#cp-choices button");
+            allBtns.forEach((b, idx) => {
+                b.disabled = true;
+                if (shuffledChoices[idx].isAns) b.classList.add("choice-correct");
+            });
+
+            const fb = document.getElementById("cp-feedback");
+            fb.classList.remove("hidden");
+
+            if (isCorrect) {
+                checkpointPassed = true;
+                document.getElementById("cp-q-status").textContent = "✅ ผ่านการวัดความเข้าใจ";
+                document.getElementById("cp-q-status").className = "text-xs font-bold text-emerald-300";
+                fb.className = "p-3.5 rounded-xl bg-emerald-950/55 border border-emerald-400/60 text-emerald-100 text-xs sm:text-sm leading-relaxed";
+                fb.textContent = "✨ " + currentCheckpoint.exp;
+                showToast("ผ่านคำถามวัดความเข้าใจแล้ว! เขียนสรุปสั้นๆ แล้วกดส่งผลได้เลย", "success");
+            } else {
+                clickedBtn.classList.add("choice-wrong");
+                checkpointPassed = false;
+                document.getElementById("cp-q-status").textContent = "❌ ยังไม่ตรงหลักการ";
+                document.getElementById("cp-q-status").className = "text-xs font-bold text-rose-400";
+                fb.className = "p-3.5 rounded-xl bg-rose-950/55 border border-rose-400/60 text-rose-100 text-xs sm:text-sm leading-relaxed";
+                fb.innerHTML = `<b>ยังไม่ถูกนะครับ:</b> ${currentCheckpoint.exp}<br><span class="text-amber-300">กดปุ่มด้านล่างเพื่อลองตอบคำถามวัดความเข้าใจข้อใหม่ก่อนส่งคะแนนนะ</span>`;
+                document.getElementById("btn-cp-retry").classList.remove("hidden");
+            }
+            updateSubmitReadyState();
+        }
+
+        function isReflectionValid(text) {
+            const clean = (text || "").replace(/\s+/g, " ").trim();
+            if (clean.length < 15) return false;
+            // Reject spammy single-character repeats like "aaaaaaaaaaaaaaa"
+            const uniqueChars = new Set(clean.replace(/\s/g, "").split(""));
+            return uniqueChars.size >= 5;
+        }
+
+        function updateSubmitReadyState() {
+            const text = document.getElementById("cp-reflection").value.trim();
+            const len = text.length;
+            const counter = document.getElementById("cp-char-count");
+            counter.textContent = `${len} / 15+ ตัวอักษร`;
+            counter.className = len >= 15 ? "text-[11px] code-mono text-emerald-400 font-bold" : "text-[11px] code-mono text-slate-400";
+
+            const ready = checkpointPassed && isReflectionValid(text);
+            document.getElementById("btn-final-submit").disabled = !ready;
+        }
+
+        async function submitRemediationResult() {
+            const reflection = document.getElementById("cp-reflection").value.replace(/\s+/g, " ").trim();
+            const err = document.getElementById("cp-submit-error");
+            const btn = document.getElementById("btn-final-submit");
+            err.classList.add("hidden");
+
+            if (!checkpointPassed || !isReflectionValid(reflection)) {
+                err.textContent = "⚠️ กรุณาตอบคำถามวัดความเข้าใจให้ถูก และพิมพ์สรุปความเข้าใจอย่างน้อย 15 ตัวอักษรครับ";
+                err.classList.remove("hidden");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = "⏳ กำลังบันทึกผลสอบซ่อมกลางภาคลง Google Sheets...";
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        action: "submitMidtermRemediation",
+                        studentId: studentInfo.studentId,
+                        score: score,
+                        total: examQuestions.length,
+                        warnings: strikes,
+                        checkpointId: currentCheckpoint.id,
+                        checkpointPassed: true,
+                        reflection: reflection
+                    })
+                });
+                const data = await res.json();
+                if (data.status === "success") {
+                    const pct = Math.round((score / examQuestions.length) * 100);
+                    document.getElementById("rec-student").textContent = `${studentInfo.name} (${studentInfo.studentId})`;
+                    document.getElementById("rec-score").textContent = `${score}/20 (${pct}%)`;
+                    document.getElementById("rec-status").textContent = data.remediationStatus || `ซ่อมผ่านแล้ว (${score}/20)`;
+                    document.getElementById("rec-reflection").textContent = `"${reflection}"`;
+
+                    document.getElementById("screen-checkpoint").classList.add("hidden");
+                    document.getElementById("screen-success").classList.remove("hidden");
+                    showToast("บันทึกผลสอบซ่อมกลางภาคเรียบร้อยแล้ว!", "success");
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                } else {
+                    err.textContent = data.message || "❌ ไม่สามารถบันทึกผลได้ กรุณาลองอีกครั้ง";
+                    err.classList.remove("hidden");
+                    btn.disabled = false;
+                    btn.textContent = "✅ ยืนยันความเข้าใจ และส่งผลสอบซ่อมกลางภาคให้ครู";
+                }
+            } catch (e) {
+                err.textContent = "⚠️ เกิดปัญหาการเชื่อมต่อ กรุณากดส่งใหม่อีกครั้งหรือแคปหน้าจอแจ้งครู";
+                err.classList.remove("hidden");
+                btn.disabled = false;
+                btn.textContent = "✅ ยืนยันความเข้าใจ และส่งผลสอบซ่อมกลางภาคให้ครู";
+            }
+        }
+    </script>
+</body>
+</html>
