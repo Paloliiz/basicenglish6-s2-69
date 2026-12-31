@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Midterm Online Remediation (80% Pass) | PARALLEL DIMENSION</title>
+    <title>Midterm Online Remediation (40 Items • 80% Pass) | PARALLEL DIMENSION</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Orbitron:wght@500;700;900&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script>
@@ -88,14 +88,24 @@
             border-color: #f43f5e !important;
             color: #fff1f2 !important;
         }
+        .active-blank {
+            display: inline-block;
+            padding: 1px 8px;
+            border-radius: 6px;
+            background: rgba(250, 204, 21, 0.22);
+            border: 1.5px solid #facc15;
+            color: #fef08a;
+            font-weight: 800;
+            box-shadow: 0 0 10px rgba(250, 204, 21, 0.35);
+        }
         .code-mono {
             font-family: 'JetBrains Mono', monospace;
             font-variant-numeric: slashed-zero;
             letter-spacing: 0.08em;
         }
         .score-circle {
-            width: 132px;
-            height: 132px;
+            width: 136px;
+            height: 136px;
             border-radius: 50%;
             display: flex;
             flex-direction: column;
@@ -121,6 +131,9 @@
         }
         .fade-in { animation: fadeIn 0.35s ease; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #070510; }
+        ::-webkit-scrollbar-thumb { background: #3b276b; border-radius: 9999px; }
     </style>
 </head>
 <body class="p-4 sm:p-6 lg:p-8 flex flex-col items-center justify-center selection:bg-purple-500 selection:text-white">
@@ -138,11 +151,11 @@
                 </div>
                 <div>
                     <div class="flex items-center gap-2 flex-wrap">
-                        <span class="px-2 py-0.5 rounded-full bg-rose-950 border border-rose-400/50 text-[10px] font-scifi text-rose-200">MIDTERM REMEDIATION • อ33102</span>
+                        <span class="px-2 py-0.5 rounded-full bg-rose-950 border border-rose-400/50 text-[10px] font-scifi text-rose-200">MIDTERM REMEDIATION • 40 ITEMS</span>
                         <span id="header-sid-badge" class="code-mono px-2 py-0.5 rounded-full bg-purple-950 border border-purple-400/40 text-[10px] text-purple-200">ID: GUEST</span>
                     </div>
                     <h1 class="font-scifi text-base sm:text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-rose-200 via-purple-200 to-cyan-200">
-                        สอบซ่อมกลางภาคออนไลน์ ม.6
+                        สอบซ่อมกลางภาคออนไลน์ ม.6 (ข้อสอบจริง)
                     </h1>
                 </div>
             </div>
@@ -158,7 +171,7 @@
             <div class="text-center space-y-2">
                 <div class="text-5xl">🎯</div>
                 <h2 class="font-scifi text-2xl sm:text-3xl font-black text-white">MIDTERM REMEDIATION</h2>
-                <p class="text-xs sm:text-sm text-slate-300">ภาษาอังกฤษพื้นฐาน (อ33102) • ห้อง ม.6/1 – ม.6/4 • ครอบคลุม Unit 3 – Unit 5</p>
+                <p class="text-xs sm:text-sm text-slate-300">ภาษาอังกฤษพื้นฐาน (อ33102) • ข้อสอบกลางภาคจริงครบ 40 ข้อ (Unit 3 – Unit 5)</p>
             </div>
 
             <!-- Student Lookup Box -->
@@ -179,32 +192,37 @@
 
             <!-- Rules Box -->
             <div class="bg-cosmic-950/85 border border-rose-500/35 rounded-2xl p-4 sm:p-5 text-xs sm:text-sm text-slate-300 space-y-2">
-                <p class="font-bold text-rose-300">🚨 กฎกติกาการสอบซ่อมกลางภาคออนไลน์ (อ่านให้ครบก่อนเริ่ม):</p>
-                <p>1. <b>จำนวนข้อสอบ & เวลา:</b> 20 ข้อ (Unit 3–5) เวลา <b>20 นาที</b> สุ่มลำดับข้อและตัวเลือกทุกครั้ง</p>
-                <p>2. <b>เกณฑ์การผ่าน:</b> ต้องได้คะแนน <b class="text-emerald-400">80% ขึ้นไป (16/20 ข้อขึ้นไป)</b> หากไม่ถึงสามารถทบทวนและทำใหม่ได้</p>
+                <p class="font-bold text-rose-300">🚨 กฎกติกาการสอบซ่อมกลางภาคออนไลน์ (ข้อสอบจริง 40 ข้อ):</p>
+                <p>1. <b>จำนวนข้อสอบ & เวลา:</b> ข้อสอบกลางภาคจริงทั้ง <b>40 ข้อ</b> (Part 1 Conversation 10 ข้อ, Part 2 Vocab 10 ข้อ, Part 3 Grammar 10 ข้อ, Part 4 Reading 10 ข้อ) เวลา <b>60 นาที</b> สุ่มลำดับข้อและตัวเลือกทุกครั้ง</p>
+                <p>2. <b>เกณฑ์การผ่าน:</b> ต้องได้คะแนน <b class="text-emerald-400">80% ขึ้นไป (32/40 ข้อขึ้นไป)</b> หากยังไม่ถึงสามารถดูคะแนนรายส่วนและลองสอบใหม่ได้</p>
                 <p>3. <b>ด่านวัดความเข้าใจสุดท้าย (Final Checkpoint):</b> เมื่อทำข้อสอบถึง 80% แล้ว ระบบจะมี <b>คำถามวัดความเข้าใจเชิงหลักการ 1 ข้อ + เขียนสรุปความเข้าใจสั้นๆ</b> ก่อนยืนยันส่งคะแนนให้ครู</p>
                 <p>4. <b>ระบบป้องกันการโกง:</b> ห้ามสลับแอปหรือพับหน้าจอระหว่างทำข้อสอบ (ครบ 3 Warnings ยุติการสอบทันที)</p>
             </div>
 
-            <!-- Quick Review Accordion -->
+            <!-- Quick Review Accordion (Tailored to the exact 40-item exam) -->
             <details class="bg-cosmic-950/80 border border-cyan-500/35 rounded-2xl p-4 text-xs sm:text-sm">
-                <summary class="cursor-pointer font-bold text-cyan-300 select-none">📘 คลิกเปิดสรุปทบทวนด่วนก่อนสอบซ่อม (Unit 3 – Unit 5)</summary>
+                <summary class="cursor-pointer font-bold text-cyan-300 select-none">📘 คลิกเปิดสรุปทบทวนจุดออกสอบสำคัญ (Unit 3 – Unit 5)</summary>
                 <div class="mt-3 pt-3 border-t border-cyan-500/20 space-y-3 text-slate-200 leading-relaxed">
                     <div>
-                        <p class="font-bold text-emerald-300">Unit 3: Health & Future Forms</p>
-                        <p>• <b>will + V.1</b>: ตัดสินใจทันที / สัญญา (<i>I promise I will call</i>) | <b>be going to + V.1</b>: วางแผนไว้แล้ว / มีหลักฐานชัด (<i>Look at those dark clouds! It is going to rain</i>)</p>
-                        <p>• <b>Present Continuous (is/am/are + V.ing)</b>: นัดหมายแน่นอนมีเวลาชัด (<i>We are meeting at 10 AM</i>)</p>
-                        <p>• <b>Future Perfect (will have + V.3)</b>: ทำเสร็จสมบูรณ์ก่อนเวลาในอนาคต มักมีคำว่า <i>By + เวลา</i> (<i>By next year, scientists will have developed...</i>)</p>
+                        <p class="font-bold text-emerald-300">1. Future Forms (Unit 3)</p>
+                        <p>• <b>promise → will / won't + V.1</b> (คำสัญญา) | <b>dark clouds → is going to + V.1</b> (เดาจากหลักฐานชัด)</p>
+                        <p>• <b>By the time + Present Simple, S + will have + V.3</b> (Future Perfect: เสร็จสมบูรณ์ก่อนอีกเหตุการณ์ในอนาคต)</p>
                     </div>
                     <div>
-                        <p class="font-bold text-amber-300">Unit 4: Money & Conditionals (If-Clauses)</p>
-                        <p>• <b>Type 1 (เป็นไปได้ในอนาคต):</b> <i>If + Present Simple (V.1), will + V.1</i></p>
-                        <p>• <b>Type 2 (สมมติไม่เป็นจริงในปัจจุบัน):</b> <i>If + Past Simple (V.2 / were), would + V.1</i> (เช่น <i>If I were you, I would save money.</i>)</p>
+                        <p class="font-bold text-amber-300">2. Conditionals / If-Clauses (Unit 4)</p>
+                        <p>• <b>Zero Cond. (ความจริงทางวิทยาศาสตร์):</b> <i>If + Present Simple, Present Simple</i> (เช่น น้ำเดือดที่ 100°C)</p>
+                        <p>• <b>Type 1 (เป็นไปได้ในอนาคต):</b> <i>If + Present Simple (don't/V.1), will + V.1</i></p>
+                        <p>• <b>Type 2 (สมมติไม่จริงในปัจจุบัน / แนะนำอย่างสุภาพ):</b> <i>If + Past Simple (had / were), would + V.1</i> (เช่น <i>If I were you, I would make a budget.</i>)</p>
                     </div>
                     <div>
-                        <p class="font-bold text-sky-300">Unit 5: Culture, Comparatives & Bare Infinitives</p>
-                        <p>• <b>Double Comparatives (ยิ่ง...ก็ยิ่ง...):</b> <i>The + ขั้นกว่า, the + ขั้นกว่า</i> (เช่น <i>The longer I watch, the happier I feel.</i>) | ขั้นสุดเน้นย้ำใช้ <b>by far the best</b></p>
-                        <p>• <b>Bare Infinitives (V.1 ไม่เติม to):</b> ใช้หลัง <i>make/let, hear/see, should/must, would rather, why not, don't</i> (เช่น <i>made him apologize, why not visit, would rather watch</i>)</p>
+                        <p class="font-bold text-sky-300">3. Comparatives & Bare Infinitives (Unit 5)</p>
+                        <p>• <b>Double Comparatives (ยิ่ง...ก็ยิ่ง...):</b> <i>The + ขั้นกว่า ..., the + ขั้นกว่า ...</i> (เช่น <i>The harder..., the better... / The more expensive..., the faster...</i>)</p>
+                        <p>• <b>Bare Infinitives (V.1 เพียวๆ ไม่มี to):</b> ใช้หลัง <i>let + กรรม</i> และ <i>had better</i> (เช่น <i>let me play, had better take</i>)</p>
+                    </div>
+                    <div>
+                        <p class="font-bold text-pink-300">4. คำศัพท์ใกล้เคียง (Synonyms) & Reading</p>
+                        <p>• <b>monitor</b> = watch (เฝ้าดู/ติดตาม) | <b>substantial</b> = massive (มากมาย/มหาศาล) | <b>groundbreaking</b> = exceptional (ล้ำหน้า/ยอดเยี่ยม)</p>
+                        <p>• <b>Cost-per-wear:</b> คำนวณความคุ้มค่าจากราคาต่อจำนวนครั้งที่ใส่ เสื้อคุณภาพดีที่ใส่ได้บ่อยคุ้มกว่า Fast Fashion ที่พังไว</p>
                     </div>
                 </div>
             </details>
@@ -212,33 +230,33 @@
             <!-- Start Button -->
             <div class="text-center">
                 <button id="btn-start-exam" onclick="startRemediationExam()" disabled class="btn-portal w-full max-w-md py-3.5 rounded-2xl font-bold text-sm sm:text-base">
-                    🚀 ยอมรับกฎ และเริ่มทำข้อสอบซ่อมกลางภาค (20 ข้อ)
+                    🚀 ยอมรับกฎ และเริ่มทำข้อสอบซ่อมกลางภาค (40 ข้อ)
                 </button>
             </div>
         </section>
 
         <!-- ======================================================= -->
-        <!-- SCREEN 2: REMEDIATION EXAM (20 QUESTIONS)               -->
+        <!-- SCREEN 2: REMEDIATION EXAM (40 QUESTIONS)               -->
         <!-- ======================================================= -->
         <section id="screen-exam" class="hidden glass-panel rounded-3xl p-5 sm:p-8 space-y-5 fade-in">
             <div class="flex items-end justify-between border-b border-purple-500/30 pb-4">
                 <div>
-                    <p id="q-unit-tag" class="text-[11px] font-scifi text-cyan-300">UNIT 3 • HEALTH & FUTURE</p>
-                    <h2 id="q-counter" class="text-lg sm:text-xl font-bold text-white">Question 1 / 20</h2>
+                    <p id="q-part-tag" class="text-[11px] font-scifi text-cyan-300">PART 1: CONVERSATION</p>
+                    <h2 id="q-counter" class="text-lg sm:text-xl font-bold text-white">Question 1 / 40</h2>
                 </div>
                 <div class="text-right">
                     <div class="text-[10px] text-slate-400 font-scifi">TIME LEFT</div>
-                    <div id="timer-display" class="font-scifi text-xl font-bold text-rose-400">20:00</div>
+                    <div id="timer-display" class="font-scifi text-xl font-bold text-rose-400">60:00</div>
                 </div>
             </div>
 
             <!-- Progress + Warnings -->
             <div class="space-y-2">
                 <div class="w-full h-2.5 bg-cosmic-950 rounded-full overflow-hidden border border-purple-500/30">
-                    <div id="exam-progress-bar" class="h-full bg-gradient-to-r from-rose-500 via-purple-500 to-cyan-400 transition-all duration-300" style="width: 5%"></div>
+                    <div id="exam-progress-bar" class="h-full bg-gradient-to-r from-rose-500 via-purple-500 to-cyan-400 transition-all duration-300" style="width: 2.5%"></div>
                 </div>
                 <div class="flex items-center justify-between text-[11px] text-slate-400">
-                    <span>เกณฑ์ผ่าน: <b class="text-emerald-400">80% (16/20)</b></span>
+                    <span>เกณฑ์ผ่าน: <b class="text-emerald-400">80% (32/40 ข้อ)</b></span>
                     <div class="flex items-center gap-1.5">
                         <span>Warnings:</span>
                         <span id="strike-1" class="w-2.5 h-2.5 rounded-full bg-slate-700 inline-block"></span>
@@ -248,8 +266,11 @@
                 </div>
             </div>
 
+            <!-- Context Box (Conversation Situation or Reading Passage) -->
+            <div id="context-box" class="hidden bg-cosmic-950/90 border border-cyan-500/40 rounded-2xl p-4 sm:p-5 text-xs sm:text-sm text-slate-200 leading-relaxed space-y-2.5 max-h-64 overflow-y-auto shadow-inner"></div>
+
             <!-- Question Box -->
-            <div class="bg-cosmic-950/90 border border-purple-500/35 rounded-2xl p-5 sm:p-6 min-h-[110px] flex items-center">
+            <div class="bg-cosmic-950/90 border border-purple-500/35 rounded-2xl p-5 sm:p-6 min-h-[96px] flex items-center">
                 <p id="question-text" class="text-base sm:text-lg text-white leading-relaxed w-full"></p>
             </div>
 
@@ -270,15 +291,15 @@
             <div id="fail-icon" class="text-6xl">📚</div>
             <div>
                 <h2 id="fail-title" class="font-scifi text-2xl sm:text-3xl font-black text-rose-400">NOT PASSED YET</h2>
-                <p id="fail-desc" class="text-sm text-slate-300 mt-1">คะแนนยังไม่ถึงเกณฑ์ 80% (16/20) ลองดูจุดที่พลาดแล้วสอบใหม่ได้เลยครับ</p>
+                <p id="fail-desc" class="text-sm text-slate-300 mt-1">คะแนนยังไม่ถึงเกณฑ์ 80% (32/40 ข้อ) ลองดูพาร์ทที่พลาดแล้วสอบใหม่ได้เลยครับ</p>
             </div>
 
-            <div class="bg-cosmic-950/85 border border-rose-500/35 rounded-2xl p-5 max-w-md mx-auto space-y-3">
+            <div class="bg-cosmic-950/85 border border-rose-500/35 rounded-2xl p-5 max-w-lg mx-auto space-y-3">
                 <div class="score-circle score-fail">
-                    <span id="fail-score-main" class="text-2xl font-black">0/20</span>
+                    <span id="fail-score-main" class="text-2xl font-black">0/40</span>
                     <span id="fail-score-pct" class="text-xs font-scifi">0%</span>
                 </div>
-                <div id="fail-unit-breakdown" class="grid grid-cols-3 gap-2 text-xs pt-2"></div>
+                <div id="fail-part-breakdown" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs pt-2"></div>
             </div>
 
             <div class="flex flex-col sm:flex-row justify-center gap-3 max-w-md mx-auto">
@@ -297,7 +318,7 @@
         <section id="screen-checkpoint" class="hidden glass-panel rounded-3xl p-6 sm:p-8 space-y-6 fade-in border-emerald-400/50">
             <div class="text-center space-y-2 border-b border-emerald-500/30 pb-5">
                 <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-950 border border-emerald-400/60 text-xs font-bold text-emerald-300">
-                    ✅ ผ่านเกณฑ์ข้อสอบ 80% แล้ว! (<span id="cp-score-badge">16/20 • 80%</span>)
+                    ✅ ผ่านเกณฑ์ข้อสอบ 80% แล้ว! (<span id="cp-score-badge">32/40 • 80%</span>)
                 </div>
                 <h2 class="font-scifi text-xl sm:text-2xl font-black text-white">🧠 ด่านสุดท้าย: วัดความเข้าใจก่อนส่งคะแนน</h2>
                 <p class="text-xs sm:text-sm text-slate-300">
@@ -330,10 +351,10 @@
                     <span id="cp-char-count" class="text-[11px] code-mono text-slate-400">0 / 15+ ตัวอักษร</span>
                 </div>
                 <p class="text-xs text-slate-400">
-                    พิมพ์สั้นๆ 1–2 ประโยค (ภาษาไทยหรืออังกฤษ) ว่าจากการสอบซ่อมครั้งนี้ นักเรียนได้ทบทวนเรื่องอะไร และเข้าใจหลักการจุดไหนเพิ่มขึ้นบ้าง?
+                    พิมพ์สั้นๆ 1–2 ประโยค (ภาษาไทยหรืออังกฤษ) ว่าจากการทบทวนข้อสอบกลางภาคครั้งนี้ นักเรียนเข้าใจหลักการหรือคำศัพท์จุดไหนเพิ่มขึ้นบ้าง?
                 </p>
                 <textarea id="cp-reflection" rows="3" oninput="updateSubmitReadyState()"
-                    placeholder="เช่น ได้ทบทวนเรื่อง If-Clause Type 2 ว่าต้องใช้ If + V.2 คู่กับ would + V.1 และ Bare Infinitive หลัง made/should ไม่ต้องเติม to ครับ"
+                    placeholder="เช่น เข้าใจแล้วว่า By the time ใช้คู่กับ Future Perfect (will have + V.3) และหลัง let / had better ใช้กริยาช่อง 1 ไม่ต้องมี to ครับ"
                     class="w-full px-4 py-3 rounded-xl bg-black/70 border border-purple-500/40 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"></textarea>
             </div>
 
@@ -387,8 +408,8 @@
 
     <script>
         const API_URL = "https://script.google.com/macros/s/AKfycbyCUcYJFaTdqjR17Mopw4tcqKJdR99eGVvqIsP4eIOcQeKItN6uqriJo_Un8YbAmUnn/exec";
-        const PASS_SCORE = 16; // 80% of 20
-        const EXAM_SECONDS = 1200; // 20 นาที
+        const PASS_SCORE = 32; // 80% of 40 items
+        const EXAM_SECONDS = 3600; // 60 นาที
 
         // Anti-Cheat during active exam
         document.addEventListener("contextmenu", e => { if (isExamActive) e.preventDefault(); });
@@ -397,108 +418,709 @@
             if (isExamActive && (e.key === "F12" || (e.ctrlKey && e.shiftKey && e.key === "I"))) e.preventDefault();
         });
 
-        // ================= REMEDIATION QUESTION BANK (20 ITEMS: U3=7, U4=7, U5=6) =================
-        const REMED_BANK = [
-            // Unit 3: Health, Fitness & Future Forms (7 items)
-            { u: "Unit 3", q: "Look at those thick black clouds in the sky! It ________ rain heavily very soon.", c: ["is going to", "will have", "rains", "was going to"], a: "is going to" },
-            { u: "Unit 3", q: "Don't worry about your prescription—I promise I ________ pick it up from the pharmacy for you.", c: ["will", "am going to", "picking", "have picked"], a: "will" },
-            { u: "Unit 3", q: "We ________ the fitness trainer tomorrow at 4:00 PM. We already booked the session.", c: ["are meeting", "meet", "will have met", "met"], a: "are meeting" },
-            { u: "Unit 3", q: "By the end of next year, medical researchers ________ a new pill to treat hearing loss.", c: ["will have developed", "develop", "are developing", "developed"], a: "will have developed" },
-            { u: "Unit 3", q: "Having a balanced diet is ________ if you want to maintain strong muscles and good health.", c: ["crucial", "poisonous", "artificial", "anxious"], a: "crucial" },
-            { u: "Unit 3", q: "The doctor advised him to avoid ________ ingredients and eat more fresh vegetables.", c: ["artificial", "valid", "gradual", "practical"], a: "artificial" },
-            { u: "Unit 3", q: "Many patients feel ________ before surgery, so VR therapy helps them stay calm.", c: ["anxiety", "treatment", "balance", "needle"], a: "anxiety" },
+        // ================= CONVERSATIONS & READING PASSAGES (EXACT MIDTERM EXAM) =================
+        const CONTEXTS = {
+            SIT1: {
+                title: "💬 Situation 1: At a clinic (Items 1–3)",
+                body: [
+                    "<p><b class='text-cyan-300'>Doctor:</b> Good morning. What seems to be the problem today?</p>",
+                    "<p><b class='text-pink-300'>Patient:</b> I've been coughing a lot and my throat hurts.</p>",
+                    "<p><b class='text-cyan-300'>Doctor:</b> I see. Let me check your throat. Hmm, it looks red. You might have an (1)__________.</p>",
+                    "<p><b class='text-pink-300'>Patient:</b> Oh, is it serious?</p>",
+                    "<p><b class='text-cyan-300'>Doctor:</b> Not really. I will prescribe some medicine. You should feel better soon, but it is (2)__________ that you get plenty of rest.</p>",
+                    "<p><b class='text-pink-300'>Patient:</b> Should I change my diet too?</p>",
+                    "<p><b class='text-cyan-300'>Doctor:</b> Yes. If you (3)__________ a lot of fried food, your throat will get worse.</p>",
+                    "<p><b class='text-pink-300'>Patient:</b> Thank you, doctor.</p>"
+                ].join("")
+            },
+            SIT2: {
+                title: "💬 Situation 2: Talking about shopping habits (Items 4–6)",
+                body: [
+                    "<p><b class='text-pink-300'>Sarah:</b> Wow, that's a nice jacket! Is it new?</p>",
+                    "<p><b class='text-cyan-300'>Tom:</b> Yes, I just bought it. It was a great (4)__________ — 50% off!</p>",
+                    "<p><b class='text-pink-300'>Sarah:</b> You're so lucky. I can't stop buying shoes. I think I have a shopping (5)__________.</p>",
+                    "<p><b class='text-cyan-300'>Tom:</b> Really? (6)__________.</p>",
+                    "<p><b class='text-pink-300'>Sarah:</b> You're right. I need to keep track of my expenses.</p>"
+                ].join("")
+            },
+            SIT3: {
+                title: "💬 Situation 3: Moving to a new country (Items 7–10)",
+                body: [
+                    "<p><b class='text-cyan-300'>Anna:</b> How are you doing in Japan, Lila?</p>",
+                    "<p><b class='text-pink-300'>Lila:</b> It's great, but sometimes I feel (7)__________. There are so many new things to learn.</p>",
+                    "<p><b class='text-cyan-300'>Anna:</b> I understand. Culture shock is normal.</p>",
+                    "<p><b class='text-pink-300'>Lila:</b> Yes, the (8)__________ here are very different. People are very polite.</p>",
+                    "<p><b class='text-cyan-300'>Anna:</b> Did you learn any local (9)__________ yet? Like bowing?</p>",
+                    "<p><b class='text-pink-300'>Lila:</b> Yes, bowing is a common way to show (10)__________ here.</p>"
+                ].join("")
+            },
+            PASS1: {
+                title: "📖 Passage 1: Fast Fashion & Cost-per-Wear (Items 31–35)",
+                body: [
+                    "<p class='indent-5'>Fast fashion is a major trend affecting our spending habits today. It targets consumers who want stylish clothes but prefer not to pay extremely high prices. While high-fashion brands create unique trends, fast-fashion companies take inspiration from these designs and produce affordable versions quickly.</p>",
+                    "<p class='indent-5'>Buying fast fashion might seem like a great deal at first, but it often isn't when you consider the \"cost-per-wear.\" This concept measures the true value of an item over time. For instance, purchasing a 300-baht shirt that you only wear once means your cost-per-wear is 300 baht. However, if you invest 1,500 baht in a quality shirt and wear it 50 times, the cost-per-wear drops to 30 baht.</p>",
+                    "<p class='indent-5'>The reality is that fast-fashion items usually have a high cost-per-wear. Since <u class='text-amber-300 font-bold decoration-2'>they</u> are manufactured using cheaper materials, they tend to wear out quickly. Constantly replacing damaged clothes doesn't actually save you money in the long run.</p>"
+                ].join("")
+            },
+            PASS2: {
+                title: "📖 Passage 2: Virtual Reality in Medicine (Items 36–40)",
+                body: [
+                    "<p class='indent-5'>Virtual Reality (VR) is quickly becoming a massive part of the medical industry. It is currently being used to aid in education and physical therapy. For example, some companies offer 3-D animated content that medical professionals can access via VR headsets. This allows doctors to gain more knowledge and be better trained for real-life patients.</p>",
+                    "<p class='indent-5'>Another example is using VR in physical therapy. Typically, patients get treatment where they have to do repetitive exercises to regain strength after an injury. Many patients get anxiety over this due to boring exercises and difficulty in maintaining proper positions. However, VR programs allow patients to play fun games which ensure they properly perform exercises. Doctors hope that with this kind of treatment, the stress related to physical therapy will be reduced.</p>",
+                    "<p class='indent-5'>In the near future, drug companies will also make <u class='text-amber-300 font-bold decoration-2'>groundbreaking</u> advances. We might see pills that cure the flu within 24 hours or treat hearing loss, replacing uncomfortable devices and scary needles.</p>"
+                ].join("")
+            }
+        };
 
-            // Unit 4: Money, Spending & Conditionals (7 items)
-            { u: "Unit 4", q: "If you set aside a percentage of your income now, you ________ enough money to spend later.", c: ["will have", "would have", "had", "having"], a: "will have" },
-            { u: "Unit 4", q: "If she ________ enough money this month, she will open a college savings account.", c: ["saves", "saved", "will save", "would save"], a: "saves" },
-            { u: "Unit 4", q: "If I ________ a millionaire, I would build a free hospital for my hometown.", c: ["were", "am", "will be", "have been"], a: "were" },
-            { u: "Unit 4", q: "What would you do if you ________ your debit card while traveling abroad?", c: ["lost", "lose", "will lose", "losing"], a: "lost" },
-            { u: "Unit 4", q: "You should always ________ your daily spending so you don't run out of money.", c: ["keep track of", "withdraw from", "charge for", "panic about"], a: "keep track of" },
-            { u: "Unit 4", q: "During an economic ________, many businesses struggle and consumers spend less.", c: ["recession", "allowance", "guidance", "obsession"], a: "recession" },
-            { u: "Unit 4", q: "Calculating the ________ helps consumers evaluate whether cheap fast-fashion clothes are truly a good deal.", c: ["cost-per-wear", "interest rate", "debit card", "allowance"], a: "cost-per-wear" },
+        // ================= ACTUAL MIDTERM EXAM BANK (ALL 40 ITEMS) =================
+        const EXAM_BANK = [
+            {
+                        "id": 1,
+                        "part": "Part 1: Conversation",
+                        "ctx": "SIT1",
+                        "blank": "(1)",
+                        "q": "เลือกคำตอบที่เหมาะสมที่สุดเติมลงในช่องว่าง <b>(1)</b> จากบทสนทนาด้านบน:",
+                        "c": [
+                                    "expectation",
+                                    "infection",
+                                    "identity",
+                                    "allowance"
+                        ],
+                        "a": "infection"
+            },
+            {
+                        "id": 2,
+                        "part": "Part 1: Conversation",
+                        "ctx": "SIT1",
+                        "blank": "(2)",
+                        "q": "เลือกคำตอบที่เหมาะสมที่สุดเติมลงในช่องว่าง <b>(2)</b> จากบทสนทนาด้านบน:",
+                        "c": [
+                                    "foolish",
+                                    "artificial",
+                                    "crucial",
+                                    "poisonous"
+                        ],
+                        "a": "crucial"
+            },
+            {
+                        "id": 3,
+                        "part": "Part 1: Conversation",
+                        "ctx": "SIT1",
+                        "blank": "(3)",
+                        "q": "เลือกคำตอบที่เหมาะสมที่สุดเติมลงในช่องว่าง <b>(3)</b> จากบทสนทนาด้านบน:",
+                        "c": [
+                                    "eat",
+                                    "ate",
+                                    "will eat",
+                                    "would eat"
+                        ],
+                        "a": "eat"
+            },
+            {
+                        "id": 4,
+                        "part": "Part 1: Conversation",
+                        "ctx": "SIT2",
+                        "blank": "(4)",
+                        "q": "เลือกคำตอบที่เหมาะสมที่สุดเติมลงในช่องว่าง <b>(4)</b> จากบทสนทนาด้านบน:",
+                        "c": [
+                                    "deal",
+                                    "rate",
+                                    "recession",
+                                    "host"
+                        ],
+                        "a": "deal"
+            },
+            {
+                        "id": 5,
+                        "part": "Part 1: Conversation",
+                        "ctx": "SIT2",
+                        "blank": "(5)",
+                        "q": "เลือกคำตอบที่เหมาะสมที่สุดเติมลงในช่องว่าง <b>(5)</b> จากบทสนทนาด้านบน:",
+                        "c": [
+                                    "treatment",
+                                    "guidance",
+                                    "addiction",
+                                    "gesture"
+                        ],
+                        "a": "addiction"
+            },
+            {
+                        "id": 6,
+                        "part": "Part 1: Conversation",
+                        "ctx": "SIT2",
+                        "blank": "(6)",
+                        "q": "เลือกประโยคที่เหมาะสมที่สุดเติมลงในช่องว่าง <b>(6)</b> จากบทสนทนาด้านบน:",
+                        "c": [
+                                    "You had better spend more money.",
+                                    "If I were you, I would make a budget.",
+                                    "Why don't you withdraw all your money?",
+                                    "You'd rather buy more shoes."
+                        ],
+                        "a": "If I were you, I would make a budget."
+            },
+            {
+                        "id": 7,
+                        "part": "Part 1: Conversation",
+                        "ctx": "SIT3",
+                        "blank": "(7)",
+                        "q": "เลือกคำตอบที่เหมาะสมที่สุดเติมลงในช่องว่าง <b>(7)</b> จากบทสนทนาด้านบน:",
+                        "c": [
+                                    "straightforward",
+                                    "overwhelmed",
+                                    "moderate",
+                                    "native"
+                        ],
+                        "a": "overwhelmed"
+            },
+            {
+                        "id": 8,
+                        "part": "Part 1: Conversation",
+                        "ctx": "SIT3",
+                        "blank": "(8)",
+                        "q": "เลือกคำตอบที่เหมาะสมที่สุดเติมลงในช่องว่าง <b>(8)</b> จากบทสนทนาด้านบน:",
+                        "c": [
+                                    "manners",
+                                    "consumers",
+                                    "aspects",
+                                    "percentages"
+                        ],
+                        "a": "manners"
+            },
+            {
+                        "id": 9,
+                        "part": "Part 1: Conversation",
+                        "ctx": "SIT3",
+                        "blank": "(9)",
+                        "q": "เลือกคำตอบที่เหมาะสมที่สุดเติมลงในช่องว่าง <b>(9)</b> จากบทสนทนาด้านบน:",
+                        "c": [
+                                    "insults",
+                                    "impacts",
+                                    "gestures",
+                                    "concepts"
+                        ],
+                        "a": "gestures"
+            },
+            {
+                        "id": 10,
+                        "part": "Part 1: Conversation",
+                        "ctx": "SIT3",
+                        "blank": "(10)",
+                        "q": "เลือกคำตอบที่เหมาะสมที่สุดเติมลงในช่องว่าง <b>(10)</b> จากบทสนทนาด้านบน:",
+                        "c": [
+                                    "honor",
+                                    "panic",
+                                    "campus",
+                                    "accent"
+                        ],
+                        "a": "honor"
+            },
+            {
+                        "id": 11,
+                        "part": "Part 2: Vocabulary",
+                        "ctx": null,
+                        "blank": null,
+                        "q": "My dad gives me a weekly __________ of 500 baht, so I have to spend it carefully.",
+                        "c": [
+                                    "recession",
+                                    "standard",
+                                    "allowance",
+                                    "debit card"
+                        ],
+                        "a": "allowance"
+            },
+            {
+                        "id": 12,
+                        "part": "Part 2: Vocabulary",
+                        "ctx": null,
+                        "blank": null,
+                        "q": "Thailand is a __________ country with people from many different backgrounds and traditions.",
+                        "c": [
+                                    "diverse",
+                                    "strict",
+                                    "artificial",
+                                    "exclusive"
+                        ],
+                        "a": "diverse"
+            },
+            {
+                        "id": 13,
+                        "part": "Part 2: Vocabulary",
+                        "ctx": null,
+                        "blank": null,
+                        "q": "Some wild mushrooms look beautiful, but they are highly __________ and can make you very sick.",
+                        "c": [
+                                    "valid",
+                                    "poisonous",
+                                    "familiar",
+                                    "reserved"
+                        ],
+                        "a": "poisonous"
+            },
+            {
+                        "id": 14,
+                        "part": "Part 2: Vocabulary",
+                        "ctx": null,
+                        "blank": null,
+                        "q": "Before you buy a new laptop, you should __________ all the different brands and prices.",
+                        "c": [
+                                    "evaluate",
+                                    "transfer",
+                                    "obey",
+                                    "criticize"
+                        ],
+                        "a": "evaluate"
+            },
+            {
+                        "id": 15,
+                        "part": "Part 2: Vocabulary",
+                        "ctx": null,
+                        "blank": null,
+                        "q": "The teacher is very __________. She always says exactly what she thinks without hiding anything.",
+                        "c": [
+                                    "typical",
+                                    "peculiar",
+                                    "straightforward",
+                                    "harsh"
+                        ],
+                        "a": "straightforward"
+            },
+            {
+                        "id": 16,
+                        "part": "Part 2: Vocabulary",
+                        "ctx": null,
+                        "blank": null,
+                        "q": "Choose the word with the closest meaning to the underlined word:<br>It is important to <u class='text-amber-300 font-bold decoration-2'>monitor</u> your heart rate while exercising.",
+                        "c": [
+                                    "alter",
+                                    "watch",
+                                    "withdraw",
+                                    "indicate"
+                        ],
+                        "a": "watch"
+            },
+            {
+                        "id": 17,
+                        "part": "Part 2: Vocabulary",
+                        "ctx": null,
+                        "blank": null,
+                        "q": "Choose the word with the closest meaning to the underlined word:<br>The factory made a <u class='text-amber-300 font-bold decoration-2'>substantial</u> profit this year due to the new product launch.",
+                        "c": [
+                                    "massive",
+                                    "minor",
+                                    "moderate",
+                                    "exceptional"
+                        ],
+                        "a": "massive"
+            },
+            {
+                        "id": 18,
+                        "part": "Part 2: Vocabulary",
+                        "ctx": null,
+                        "blank": null,
+                        "q": "If you want to lose weight, you need to __________ your diet and exercise regularly.",
+                        "c": [
+                                    "adjust",
+                                    "maintain",
+                                    "appeal",
+                                    "restore"
+                        ],
+                        "a": "adjust"
+            },
+            {
+                        "id": 19,
+                        "part": "Part 2: Vocabulary",
+                        "ctx": null,
+                        "blank": null,
+                        "q": "He felt lonely because he was very __________ and didn't talk to anyone at the party.",
+                        "c": [
+                                    "outgoing",
+                                    "reserved",
+                                    "mature",
+                                    "wise"
+                        ],
+                        "a": "reserved"
+            },
+            {
+                        "id": 20,
+                        "part": "Part 2: Vocabulary",
+                        "ctx": null,
+                        "blank": null,
+                        "q": "Many businesses closed down during the economic __________.",
+                        "c": [
+                                    "percentage",
+                                    "recession",
+                                    "interest",
+                                    "management"
+                        ],
+                        "a": "recession"
+            },
+            {
+                        "id": 21,
+                        "part": "Part 3: Grammar",
+                        "ctx": null,
+                        "blank": null,
+                        "q": "I promise I __________ anyone your secret.",
+                        "c": [
+                                    "don't tell",
+                                    "won't tell",
+                                    "am not telling",
+                                    "won't have told"
+                        ],
+                        "a": "won't tell"
+            },
+            {
+                        "id": 22,
+                        "part": "Part 3: Grammar",
+                        "ctx": null,
+                        "blank": null,
+                        "q": "Look at the dark clouds! It __________ rain soon.",
+                        "c": [
+                                    "will",
+                                    "is going to",
+                                    "will be",
+                                    "will have"
+                        ],
+                        "a": "is going to"
+            },
+            {
+                        "id": 23,
+                        "part": "Part 3: Grammar",
+                        "ctx": null,
+                        "blank": null,
+                        "q": "By the time my parents get home tonight, I __________ all my homework.",
+                        "c": [
+                                    "will finish",
+                                    "am finishing",
+                                    "will be finishing",
+                                    "will have finished"
+                        ],
+                        "a": "will have finished"
+            },
+            {
+                        "id": 24,
+                        "part": "Part 3: Grammar",
+                        "ctx": null,
+                        "blank": null,
+                        "q": "If water reaches 100 degrees Celsius, it __________.",
+                        "c": [
+                                    "boil",
+                                    "boils",
+                                    "will boil",
+                                    "boiled"
+                        ],
+                        "a": "boils"
+            },
+            {
+                        "id": 25,
+                        "part": "Part 3: Grammar",
+                        "ctx": null,
+                        "blank": null,
+                        "q": "We will miss the train if we __________ right now.",
+                        "c": [
+                                    "don't leave",
+                                    "didn't leave",
+                                    "won't leave",
+                                    "aren't leaving"
+                        ],
+                        "a": "don't leave"
+            },
+            {
+                        "id": 26,
+                        "part": "Part 3: Grammar",
+                        "ctx": null,
+                        "blank": null,
+                        "q": "If I __________ enough money, I would travel around the world.",
+                        "c": [
+                                    "have",
+                                    "has",
+                                    "had",
+                                    "would have"
+                        ],
+                        "a": "had"
+            },
+            {
+                        "id": 27,
+                        "part": "Part 3: Grammar",
+                        "ctx": null,
+                        "blank": null,
+                        "q": "The __________ you study, the better your grades will be.",
+                        "c": [
+                                    "more hard",
+                                    "harder",
+                                    "hardest",
+                                    "most hard"
+                        ],
+                        "a": "harder"
+            },
+            {
+                        "id": 28,
+                        "part": "Part 3: Grammar",
+                        "ctx": null,
+                        "blank": null,
+                        "q": "The more expensive the car is, __________ it goes.",
+                        "c": [
+                                    "the faster",
+                                    "the fastest",
+                                    "faster",
+                                    "fast"
+                        ],
+                        "a": "the faster"
+            },
+            {
+                        "id": 29,
+                        "part": "Part 3: Grammar",
+                        "ctx": null,
+                        "blank": null,
+                        "q": "My mother doesn't let me __________ video games until I finish my chores.",
+                        "c": [
+                                    "to play",
+                                    "playing",
+                                    "play",
+                                    "played"
+                        ],
+                        "a": "play"
+            },
+            {
+                        "id": 30,
+                        "part": "Part 3: Grammar",
+                        "ctx": null,
+                        "blank": null,
+                        "q": "You look tired. You had better __________ some rest.",
+                        "c": [
+                                    "taking",
+                                    "to take",
+                                    "take",
+                                    "took"
+                        ],
+                        "a": "take"
+            },
+            {
+                        "id": 31,
+                        "part": "Part 4: Reading",
+                        "ctx": "PASS1",
+                        "blank": null,
+                        "q": "What is the main topic of the passage?",
+                        "c": [
+                                    "How to design high-fashion clothes",
+                                    "The benefits of buying expensive shoes",
+                                    "The reality of fast fashion and cost-per-wear",
+                                    "Why consumers prefer to shop online"
+                        ],
+                        "a": "The reality of fast fashion and cost-per-wear"
+            },
+            {
+                        "id": 32,
+                        "part": "Part 4: Reading",
+                        "ctx": "PASS1",
+                        "blank": null,
+                        "q": "According to the passage, fast-fashion companies __________.",
+                        "c": [
+                                    "sell clothes at extremely high prices",
+                                    "create completely new and unique trends",
+                                    "make affordable clothes inspired by high fashion",
+                                    "only use the highest quality materials"
+                        ],
+                        "a": "make affordable clothes inspired by high fashion"
+            },
+            {
+                        "id": 33,
+                        "part": "Part 4: Reading",
+                        "ctx": "PASS1",
+                        "blank": null,
+                        "q": "What does \"cost-per-wear\" measure?",
+                        "c": [
+                                    "How much a piece of clothing costs to make",
+                                    "The true value of an item based on how often it is worn",
+                                    "The discount you get when buying clothes",
+                                    "The price of high-fashion brands"
+                        ],
+                        "a": "The true value of an item based on how often it is worn"
+            },
+            {
+                        "id": 34,
+                        "part": "Part 4: Reading",
+                        "ctx": "PASS1",
+                        "blank": null,
+                        "q": "What does the underlined word <u class='text-amber-300 font-bold'>\"they\"</u> in the last paragraph refer to?",
+                        "c": [
+                                    "consumers",
+                                    "high-fashion brands",
+                                    "fast-fashion items",
+                                    "cheaper materials"
+                        ],
+                        "a": "fast-fashion items"
+            },
+            {
+                        "id": 35,
+                        "part": "Part 4: Reading",
+                        "ctx": "PASS1",
+                        "blank": null,
+                        "q": "What can be inferred from the passage?",
+                        "c": [
+                                    "Buying one expensive, high-quality shirt is often a wiser financial choice than buying many cheap ones.",
+                                    "Fast fashion will soon replace high-fashion brands completely.",
+                                    "Consumers who buy fast fashion always have a low cost-per-wear.",
+                                    "You should only wear a shirt once to save money."
+                        ],
+                        "a": "Buying one expensive, high-quality shirt is often a wiser financial choice than buying many cheap ones."
+            },
+            {
+                        "id": 36,
+                        "part": "Part 4: Reading",
+                        "ctx": "PASS2",
+                        "blank": null,
+                        "q": "How is VR currently being used in the medical field?",
+                        "c": [
+                                    "To sell medicine online",
+                                    "For education and physical therapy",
+                                    "To cure the flu in 24 hours",
+                                    "To replace real doctors"
+                        ],
+                        "a": "For education and physical therapy"
+            },
+            {
+                        "id": 37,
+                        "part": "Part 4: Reading",
+                        "ctx": "PASS2",
+                        "blank": null,
+                        "q": "Why do some patients get anxiety during traditional physical therapy?",
+                        "c": [
+                                    "The games are too difficult to play.",
+                                    "The doctors use scary needles.",
+                                    "The exercises are boring and hard to do correctly.",
+                                    "VR headsets make them dizzy."
+                        ],
+                        "a": "The exercises are boring and hard to do correctly."
+            },
+            {
+                        "id": 38,
+                        "part": "Part 4: Reading",
+                        "ctx": "PASS2",
+                        "blank": null,
+                        "q": "How does VR help with physical therapy?",
+                        "c": [
+                                    "It turns exercises into fun games.",
+                                    "It provides free medicine to patients.",
+                                    "It allows patients to sleep during treatment.",
+                                    "It records the doctor's instructions on video."
+                        ],
+                        "a": "It turns exercises into fun games."
+            },
+            {
+                        "id": 39,
+                        "part": "Part 4: Reading",
+                        "ctx": "PASS2",
+                        "blank": null,
+                        "q": "The underlined word <u class='text-amber-300 font-bold'>\"groundbreaking\"</u> in the last paragraph is closest in meaning to __________.",
+                        "c": [
+                                    "typical",
+                                    "artificial",
+                                    "exceptional",
+                                    "foolish"
+                        ],
+                        "a": "exceptional"
+            },
+            {
+                        "id": 40,
+                        "part": "Part 4: Reading",
+                        "ctx": "PASS2",
+                        "blank": null,
+                        "q": "Which statement would the author most likely agree with?",
+                        "c": [
+                                    "VR will eventually replace the need for all physical exercise.",
+                                    "Technology and new medicines are making healthcare more effective and less stressful.",
+                                    "Traditional textbooks are still better than VR for medical training.",
+                                    "People will stop getting injured because of VR games."
+                        ],
+                        "a": "Technology and new medicines are making healthcare more effective and less stressful."
+            }
+];
 
-            // Unit 5: Culture, Comparatives & Bare Infinitives (6 items)
-            { u: "Unit 5", q: "The ________ I learn about different cultures, the more respectful I become.", c: ["more", "most", "much", "many"], a: "more" },
-            { u: "Unit 5", q: "Although the international school was more expensive, it was ________ the best choice for her.", c: ["by far", "more", "most", "very"], a: "by far" },
-            { u: "Unit 5", q: "The teacher made him ________ for making a rude comment about his classmate's accent.", c: ["apologize", "to apologize", "apologizing", "apologized"], a: "apologize" },
-            { u: "Unit 5", q: "If you want to try authentic Japanese food tonight, why not ________ that new ramen shop?", c: ["visit", "to visit", "visiting", "visited"], a: "visit" },
-            { u: "Unit 5", q: "Would you rather ________ a documentary about world traditions or read a travel guide?", c: ["watch", "to watch", "watching", "watched"], a: "watch" },
-            { u: "Unit 5", q: "In several Asian cultures, patting a stranger on the head is considered a serious ________.", c: ["insult", "gesture", "host", "campus"], a: "insult" }
-        ];
-
-        // ================= FINAL UNDERSTANDING CHECKPOINT POOL (6 CONCEPTUAL ITEMS) =================
+        // ================= FINAL UNDERSTANDING CHECKPOINT POOL (7 CONCEPTUAL ITEMS FROM THIS EXAM) =================
         const CHECKPOINT_POOL = [
             {
                 id: "CP1",
-                q: "ทำไมประโยค \"By next year, scientists will have developed a new vaccine.\" จึงต้องใช้ Future Perfect (will have + V.3) แทนที่จะใช้ will + V.1 เฉยๆ?",
+                q: "ในข้อสอบจริง ข้อ 21 (I promise I won't tell...) กับ ข้อ 22 (Look at the dark clouds! It is going to rain soon.) ทำไมจึงเลือกใช้ will กับ is going to ต่างกัน?",
                 choices: [
-                    "เพราะมีคำบอกเวลา 'By next year' ซึ่งเน้นว่าเหตุการณ์จะทำเสร็จสมบูรณ์แล้วก่อนถึงจุดเวลานั้นในอนาคต",
-                    "เพราะเป็นเรื่องที่เพิ่งตัดสินใจทำในทันทีที่พูด",
-                    "เพราะเป็นเหตุการณ์สมมติที่ไม่เป็นจริงในปัจจุบัน",
-                    "เพราะคำว่า scientists เป็นพหูพจน์จึงต้องเติม have เสมอ"
+                    "คำว่า promise เป็นคำสัญญาจึงใช้ will / won't ส่วนเมฆดำครึ้มเป็นหลักฐานชัดเจนตรงหน้าจึงใช้ is going to",
+                    "will ใช้กับเรื่องอดีต ส่วน is going to ใช้กับเรื่องที่เป็นความจริงทางวิทยาศาสตร์",
+                    "ทั้งสองข้อสามารถสลับใช้แทนกันได้หมดโดยไม่มีความต่างทางความหมาย",
+                    "is going to ใช้ได้เฉพาะประโยคปฏิเสธเท่านั้น"
                 ],
                 ans: 0,
-                exp: "ถูกต้อง! คีย์เวิร์ด 'By + เวลาในอนาคต' บอกว่างานจะเสร็จเรียบร้อยแล้วก่อนถึงเวลานั้น จึงใช้ will have + V.3 (Future Perfect)"
+                exp: "ถูกต้อง! คำสัญญา/การตัดสินใจทันที (promise) ใช้ will/won't ส่วนการคาดการณ์ที่มีหลักฐานเห็นชัด (dark clouds) ใช้ be going to ครับ"
             },
             {
                 id: "CP2",
-                q: "ประโยค \"If I were a millionaire, I would travel around the world.\" ใช้ If-Clause Type 2 เพราะเหตุใด?",
+                q: "ทำไมข้อ 23 \"By the time my parents get home tonight, I will have finished all my homework.\" จึงต้องใช้ will have finished (Future Perfect)?",
                 choices: [
-                    "เพราะเป็นเรื่องที่เกิดขึ้นจริงเป็นประจำทุกวันเหมือนกฎธรรมชาติ",
-                    "เพราะเป็นเรื่องสมมติที่ไม่เป็นจริงในปัจจุบัน (ตอนนี้ยังไม่ได้เป็นเศรษฐี) จึงใช้ If + V.2 (were) คู่กับ would + V.1",
-                    "เพราะผู้พูดมีแผนและซื้อตั๋วเครื่องบินไว้แน่นอนแล้ว",
-                    "เพราะเป็นคำสั่งห้ามไม่ให้ทำสิ่งใดสิ่งหนึ่ง"
+                    "เพราะโครงสร้าง By the time + Present Simple เน้นว่าเหตุการณ์ทำการบ้านจะเสร็จสมบูรณ์เรียบร้อยแล้วก่อนที่พ่อแม่จะกลับมาถึง",
+                    "เพราะเป็นเหตุการณ์ที่กำลังเกิดขึ้นอยู่ในตอนพูด",
+                    "เพราะเป็นเงื่อนไขสมมติที่ไม่เป็นจริงในปัจจุบัน",
+                    "เพราะหลังคำว่า I ต้องใช้ have + V.3 เสมอในทุกประโยค"
                 ],
-                ans: 1,
-                exp: "ถูกต้อง! Type 2 Conditional (If + Past Simple, would + V.1) ใช้สมมติเรื่องที่ตรงข้ามกับความจริงในปัจจุบัน และใช้ were กับประธาน I ได้"
+                ans: 0,
+                exp: "ถูกต้อง! คีย์เวิร์ด 'By the time + Present Simple' คู่กับ Future Perfect (will have + V.3) เพื่อย้ำว่าทำเสร็จเรียบร้อยก่อนถึงเวลานั้นในอนาคตครับ"
             },
             {
                 id: "CP3",
-                q: "ทำไมประโยค \"She made him apologize.\" จึงใช้คำว่า apologize เฉยๆ โดยห้ามใส่คำว่า to ข้างหน้า?",
+                q: "เปรียบเทียบข้อ 24–26 ในข้อสอบจริง: ข้อใดจับคู่ชนิดของ If-Clause กับโครงสร้างได้ถูกต้องทั้งหมด?",
                 choices: [
-                    "เพราะหลังกริยาบังคับ/อนุญาต (make, let) ต้องตามด้วย Bare Infinitive (กริยาช่อง 1 เพียวๆ ไม่มี to)",
-                    "เพราะ apologize เป็นคำนาม ไม่ใช่คำกริยา",
-                    "เพราะประโยคนี้เป็นคำถามจึงตัด to ออก",
-                    "เพราะ made เป็นอดีต กริยาตัวถัดไปต้องตัด to ทุกคำในภาษาอังกฤษ"
+                    "Zero (ความจริงทั่วไป): V.1 / V.1 | Type 1 (เป็นไปได้ในอนาคต): If + V.1, will + V.1 | Type 2 (สมมติไม่จริง): If + V.2, would + V.1",
+                    "Zero: will / would | Type 1: V.2 / V.2 | Type 2: V.1 / V.1",
+                    "Zero: If + V.2, V.1 | Type 1: If + would, will | Type 2: If + V.1, V.1",
+                    "ทั้ง Zero, Type 1 และ Type 2 ใช้ If + will เหมือนกันทั้งหมด"
                 ],
                 ans: 0,
-                exp: "ถูกต้อง! กริยา make / let / hear / see รวมถึง Modal verbs, why not และ would rather ต้องตามด้วย Bare Infinitive (V.1 ไม่มี to)"
+                exp: "ถูกต้อง! Zero = ความจริงเสมอ (reaches/boils), Type 1 = อนาคตที่เป็นไปได้ (will miss / don't leave), Type 2 = สมมติ (had / would travel) ครับ"
             },
             {
                 id: "CP4",
-                q: "ความแตกต่างสำคัญระหว่าง \"It will rain.\" กับ \"Look at those dark clouds! It is going to rain.\" คือข้อใด?",
+                q: "ในข้อ 27 (The harder you study, the better...) และข้อ 28 (The more expensive..., the faster...) ทำไมต้องใส่คำว่า the นำหน้าขั้นกว่าทั้งสองฝั่ง?",
                 choices: [
-                    "will ใช้เมื่อมีหลักฐานชัดเจน ส่วน going to ใช้เดาแบบไม่มีหลักฐาน",
-                    "be going to ใช้เมื่อมีหลักฐานชัดเจนตรงหน้า (เมฆดำครึ้ม) หรือวางแผนไว้แล้ว ส่วน will ใช้เดาความเห็นส่วนตัวหรือตัดสินใจทันที",
-                    "ทั้งสองแบบมีความหมายต่างกันที่เวลาอดีตกับปัจจุบัน",
-                    "going to ใช้ได้เฉพาะกับเรื่องสภาพอากาศเท่านั้น"
+                    "เพราะเป็นโครงสร้าง Double Comparatives (The + ขั้นกว่า ..., the + ขั้นกว่า ...) ที่แปลว่า 'ยิ่ง... ก็ยิ่ง...'",
+                    "เพราะเป็นประโยคขั้นสุด (Superlative) ที่แปลว่า 'ที่สุดในโลก'",
+                    "เพราะใช้เล่าเหตุการณ์ที่จบไปแล้วในอดีต",
+                    "เพราะเป็นคำสั่งห้ามทำในวัฒนธรรมต่างประเทศ"
                 ],
-                ans: 1,
-                exp: "ถูกต้อง! เมื่อเห็นหลักฐานชัดเจนตรงหน้า (เช่น เมฆดำ) หรือตั้งใจวางแผนล่วงหน้าไว้แล้ว เราเลือกใช้ be going to + V.1"
+                ans: 0,
+                exp: "ถูกต้อง! โครงสร้าง The + ขั้นกว่า ..., the + ขั้นกว่า ... แปลว่า 'ยิ่ง... ก็ยิ่ง...' เช่น ยิ่งตั้งใจเรียน เกรดก็ยิ่งดีขึ้นครับ"
             },
             {
                 id: "CP5",
-                q: "โครงสร้าง \"The longer I practice, the better I get.\" สื่อความหมายและมีกฎการใช้อย่างไร?",
+                q: "ทำไมข้อ 29 (doesn't let me play) และข้อ 30 (You had better take some rest) จึงใช้ play และ take เฉยๆ โดยไม่เติม to หรือ -ing?",
                 choices: [
-                    "แปลว่า 'ยิ่ง...ก็ยิ่ง...' (Double Comparatives) โดยทั้งสองฝั่งต้องใช้คำคุณศัพท์/กริยาวิเศษณ์ขั้นกว่า (Comparative) หลังคำว่า The",
-                    "แปลว่า 'ที่สุดในโลก' โดยต้องใช้ขั้นสุด (-est / most) ทั้งสองฝั่ง",
-                    "ใช้เล่าเหตุการณ์ที่จบไปแล้วในอดีต",
-                    "ใช้บอกข้อห้ามทางวัฒนธรรม (Don'ts)"
+                    "เพราะหลัง let + กรรม และหลัง had better ต้องตามด้วย Bare Infinitive (กริยาช่อง 1 เพียวๆ ไม่มี to)",
+                    "เพราะ play และ take เป็นคำนามจึงไม่ต้องผันรูป",
+                    "เพราะในประโยคมีคำว่า not จึงตัด to ออก",
+                    "เพราะประโยคภาษาอังกฤษทุกประโยคห้ามใช้ to นำหน้ากริยา"
                 ],
                 ans: 0,
-                exp: "ถูกต้อง! โครงสร้าง The + ขั้นกว่า ..., the + ขั้นกว่า ... ใช้บอกความสัมพันธ์แบบ 'ยิ่ง...ก็ยิ่ง...'"
+                exp: "ถูกต้อง! หลัง let/make + กรรม และหลัง had better / would rather / Modal verbs ต้องใช้ Bare Infinitive (V.1 ไม่มี to) เสมอครับ"
             },
             {
                 id: "CP6",
-                q: "ความแตกต่างระหว่าง If-Clause Type 1 (If you save money, you will buy a car.) กับ Type 2 (If I had a million dollars, I would buy a yacht.) คือข้อใด?",
+                q: "ในบทสนทนาข้อ 6 Tom แนะนำ Sarah ว่า \"If I were you, I would make a budget.\" ทำไมจึงใช้โครงสร้างนี้แทนการสั่งตรงๆ?",
                 choices: [
-                    "Type 1 พูดถึงเงื่อนไขที่เป็นไปได้จริงในอนาคต (V.1 + will) ส่วน Type 2 เป็นเรื่องสมมติที่ไม่เป็นจริงหรือเป็นไปได้ยากมากในปัจจุบัน (V.2 + would)",
-                    "Type 1 ใช้กับเรื่องเงินเท่านั้น ส่วน Type 2 ใช้กับเรื่องสุขภาพเท่านั้น",
-                    "Type 1 ต้องใช้ would เสมอ ส่วน Type 2 ต้องใช้ will เสมอ",
-                    "ทั้งสองแบบไม่มีความแตกต่างกัน สามารถสลับใช้แทนกันได้ทันที"
+                    "ใช้ If-Clause Type 2 (If I were you, I would...) เพื่อให้คำแนะนำอย่างสุภาพและรักษาน้ำใจว่าถ้าฉันเป็นเธอ ฉันจะทำบัญชีรายรับรายจ่าย",
+                    "เพื่อบอกว่า Tom เคยเป็น Sarah มาก่อนในอดีต",
+                    "เพื่อชวน Sarah ไปซื้อรองเท้าเพิ่มอีกหลายคู่",
+                    "เพื่อบอกว่าการทำงบประมาณเป็นสิ่งที่เป็นไปไม่ได้เลย"
                 ],
                 ans: 0,
-                exp: "ถูกต้อง! Type 1 = เงื่อนไขที่เป็นไปได้จริงในอนาคต (If + V.1, will + V.1) ส่วน Type 2 = สมมติไม่เป็นจริงในปัจจุบัน (If + V.2, would + V.1)"
+                exp: "ถูกต้อง! สำนวน If I were you, I would + V.1 เป็นการใช้ Type 2 Conditional เพื่อให้คำแนะนำอย่างสุภาพครับ"
+            },
+            {
+                id: "CP7",
+                q: "จากบทอ่าน Passage 1 เรื่อง Fast Fashion ทำไมการซื้อเสื้อราคา 1,500 บาทแล้วใส่ 50 ครั้ง จึงคุ้มค่ากว่าการซื้อเสื้อ Fast Fashion ราคา 300 บาทแล้วใส่ครั้งเดียว?",
+                choices: [
+                    "เพราะค่า cost-per-wear (ราคาต่อครั้งที่ใส่) เหลือเพียงครั้งละ 30 บาท ถูกกว่า 300 บาทถึง 10 เท่า และไม่ต้องเสียเงินซื้อใหม่บ่อยๆ เพราะเสื้อพังเร็ว",
+                    "เพราะเสื้อ Fast Fashion มีราคาแพงกว่าแบรนด์เนมเสมอ",
+                    "เพราะเสื้อราคา 1,500 บาทสามารถนำไปขายต่อได้ราคาสูงขึ้นทุกปี",
+                    "เพราะบทความบอกว่าห้ามใส่เสื้อซ้ำเกินหนึ่งครั้ง"
+                ],
+                ans: 0,
+                exp: "ถูกต้อง! แนวคิด cost-per-wear วัดความคุ้มค่าจากราคาหารด้วยจำนวนครั้งที่ใส่ เสื้อคุณภาพดีที่ใส่ได้นานจึงประหยัดกว่าในระยะยาวครับ"
             }
         ];
 
@@ -507,7 +1129,7 @@
         let examQuestions = [];
         let currentQIndex = 0;
         let score = 0;
-        let unitStats = { "Unit 3": { c: 0, t: 0 }, "Unit 4": { c: 0, t: 0 }, "Unit 5": { c: 0, t: 0 } };
+        let partStats = {};
         let strikes = 0;
         let isExamActive = false;
         let timerInterval = null;
@@ -540,6 +1162,21 @@
                 [copy[i], copy[j]] = [copy[j], copy[i]];
             }
             return copy;
+        }
+
+        function buildExamOrder() {
+            // Keep each dialogue situation and reading passage grouped smoothly, while shuffling groups & standalone items + shuffling all 4 choices
+            const sitGroups = shuffle(["SIT1", "SIT2", "SIT3"]);
+            const part1 = sitGroups.flatMap(ctx => EXAM_BANK.filter(x => x.ctx === ctx));
+            const part2 = shuffle(EXAM_BANK.filter(x => x.part === "Part 2: Vocabulary"));
+            const part3 = shuffle(EXAM_BANK.filter(x => x.part === "Part 3: Grammar"));
+            const passGroups = shuffle(["PASS1", "PASS2"]);
+            const part4 = passGroups.flatMap(ctx => EXAM_BANK.filter(x => x.ctx === ctx));
+
+            return [...part1, ...part2, ...part3, ...part4].map(q => ({
+                ...q,
+                c: shuffle(q.c)
+            }));
         }
 
         document.addEventListener("DOMContentLoaded", () => {
@@ -622,10 +1259,10 @@
                     box.className = "rounded-2xl p-4 sm:p-5 border border-rose-400/60 bg-rose-950/45 text-rose-100 text-sm space-y-1.5 fade-in";
                     box.innerHTML = `
                         <div class="font-bold text-rose-300 text-base">📌 ${studentInfo.name} (${studentInfo.className}) — มีสิทธิ์สอบซ่อมกลางภาคออนไลน์</div>
-                        <p class="text-xs sm:text-sm">คะแนนกลางภาคเดิม: <b class="text-amber-300">${isAbsent ? "ขาดสอบ (0/20)" : `${mScore !== null ? mScore : "-"} / ${mMax} คะแนน`}</b> • ต้องทำข้อสอบซ่อมให้ได้ <b>80% ขึ้นไป (16/20)</b> และผ่านคำถามวัดความเข้าใจสุดท้าย</p>
+                        <p class="text-xs sm:text-sm">คะแนนกลางภาคเดิม: <b class="text-amber-300">${isAbsent ? "ขาดสอบ (0/20)" : `${mScore !== null ? mScore : "-"} / ${mMax} คะแนน`}</b> • ต้องทำข้อสอบจริง 40 ข้อให้ได้ <b>80% ขึ้นไป (32/40 ข้อ)</b> และผ่านคำถามวัดความเข้าใจสุดท้าย</p>
                     `;
                     btnStart.disabled = false;
-                    btnStart.textContent = "🚀 ยอมรับกฎ และเริ่มทำข้อสอบซ่อมกลางภาค (20 ข้อ)";
+                    btnStart.textContent = "🚀 ยอมรับกฎ และเริ่มทำข้อสอบซ่อมกลางภาค (40 ข้อ)";
                 }
             } catch (e) {
                 err.textContent = "⚠️ เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
@@ -661,16 +1298,18 @@
 
         function startRemediationExam() {
             if (!studentInfo) return;
-            examQuestions = shuffle(JSON.parse(JSON.stringify(REMED_BANK))).map(q => ({
-                ...q,
-                c: shuffle(q.c)
-            }));
+            examQuestions = buildExamOrder();
             currentQIndex = 0;
             score = 0;
             strikes = 0;
             timeLeft = EXAM_SECONDS;
             selectedAnswerText = "";
-            unitStats = { "Unit 3": { c: 0, t: 0 }, "Unit 4": { c: 0, t: 0 }, "Unit 5": { c: 0, t: 0 } };
+            partStats = {
+                "Part 1: Conversation": { c: 0, t: 0 },
+                "Part 2: Vocabulary": { c: 0, t: 0 },
+                "Part 3: Grammar": { c: 0, t: 0 },
+                "Part 4: Reading": { c: 0, t: 0 }
+            };
             [1, 2, 3].forEach(i => {
                 document.getElementById(`strike-${i}`).className = "w-2.5 h-2.5 rounded-full bg-slate-700 inline-block";
             });
@@ -697,7 +1336,7 @@
             timerInterval = setInterval(() => {
                 timeLeft--;
                 updateTimerDisplay();
-                if (timeLeft <= 120) {
+                if (timeLeft <= 180) {
                     document.getElementById("timer-display").classList.add("animate-pulse", "text-red-500");
                 }
                 if (timeLeft <= 0) finishExam("TIMEOUT");
@@ -715,9 +1354,26 @@
             document.getElementById("btn-next").disabled = true;
 
             const q = examQuestions[currentQIndex];
-            document.getElementById("q-unit-tag").textContent = `${q.u.toUpperCase()} • MIDTERM REMEDIATION`;
+            document.getElementById("q-part-tag").textContent = `${q.part.toUpperCase()} • ข้อสอบกลางภาคจริง`;
             document.getElementById("q-counter").textContent = `Question ${currentQIndex + 1} / ${examQuestions.length}`;
             document.getElementById("exam-progress-bar").style.width = `${Math.round(((currentQIndex + 1) / examQuestions.length) * 100)}%`;
+
+            // Show conversation situation or reading passage if present
+            const ctxBox = document.getElementById("context-box");
+            if (q.ctx && CONTEXTS[q.ctx]) {
+                let bodyHtml = CONTEXTS[q.ctx].body;
+                if (q.blank) {
+                    const targetToken = q.blank + "__________";
+                    bodyHtml = bodyHtml.replace(targetToken, `<span class="active-blank">${q.blank} ______</span>`);
+                }
+                ctxBox.innerHTML = `<div class="font-bold text-cyan-300 border-b border-cyan-500/25 pb-2 mb-2">${CONTEXTS[q.ctx].title}</div>${bodyHtml}`;
+                ctxBox.classList.remove("hidden");
+                ctxBox.scrollTop = 0;
+            } else {
+                ctxBox.classList.add("hidden");
+                ctxBox.innerHTML = "";
+            }
+
             document.getElementById("question-text").innerHTML = q.q;
 
             const box = document.getElementById("choices-container");
@@ -737,14 +1393,15 @@
             });
 
             document.getElementById("btn-next").textContent = (currentQIndex === examQuestions.length - 1) ? "ตรวจคะแนนสอบซ่อม 🏁" : "ข้อต่อไป ➡️";
+            window.scrollTo({ top: 0, behavior: "smooth" });
         }
 
         function submitAnswerAndNext() {
             const q = examQuestions[currentQIndex];
-            unitStats[q.u].t++;
+            if (partStats[q.part]) partStats[q.part].t++;
             if (selectedAnswerText === q.a) {
                 score++;
-                unitStats[q.u].c++;
+                if (partStats[q.part]) partStats[q.part].c++;
             }
             currentQIndex++;
             if (currentQIndex < examQuestions.length) {
@@ -761,12 +1418,13 @@
             document.getElementById("warning-overlay").classList.add("hidden");
 
             if (reason === "CHEATED") score = 0;
-            const pct = Math.round((score / examQuestions.length) * 100);
+            const totalQ = examQuestions.length;
+            const pct = Math.round((score / totalQ) * 100);
             const passed = (score >= PASS_SCORE && reason !== "CHEATED");
 
             if (!passed) {
                 document.getElementById("screen-fail").classList.remove("hidden");
-                document.getElementById("fail-score-main").textContent = `${score}/${examQuestions.length}`;
+                document.getElementById("fail-score-main").textContent = `${score}/${totalQ}`;
                 document.getElementById("fail-score-pct").textContent = `${pct}%`;
 
                 if (reason === "CHEATED") {
@@ -776,19 +1434,20 @@
                 } else if (reason === "TIMEOUT") {
                     document.getElementById("fail-icon").textContent = "⏳";
                     document.getElementById("fail-title").textContent = "TIME'S UP";
-                    document.getElementById("fail-desc").textContent = `หมดเวลาทำข้อสอบ ได้ ${score}/20 (${pct}%) ยังไม่ถึงเกณฑ์ 80% (16/20)`;
+                    document.getElementById("fail-desc").textContent = `หมดเวลาทำข้อสอบ ได้ ${score}/${totalQ} (${pct}%) ยังไม่ถึงเกณฑ์ 80% (${PASS_SCORE}/${totalQ})`;
                 } else {
                     document.getElementById("fail-icon").textContent = "📚";
                     document.getElementById("fail-title").textContent = "ยังไม่ถึงเกณฑ์ 80%";
-                    document.getElementById("fail-desc").textContent = `ได้ ${score}/20 (${pct}%) — ต้องได้ 16/20 ขึ้นไป ดูจุดที่ต้องทบทวนด้านล่างแล้วลองใหม่ได้เลย!`;
+                    document.getElementById("fail-desc").textContent = `ได้ ${score}/${totalQ} (${pct}%) — ต้องได้ ${PASS_SCORE}/${totalQ} ข้อขึ้นไป ดูพาร์ทที่พลาดด้านล่างแล้วลองใหม่ได้เลย!`;
                 }
 
-                document.getElementById("fail-unit-breakdown").innerHTML = Object.entries(unitStats).map(([u, st]) => {
+                document.getElementById("fail-part-breakdown").innerHTML = Object.entries(partStats).map(([pName, st]) => {
                     const ok = st.t > 0 && (st.c / st.t) >= 0.8;
+                    const shortLabel = pName.replace("Part ", "P");
                     return `
                         <div class="p-2.5 rounded-xl bg-cosmic-900 border ${ok ? 'border-emerald-500/40 text-emerald-300' : 'border-rose-500/40 text-rose-300'}">
-                            <div class="font-scifi font-bold text-[10px]">${u}</div>
-                            <div class="font-bold text-sm mt-0.5">${st.c}/${st.t}</div>
+                            <div class="font-bold text-[10px] truncate">${shortLabel}</div>
+                            <div class="font-scifi font-bold text-sm mt-0.5">${st.c}/${st.t}</div>
                         </div>
                     `;
                 }).join("");
@@ -802,14 +1461,15 @@
                         activityType: "MIDTERM_REMED_TRY",
                         itemId: "MIDTERM_REMED",
                         xp: 0,
-                        details: `ลองสอบซ่อมกลางภาค | ได้ ${score}/20 (${pct}% - ไม่ถึง 80%) | สาเหตุ: ${reason} | สลับจอ: ${strikes} ครั้ง`
+                        details: `ลองสอบซ่อมกลางภาค (ข้อสอบจริง 40 ข้อ) | ได้ ${score}/${totalQ} (${pct}% - ไม่ถึง 80%) | สาเหตุ: ${reason} | สลับจอ: ${strikes} ครั้ง`
                     })
                 }).catch(() => {});
+                window.scrollTo({ top: 0, behavior: "smooth" });
                 return;
             }
 
-            // PASSED >= 80%! Move to Final Understanding Checkpoint
-            document.getElementById("cp-score-badge").textContent = `${score}/20 • ${pct}%`;
+            // PASSED >= 80% (32/40)! Move to Final Understanding Checkpoint
+            document.getElementById("cp-score-badge").textContent = `${score}/${totalQ} • ${pct}%`;
             document.getElementById("screen-checkpoint").classList.remove("hidden");
             checkpointQueue = shuffle(CHECKPOINT_POOL);
             checkpointPassed = false;
@@ -834,7 +1494,6 @@
             document.getElementById("cp-feedback").classList.add("hidden");
             document.getElementById("btn-cp-retry").classList.add("hidden");
 
-            // Shuffle choices while tracking correct index
             const indexed = currentCheckpoint.choices.map((text, idx) => ({ text, isAns: idx === currentCheckpoint.ans }));
             const shuffledChoices = shuffle(indexed);
 
@@ -883,7 +1542,6 @@
         function isReflectionValid(text) {
             const clean = (text || "").replace(/\s+/g, " ").trim();
             if (clean.length < 15) return false;
-            // Reject spammy single-character repeats like "aaaaaaaaaaaaaaa"
             const uniqueChars = new Set(clean.replace(/\s/g, "").split(""));
             return uniqueChars.size >= 5;
         }
@@ -932,8 +1590,8 @@
                 if (data.status === "success") {
                     const pct = Math.round((score / examQuestions.length) * 100);
                     document.getElementById("rec-student").textContent = `${studentInfo.name} (${studentInfo.studentId})`;
-                    document.getElementById("rec-score").textContent = `${score}/20 (${pct}%)`;
-                    document.getElementById("rec-status").textContent = data.remediationStatus || `ซ่อมผ่านแล้ว (${score}/20)`;
+                    document.getElementById("rec-score").textContent = `${score}/${examQuestions.length} (${pct}%)`;
+                    document.getElementById("rec-status").textContent = data.remediationStatus || `ซ่อมผ่านแล้ว (${score}/${examQuestions.length})`;
                     document.getElementById("rec-reflection").textContent = `"${reflection}"`;
 
                     document.getElementById("screen-checkpoint").classList.add("hidden");
