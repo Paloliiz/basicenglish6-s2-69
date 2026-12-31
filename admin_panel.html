@@ -171,15 +171,18 @@
         </header>
 
         <!-- NAVIGATION TABS -->
-        <nav class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <nav class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <button id="tab-btn-inspector" onclick="switchAdminTab('inspector')" class="tab-btn-active py-3.5 px-4 rounded-2xl border border-purple-500/30 text-sm font-bold transition flex items-center justify-center gap-2">
-                <span>🔍</span><span>ตรวจนักเรียน & รหัสลับทุกด่าน</span>
+                <span>🔍</span><span>ตรวจนักเรียน & รหัสลับ</span>
+            </button>
+            <button id="tab-btn-access" onclick="switchAdminTab('access')" class="py-3.5 px-4 rounded-2xl bg-cosmic-900/80 border border-purple-500/30 text-slate-300 hover:text-white text-sm font-bold transition flex items-center justify-center gap-2">
+                <span>🔒</span><span>เปิด/ปิดบทเรียน</span>
             </button>
             <button id="tab-btn-class" onclick="switchAdminTab('class')" class="py-3.5 px-4 rounded-2xl bg-cosmic-900/80 border border-purple-500/30 text-slate-300 hover:text-white text-sm font-bold transition flex items-center justify-center gap-2">
-                <span>📊</span><span>ภาพรวมรายห้อง & Export CSV</span>
+                <span>📊</span><span>ภาพรวมรายห้อง & CSV</span>
             </button>
             <button id="tab-btn-logs" onclick="switchAdminTab('logs')" class="py-3.5 px-4 rounded-2xl bg-cosmic-900/80 border border-purple-500/30 text-slate-300 hover:text-white text-sm font-bold transition flex items-center justify-center gap-2">
-                <span>📡</span><span>ประวัติล่าสุดทั้งโรงเรียน (Logs)</span>
+                <span>📡</span><span>ประวัติล่าสุด (Logs)</span>
             </button>
         </nav>
 
@@ -313,6 +316,93 @@
         </section>
 
         <!-- ======================================================= -->
+        <!-- TAB 2: MISSION ACCESS CONTROL (OPEN / CLOSED / DRAFT)   -->
+        <!-- ======================================================= -->
+        <section id="tab-access" class="hidden space-y-6">
+
+            <!-- Master Cutoff Control Card (Unit 3-5) -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-5 border-rose-500/40">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-purple-500/20 pb-4">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="px-2.5 py-0.5 rounded-full bg-rose-950 border border-rose-400/50 text-[10px] font-scifi text-rose-200">MIDTERM CUTOFF SWITCH</span>
+                            <span id="access-u35-summary" class="px-2.5 py-0.5 rounded-full bg-cosmic-950 border border-cyan-500/40 text-xs text-cyan-200 font-medium">กำลังโหลดสถานะ...</span>
+                        </div>
+                        <h2 class="text-lg sm:text-xl font-bold text-white mt-1.5 flex items-center gap-2">
+                            <span>🔒</span> ควบคุมการเปิด–ปิดระบบบทเรียน (มีผลทันทีแบบเรียลไทม์)
+                        </h2>
+                        <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                            เมื่อเปลี่ยนเป็น <b class="text-rose-300">CLOSED</b> นักเรียนที่ยังไม่ผ่านจะเข้าทำและส่งรหัสไม่ได้ (ทั้งหน้าหลักและลิงก์ตรง) ส่วนนักเรียนที่ทำผ่านแล้วจะยังคงขึ้น <b class="text-emerald-300">ผ่านด่านแล้ว ✓</b> คะแนนและกรอบโปรไฟล์ไม่หายครับ
+                        </p>
+                    </div>
+                    <button onclick="loadMissionsStatus()" class="px-4 py-2.5 rounded-xl bg-cosmic-950 hover:bg-purple-950 border border-purple-400/40 text-xs font-bold text-purple-200 transition whitespace-nowrap self-start md:self-center">
+                        🔄 รีเฟรชสถานะจากชีท
+                    </button>
+                </div>
+
+                <!-- Master Action Buttons for Unit 3-5 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    <button onclick="bulkUpdateUnit3to5('CLOSED')" id="btn-close-all-u35" class="py-4 px-5 rounded-2xl bg-gradient-to-r from-rose-700 to-pink-700 hover:from-rose-600 hover:to-pink-600 border border-rose-400/60 text-white font-bold text-sm shadow-[0_0_20px_rgba(244,63,94,0.3)] transition flex items-center justify-center gap-2.5">
+                        <span class="text-lg">⛔</span>
+                        <span>ปิดระบบบทที่ 3–5 ทั้งหมด (ตัดรอบครึ่งเทอม)</span>
+                    </button>
+                    <button onclick="bulkUpdateUnit3to5('OPEN')" id="btn-open-all-u35" class="py-4 px-5 rounded-2xl bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-600 hover:to-teal-600 border border-emerald-400/60 text-white font-bold text-sm shadow-[0_0_20px_rgba(16,185,129,0.28)] transition flex items-center justify-center gap-2.5">
+                        <span class="text-lg">🔓</span>
+                        <span>เปิดระบบบทที่ 3–5 ทั้งหมด</span>
+                    </button>
+                </div>
+
+                <!-- Unit 6 Prerequisite Safety Alert (Auto-shown if M13 still requires EXAM_U5) -->
+                <div id="m13-prereq-warning" class="hidden p-4 rounded-2xl bg-amber-950/60 border border-amber-400/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="text-xs text-amber-100 leading-relaxed">
+                        <p class="font-bold text-amber-300 text-sm mb-0.5">⚠️ แจ้งเตือนก่อนเปิดบทที่ 6: ด่าน M13 ยังติดเงื่อนไขต้องผ่าน <span class="code-pill text-white">EXAM_U5</span> ก่อน</p>
+                        <p>หากครูปิดระบบบทที่ 3–5 นักเรียนที่ยังไม่ผ่าน EXAM_U5 จะถูกล็อกเข้าทำบทที่ 6 ไม่ได้ แนะนำกดปุ่มปลดเงื่อนไข M13 ออก (ไม่กระทบคะแนนเดิมของเด็กที่ผ่านแล้วครับ)</p>
+                    </div>
+                    <button onclick="clearM13Prerequisite()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs whitespace-nowrap transition shadow-lg flex-shrink-0">
+                        🔓 ปลดเงื่อนไข M13 เดี๋ยวนี้
+                    </button>
+                </div>
+            </div>
+
+            <!-- Per-Unit Quick Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="unit-quick-cards"></div>
+
+            <!-- Individual Mission Control Table -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-bold text-base sm:text-lg text-white flex items-center gap-2">
+                            <span>🎛️</span> เปิด–ปิดทีละด่าน (กรณีนักเรียนป่วยขอส่งซ่อมเฉพาะด่าน)
+                        </h3>
+                        <p class="text-xs text-slate-400">OPEN = เปิดปกติ | CLOSED = ปิดรับคะแนน (โชว์ป้ายหมดเขต) | DRAFT = ซ่อนด่าน (สำหรับเตรียมบทล่วงหน้า)</p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="setAccessUnitFilter('ALL')" id="afilt-ALL" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-600 text-white">ทั้งหมด</button>
+                        <button onclick="setAccessUnitFilter('U3')" id="afilt-U3" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cosmic-950 text-slate-300 border border-slate-700">Unit 3</button>
+                        <button onclick="setAccessUnitFilter('U4')" id="afilt-U4" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cosmic-950 text-slate-300 border border-slate-700">Unit 4</button>
+                        <button onclick="setAccessUnitFilter('U5')" id="afilt-U5" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cosmic-950 text-slate-300 border border-slate-700">Unit 5</button>
+                        <button onclick="setAccessUnitFilter('U6')" id="afilt-U6" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cosmic-950 text-cyan-300 border border-cyan-500/40">Unit 6</button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="border-b border-purple-500/30 text-purple-200 text-[11px] uppercase">
+                                <th class="py-3 px-3">บท / ด่าน</th>
+                                <th class="py-3 px-3">ชื่อด่าน (Title)</th>
+                                <th class="py-3 px-3">เงื่อนไขก่อนหน้า (Prerequisite)</th>
+                                <th class="py-3 px-3">สถานะปัจจุบัน</th>
+                                <th class="py-3 px-3 text-right">สลับสถานะ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="access-missions-tbody" class="divide-y divide-purple-500/15"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
         <!-- TAB 2: CLASS PROGRESS OVERVIEW & CSV EXPORT             -->
         <!-- ======================================================= -->
         <section id="tab-class" class="hidden space-y-5">
@@ -390,6 +480,22 @@
         let currentClassData = null;
         let currentLogsFilter = "ALL";
         let isPinRevealed = false;
+        let allMissionsCatalog = [];
+        let currentAccessFilter = "ALL";
+
+        const UNIT_GROUPS = {
+            "U3": { name: "Unit 3", subtitle: "Health & Fitness", ids: ["M01","M02","M03","M04","V_U3","EXAM_U3"] },
+            "U4": { name: "Unit 4", subtitle: "Money & Finance", ids: ["M05","M06","M07","M08","V_U4","RAID_U4","EXAM_U4"] },
+            "U5": { name: "Unit 5", subtitle: "Cultures Around the World", ids: ["M09","M10","M11","M12","V_U5","EXAM_U5"] },
+            "U6": { name: "Unit 6", subtitle: "It's a Masterpiece!", ids: ["M13","M14","M15","M16","V_U6","EXAM_U6"] }
+        };
+        const FALLBACK_TITLES = {
+            "V_U5": "Voice Lab: Vespera Rift",
+            "V_U4": "Voice Lab: The Gilded Glitch",
+            "V_U3": "Voice Lab: The Bio-Phantom",
+            "V_U6": "Voice Lab U6: The Phantom Curator",
+            "RAID_U4": "Team Raid: Future Snapshot"
+        };
 
         async function callApi(payload) {
             const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
@@ -460,6 +566,8 @@
                     document.getElementById("stat-students").textContent = res.stats.totalStudents;
                     document.getElementById("stat-logs").textContent = res.stats.totalLogs.toLocaleString();
                     document.getElementById("stat-missions").textContent = res.stats.totalMissions;
+                    allMissionsCatalog = res.missions || [];
+                    renderAccessControlTab();
 
                     // Populate class selector
                     const sel = document.getElementById("class-select");
@@ -491,7 +599,7 @@
 
         // ================= TABS =================
         function switchAdminTab(tab) {
-            ["inspector", "class", "logs"].forEach(t => {
+            ["inspector", "access", "class", "logs"].forEach(t => {
                 document.getElementById(`tab-${t}`).classList.add("hidden");
                 const b = document.getElementById(`tab-btn-${t}`);
                 b.classList.remove("tab-btn-active");
@@ -502,6 +610,9 @@
             activeBtn.classList.add("tab-btn-active");
             activeBtn.classList.remove("bg-cosmic-900/80", "text-slate-300");
 
+            if (tab === "access") {
+                loadMissionsStatus();
+            }
             if (tab === "logs" && document.getElementById("live-logs-tbody").children.length === 0) {
                 loadLiveLogs("ALL");
             }
@@ -630,7 +741,10 @@
 
             tbody.innerHTML = filtered.map(m => {
                 const isDraft = m.sheetStatus === "DRAFT" || m.sheetStatus === "HIDDEN";
-                const draftBadge = isDraft ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-[9px] text-slate-300">DRAFT</span>` : "";
+                const isClosed = m.sheetStatus === "CLOSED";
+                const draftBadge = isDraft
+                    ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-[9px] text-slate-300">DRAFT</span>`
+                    : (isClosed ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-rose-950 border border-rose-500/50 text-[9px] text-rose-300">⛔ CLOSED</span>` : "");
 
                 let logHtml = `<span class="text-slate-500">ยังไม่พบประวัติทำ</span>`;
                 if (m.hasActivityLog && m.latestActivity) {
@@ -950,6 +1064,229 @@
                 showToast("เชื่อมต่อเซิร์ฟเวอร์ล้มเหลว", "error");
             } finally {
                 loader.classList.add("hidden");
+            }
+        }
+
+        // ================= TAB 2: MISSION ACCESS CONTROL =================
+        async function loadMissionsStatus() {
+            try {
+                const res = await callApi({
+                    action: "adminGetMissionsStatus",
+                    adminId: adminCreds.adminId,
+                    adminPin: adminCreds.adminPin
+                });
+                if (res.status === "success") {
+                    allMissionsCatalog = res.missions || [];
+                    renderAccessControlTab();
+                } else {
+                    showToast(res.message || "โหลดสถานะด่านไม่สำเร็จ", "error");
+                }
+            } catch (ex) {
+                showToast("เชื่อมต่อโหลดสถานะด่านไม่สำเร็จ (เช็กว่า Deploy Code_Admin_Unit6.js v3.2 แล้ว)", "error");
+            }
+        }
+
+        function setAccessUnitFilter(f) {
+            currentAccessFilter = f;
+            ["ALL", "U3", "U4", "U5", "U6"].forEach(k => {
+                const btn = document.getElementById(`afilt-${k}`);
+                if (!btn) return;
+                if (k === f) btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-600 text-white shadow";
+                else btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-cosmic-950 text-slate-300 border border-slate-700 hover:border-purple-400";
+            });
+            renderAccessMissionsTable();
+        }
+
+        function renderAccessControlTab() {
+            const u35Ids = [...UNIT_GROUPS.U3.ids, ...UNIT_GROUPS.U4.ids, ...UNIT_GROUPS.U5.ids];
+            const u35List = allMissionsCatalog.filter(m => u35Ids.includes(m.missionId));
+            const openCount = u35List.filter(m => m.status === "OPEN").length;
+            const closedCount = u35List.filter(m => m.status === "CLOSED").length;
+
+            const sumEl = document.getElementById("access-u35-summary");
+            if (sumEl) {
+                sumEl.innerHTML = `บทที่ 3–5: <b class="text-emerald-300">เปิด ${openCount}</b> / <b class="text-rose-300">ปิด ${closedCount}</b> (รวม ${u35List.length} ด่าน)`;
+            }
+
+            // Check M13 prerequisite safety warning
+            const m13 = allMissionsCatalog.find(m => m.missionId === "M13");
+            const warnBox = document.getElementById("m13-prereq-warning");
+            if (warnBox) {
+                if (m13 && m13.prerequisite && m13.prerequisite.trim() !== "") {
+                    warnBox.classList.remove("hidden");
+                } else {
+                    warnBox.classList.add("hidden");
+                }
+            }
+
+            // Render per-unit cards
+            const cardsEl = document.getElementById("unit-quick-cards");
+            if (cardsEl) {
+                cardsEl.innerHTML = Object.entries(UNIT_GROUPS).map(([uKey, cfg]) => {
+                    const rows = allMissionsCatalog.filter(m => cfg.ids.includes(m.missionId));
+                    const cOpen = rows.filter(m => m.status === "OPEN").length;
+                    const cClosed = rows.filter(m => m.status === "CLOSED").length;
+                    const cDraft = rows.filter(m => m.status === "DRAFT" || m.status === "HIDDEN").length;
+
+                    let statusPill = `<span class="px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-400/50 text-[10px] font-bold text-emerald-300">🟢 OPEN (${cOpen}/${rows.length})</span>`;
+                    if (cClosed === rows.length && rows.length > 0) {
+                        statusPill = `<span class="px-2 py-0.5 rounded-full bg-rose-950 border border-rose-400/50 text-[10px] font-bold text-rose-300">⛔ CLOSED ALL</span>`;
+                    } else if (cDraft === rows.length && rows.length > 0) {
+                        statusPill = `<span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-500 text-[10px] font-bold text-slate-300">🙈 DRAFT (ซ่อนอยู่)</span>`;
+                    } else if (cClosed > 0 || cDraft > 0) {
+                        statusPill = `<span class="px-2 py-0.5 rounded-full bg-amber-950 border border-amber-400/50 text-[10px] font-bold text-amber-300">⚡ เปิด ${cOpen} / ปิด ${cClosed}${cDraft ? ` / ซ่อน ${cDraft}` : ''}</span>`;
+                    }
+
+                    const draftBtn = uKey === "U6"
+                        ? `<button onclick="bulkUpdateUnit('${uKey}', 'DRAFT')" class="py-1.5 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-slate-200 transition">🙈 ซ่อน</button>`
+                        : "";
+
+                    return `
+                        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-1">
+                                    <span class="font-scifi font-bold text-sm text-white">${cfg.name}</span>
+                                    ${statusPill}
+                                </div>
+                                <p class="text-[11px] text-slate-400">${cfg.subtitle} (${rows.length} ด่าน)</p>
+                            </div>
+                            <div class="flex gap-1.5 pt-2 border-t border-purple-500/20">
+                                <button onclick="bulkUpdateUnit('${uKey}', 'OPEN')" class="flex-1 py-1.5 px-2 rounded-xl bg-emerald-950/80 hover:bg-emerald-800 border border-emerald-500/40 text-[11px] font-bold text-emerald-200 transition">🔓 เปิด</button>
+                                <button onclick="bulkUpdateUnit('${uKey}', 'CLOSED')" class="flex-1 py-1.5 px-2 rounded-xl bg-rose-950/80 hover:bg-rose-800 border border-rose-500/40 text-[11px] font-bold text-rose-200 transition">⛔ ปิด</button>
+                                ${draftBtn}
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            renderAccessMissionsTable();
+        }
+
+        function renderAccessMissionsTable() {
+            const tbody = document.getElementById("access-missions-tbody");
+            if (!tbody) return;
+
+            const filtered = allMissionsCatalog.filter(m => {
+                if (currentAccessFilter === "ALL") return true;
+                return getUnitTag(m.missionId) === currentAccessFilter;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">ไม่พบรายการด่าน</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(m => {
+                const uTag = getUnitTag(m.missionId);
+                const displayTitle = m.title || FALLBACK_TITLES[m.missionId] || m.missionId;
+                const st = (m.status || "OPEN").toUpperCase();
+
+                let statusBadge = `<span class="px-2.5 py-1 rounded-lg bg-emerald-950 border border-emerald-500/50 text-emerald-300 text-xs font-bold">🟢 OPEN</span>`;
+                if (st === "CLOSED") {
+                    statusBadge = `<span class="px-2.5 py-1 rounded-lg bg-rose-950 border border-rose-500/50 text-rose-300 text-xs font-bold">⛔ CLOSED</span>`;
+                } else if (st === "DRAFT" || st === "HIDDEN") {
+                    statusBadge = `<span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-300 text-xs font-bold">🙈 DRAFT</span>`;
+                }
+
+                const prereqHtml = m.prerequisite
+                    ? `<span class="code-pill text-[11px] text-amber-300">${escapeHtml(m.prerequisite)}</span>`
+                    : `<span class="text-slate-500 text-[11px]">- (เข้าได้เลย)</span>`;
+
+                const btnCls = (targetSt, activeColor) => st === targetSt
+                    ? `px-2.5 py-1 rounded-lg text-[11px] font-bold ${activeColor} cursor-default`
+                    : `px-2.5 py-1 rounded-lg text-[11px] font-bold bg-cosmic-950 text-slate-400 border border-slate-700 hover:border-purple-400 hover:text-white transition`;
+
+                return `
+                    <tr class="hover:bg-purple-950/30 transition">
+                        <td class="py-2.5 px-3 whitespace-nowrap">
+                            <span class="px-1.5 py-0.5 rounded bg-purple-950 border border-purple-500/30 text-[10px] text-purple-300 mr-1.5">${uTag}</span>
+                            <span class="code-pill font-bold text-cyan-300 text-xs">${escapeHtml(m.missionId)}</span>
+                        </td>
+                        <td class="py-2.5 px-3 text-slate-200">${escapeHtml(displayTitle)}</td>
+                        <td class="py-2.5 px-3">${prereqHtml}</td>
+                        <td class="py-2.5 px-3 whitespace-nowrap">${statusBadge}</td>
+                        <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                            <div class="inline-flex gap-1.5">
+                                <button onclick="updateMissionStatusBatch(['${m.missionId}'], 'OPEN', false)" class="${btnCls('OPEN', 'bg-emerald-600 text-white border border-emerald-400')}">OPEN</button>
+                                <button onclick="updateMissionStatusBatch(['${m.missionId}'], 'CLOSED', false)" class="${btnCls('CLOSED', 'bg-rose-600 text-white border border-rose-400')}">CLOSED</button>
+                                <button onclick="updateMissionStatusBatch(['${m.missionId}'], 'DRAFT', false)" class="${btnCls('DRAFT', 'bg-slate-600 text-white border border-slate-400')}">DRAFT</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function bulkUpdateUnit3to5(newStatus) {
+            const ids = [...UNIT_GROUPS.U3.ids, ...UNIT_GROUPS.U4.ids, ...UNIT_GROUPS.U5.ids];
+            const label = newStatus === "CLOSED"
+                ? "⛔ ยืนยันปิดระบบบทที่ 3–5 ทั้งหมด (19 ด่าน)?
+
+• นักเรียนที่ยังไม่ผ่านจะเข้าทำและส่งรหัสไม่ได้ทันที
+• นักเรียนที่ผ่านไปแล้วคะแนนและกรอบโปรไฟล์ยังอยู่ครบ
+• ครูยังกดอนุมัติแทนรายคนได้ตามปกติ"
+                : "🔓 ยืนยันเปิดระบบบทที่ 3–5 ทั้งหมด (19 ด่าน) ให้นักเรียนเข้าทำได้อีกครั้ง?";
+            if (!confirm(label)) return;
+            updateMissionStatusBatch(ids, newStatus, true);
+        }
+
+        function bulkUpdateUnit(uKey, newStatus) {
+            const cfg = UNIT_GROUPS[uKey];
+            if (!cfg) return;
+            const ok = confirm(`ยืนยันเปลี่ยนสถานะ ${cfg.name} ทั้งหมด (${cfg.ids.length} ด่าน) เป็น "${newStatus}" ใช่หรือไม่?`);
+            if (!ok) return;
+            updateMissionStatusBatch(cfg.ids, newStatus, true);
+        }
+
+        async function updateMissionStatusBatch(missionIds, newStatus, showLoadingToast) {
+            if (showLoadingToast) {
+                showToast(`กำลังเปลี่ยนสถานะ ${missionIds.length} ด่านเป็น ${newStatus}...`, "info");
+            }
+            try {
+                const res = await callApi({
+                    action: "adminUpdateMissionStatus",
+                    adminId: adminCreds.adminId,
+                    adminPin: adminCreds.adminPin,
+                    missionIds: missionIds,
+                    status: newStatus
+                });
+                if (res.status === "success") {
+                    allMissionsCatalog = res.missions || allMissionsCatalog;
+                    renderAccessControlTab();
+                    showToast(res.message, "success");
+                } else {
+                    showToast(res.message || "อัปเดตสถานะไม่สำเร็จ", "error");
+                }
+            } catch (ex) {
+                showToast("เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์", "error");
+            }
+        }
+
+        async function clearM13Prerequisite() {
+            const ok = confirm("ยืนยันปลดเงื่อนไข (ลบ EXAM_U5) ออกจากด่าน M13 ใช่หรือไม่?
+
+• เด็กทุกคนจะสามารถเริ่มเรียน Unit 6 (M13) ได้พร้อมกันโดยไม่ติดล็อก
+• ไม่กระทบคะแนนหรือสถานะของนักเรียนที่ผ่าน Unit 3–5 ไปแล้ว");
+            if (!ok) return;
+            showToast("กำลังปลดเงื่อนไขด่าน M13...", "info");
+            try {
+                const res = await callApi({
+                    action: "adminUpdateMissionPrerequisite",
+                    adminId: adminCreds.adminId,
+                    adminPin: adminCreds.adminPin,
+                    missionId: "M13",
+                    prerequisite: ""
+                });
+                if (res.status === "success") {
+                    allMissionsCatalog = res.missions || allMissionsCatalog;
+                    renderAccessControlTab();
+                    showToast(res.message, "success");
+                } else {
+                    showToast(res.message || "อัปเดตเงื่อนไขไม่สำเร็จ", "error");
+                }
+            } catch (ex) {
+                showToast("เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์", "error");
             }
         }
 
