@@ -610,7 +610,7 @@
     <script>
         const API_URL = "https://script.google.com/macros/s/AKfycbyCUcYJFaTdqjR17Mopw4tcqKJdR99eGVvqIsP4eIOcQeKItN6uqriJo_Un8YbAmUnn/exec";
         // 🔄 Cache-Busting Version: หากมีการแก้ไขไฟล์ด่านย่อยในอนาคต เปลี่ยนเลขเวอร์ชันตรงนี้เพื่อบังคับเบราว์เซอร์เด็กโหลดไฟล์ใหม่
-        const APP_VERSION = "20261230";
+        const APP_VERSION = "20261231";
 
         const SKIN_CATALOG = {
             "Skin01": { id: "Skin01", name: "Skin 01: Rookie", subtitle: "ชุดนักเรียนเขาฉกรรจ์วิทยาคม", unlockHint: "ปลดล็อกตั้งแต่เริ่มต้น", svg: `<img src="skin01.png" alt="Rookie" class="w-full h-full object-cover">` },
@@ -1002,11 +1002,19 @@
             webList.innerHTML = webQuests.map(q => {
                 const m = missions.find(x => x.missionId === q.id);
                 const isCompleted = m && m.state === "COMPLETED";
+                const isClosed = m && m.state === "CLOSED";
+                const borderCls = isCompleted
+                    ? 'border-cyan-500/50 shadow-[0_0_10px_rgba(56,189,248,0.1)]'
+                    : isClosed ? 'border-rose-500/40 bg-rose-950/20' : 'border-slate-700';
+                const badgeCls = isCompleted
+                    ? 'bg-cyan-900/50 text-cyan-400'
+                    : isClosed ? 'bg-rose-950/90 text-rose-300 border border-rose-500/40' : 'bg-slate-800 text-slate-500';
+                const badgeTxt = isCompleted ? '✓ CLEARED' : (isClosed ? '⛔ CLOSED' : 'PENDING');
                 return `
-                    <div class="flex items-center justify-between bg-cosmic-900 p-3 rounded-xl border ${isCompleted ? 'border-cyan-500/50 shadow-[0_0_10px_rgba(56,189,248,0.1)]' : 'border-slate-700'}">
-                        <span class="text-sm ${isCompleted ? 'text-cyan-300 font-medium' : 'text-slate-400'}">${q.name}</span>
-                        <span class="text-[10px] font-bold px-2 py-1 rounded font-scifi tracking-wider ${isCompleted ? 'bg-cyan-900/50 text-cyan-400' : 'bg-slate-800 text-slate-500'}">
-                            ${isCompleted ? '✓ CLEARED' : 'PENDING'}
+                    <div class="flex items-center justify-between bg-cosmic-900 p-3 rounded-xl border ${borderCls}">
+                        <span class="text-sm ${isCompleted ? 'text-cyan-300 font-medium' : isClosed ? 'text-rose-200/80' : 'text-slate-400'}">${q.name}</span>
+                        <span class="text-[10px] font-bold px-2 py-1 rounded font-scifi tracking-wider ${badgeCls}">
+                            ${badgeTxt}
                         </span>
                     </div>
                 `;
@@ -1044,7 +1052,7 @@
             // อัปเดตตัวเลขแจ้งเตือนบนปุ่มภารกิจ
             const pendingCount = webQuests.filter(q => {
                 const m = missions.find(x => x.missionId === q.id);
-                return !(m && m.state === "COMPLETED");
+                return m && m.state !== "COMPLETED" && m.state !== "CLOSED";
             }).length;
             const badge = document.getElementById("badge-nav-missions");
             if(badge) {
@@ -1126,7 +1134,9 @@
             
             const filtered = missions.filter(m => {
                 const preset = MISSION_META_PRESETS[m.missionId] || { unit: "Unit 3" };
-                const matchStatus = appState.currentFilter === "ALL" || m.state === appState.currentFilter;
+                const matchStatus = appState.currentFilter === "ALL"
+                    || m.state === appState.currentFilter
+                    || (appState.currentFilter === "LOCKED" && m.state === "CLOSED");
                 const matchUnit = appState.currentUnitFilter === "ALL" || preset.unit === appState.currentUnitFilter;
                 const isNotExam = preset.category !== "Exam";
                 const isNotRaid = m.missionId !== "RAID_U4";
@@ -1137,12 +1147,15 @@
             grid.innerHTML = filtered.map((m, idx) => {
                 const preset = MISSION_META_PRESETS[m.missionId] || { unit: "Unit 3", subtitle: "ภารกิจ", category: "Mission", difficulty: "Normal", xp: 100 };
                 const isLocked = m.state === "LOCKED";
+                const isClosed = m.state === "CLOSED";
                 const isUnlocked = m.state === "UNLOCKED";
                 const isCompleted = m.state === "COMPLETED";
 
                 let btnHtml = "";
                 if (isCompleted) {
                     btnHtml = `<span class="text-emerald-400 text-xs font-bold">ผ่านด่านแล้ว ✓</span>`;
+                } else if (isClosed) {
+                    btnHtml = `<span class="inline-block px-3 py-1.5 rounded-xl bg-rose-950/85 border border-rose-500/45 text-rose-300 text-[11px] font-bold">⛔ ปิดรับคะแนนแล้ว</span>`;
                 } else if (isUnlocked) {
                     if (preset.isWebLink) {
                         btnHtml = `
@@ -1173,10 +1186,15 @@
                      rewardBadge = `<span class="px-2 py-0.5 rounded bg-pink-900/80 border border-pink-400/50 text-[9px] text-pink-200">🎁 สกิน: ${m.rewardSkin}</span>`;
                 }
 
+                const cardStyle = isClosed
+                    ? 'locked-card border-rose-500/40'
+                    : isLocked ? 'locked-card' : 'cosmic-card cosmic-card-active';
+                const cardIcon = isClosed ? '⛔' : (isLocked ? '🔒' : '🪐');
+
                 return `
-                    <article class="${isLocked ? 'locked-card' : 'cosmic-card cosmic-card-active'} rounded-2xl overflow-hidden flex flex-col p-3.5">
-                        <div class="h-28 bg-cosmic-900 rounded-xl mb-3 border border-purple-500/30 flex items-center justify-center relative">
-                            ${isLocked ? '<span class="text-2xl">🔒</span>' : '<span class="text-2xl">🪐</span>'}
+                    <article class="${cardStyle} rounded-2xl overflow-hidden flex flex-col p-3.5">
+                        <div class="h-28 bg-cosmic-900 rounded-xl mb-3 border ${isClosed ? 'border-rose-500/35' : 'border-purple-500/30'} flex items-center justify-center relative">
+                            <span class="text-2xl">${cardIcon}</span>
                             <div class="absolute top-2 left-2 px-2 py-0.5 rounded bg-cosmic-950 border border-purple-400/40 text-[10px] text-purple-200">${m.missionId}</div>
                             <div class="absolute top-2 right-2">${rewardBadge}</div>
                         </div>
@@ -1202,9 +1220,12 @@
                 const examHtml = examMissions.map(m => {
                     const preset = MISSION_META_PRESETS[m.missionId];
                     const isCompleted = m.state === "COMPLETED";
+                    const isClosed = m.state === "CLOSED";
                     
                     let isLocked = true;
                     if (isCompleted) {
+                        isLocked = false;
+                    } else if (isClosed) {
                         isLocked = false;
                     } else if (m.missionId === "EXAM_U3") {
                         const reqU3 = ["M01", "M02", "M03", "M04", "V_U3"];
@@ -1227,17 +1248,22 @@
                     let btnHtml = "";
                     if (isCompleted) {
                         btnHtml = `<span class="inline-block px-3 py-1.5 rounded-xl bg-emerald-950/70 border border-emerald-500/40 text-emerald-400 text-xs font-bold whitespace-nowrap">สอบผ่านแล้ว ✓</span>`;
+                    } else if (isClosed) {
+                        btnHtml = `<span class="inline-block px-3 py-1.5 rounded-xl bg-rose-950/85 border border-rose-500/50 text-rose-300 text-xs font-bold whitespace-nowrap">⛔ ปิดรับคะแนนแล้ว</span>`;
                     } else if (isLocked) {
                         btnHtml = `<span class="text-slate-500 text-[11px] whitespace-nowrap">ต้องผ่านภารกิจย่อยก่อน</span>`;
                     } else {
                         btnHtml = `<button onclick="openMissionModal('${m.missionId}')" class="btn-portal w-full sm:w-auto px-6 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap">🔑 ส่งรหัสรับ XP</button>`;
                     }
+
+                    const examCardClass = (isLocked || isClosed) ? 'locked-card opacity-70' : 'cosmic-card cosmic-card-active';
+                    const examIcon = isClosed ? '⛔' : (isLocked ? '🔒' : '⚠️');
                     
                     return `
-                        <article class="col-span-1 sm:col-span-2 xl:col-span-3 ${isLocked ? 'locked-card opacity-60' : 'cosmic-card cosmic-card-active'} rounded-2xl overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 p-4 border-rose-500/50">
+                        <article class="col-span-1 sm:col-span-2 xl:col-span-3 ${examCardClass} rounded-2xl overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 p-4 border-rose-500/50">
                             <div class="flex items-start sm:items-center gap-3.5 min-w-0 flex-grow">
                                 <div class="w-14 h-14 sm:w-16 sm:h-16 bg-rose-950 rounded-xl border border-rose-500/50 flex items-center justify-center relative flex-shrink-0">
-                                    <span class="text-2xl">${isLocked ? '🔒' : '⚠️'}</span>
+                                    <span class="text-2xl">${examIcon}</span>
                                 </div>
                                 <div class="min-w-0 flex-grow">
                                     <div class="flex items-center gap-2 mb-1 flex-wrap">
